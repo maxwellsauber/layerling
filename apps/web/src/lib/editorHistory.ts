@@ -53,6 +53,7 @@ const MAX_CACHED_STRING_SIGNATURES = 64;
 const STREAMED_NUMERIC_ARRAY_LENGTH = 10_000;
 const STREAMED_NUMERIC_ARRAY_MARKER = "$layerlingFloat64Array";
 const COMPACT_RESOURCE_KEYS = new Set([
+  "terrain",
   "cadDisplayEdges",
   "edgeTreatmentHistory",
   "imagePlate",

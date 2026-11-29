@@ -4,7 +4,7 @@ import { checkClearance, type ClearanceOptions, type ClearanceResult } from "@/l
 import { buildGroupedShapeFromSelection, exportSolidVolume, faceReadJoins, faceReadPositions, previewSplitConnectors, splitShapeIfCrossed, splitShapesByPlane, type ExportSolidVolume, type RebuildStretchedGroup, type GroupBuildResult, type SplitConnectorPreview, type SplitShapesOutcome } from "@/lib/editorBooleans";
 import { packValue, packedTransfer, unpackValue } from "@/lib/geometryTransfer";
 import { articulateShapes, type FlexiOptions, type FlexiShapesResult } from "@/lib/flexiJoints";
-import { lidForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
+import { lidForShapes, lidRoomsForShapes, lidTopForShapes, type LidOptions, type LidShapeResult } from "@/lib/lidTool";
 import { analyseMoldForShapes, moldForShapes, type MoldAnalysisResult, type MoldOptions, type MoldShapeResult } from "@/lib/moldTool";
 import { checkPrint, type PrintCheckOptions, type PrintCheckResult } from "@/lib/printCheck";
 import { checkLayers, type LayerCheckOptions, type LayerCheckResult } from "@/lib/layerCheck";
@@ -373,6 +373,16 @@ export function lidTopOffThread(targets: readonly WorkplaneShape[], signal?: Abo
 }
 
 /**
+ * lidRoomsForShapes (lib/lidTool.ts) off the page: the body's compartments as Make lid numbers them, for the plan the lid
+ * panel shows beside the labels. Quiet, as lidTopOffThread is; one that times out is no measurement.
+ */
+export function lidRoomsOffThread(targets: readonly WorkplaneShape[], signal?: AbortSignal): ReturnType<typeof lidRoomsForShapes> {
+  const onPage = () => lidRoomsForShapes([...targets]);
+  if (containsText([...targets])) return onPage();
+  return runGeometryTask("lidRooms", { targets: [...targets] }, onPage, () => null, signal, true);
+}
+
+/**
  * An STL file read off the page (importedShapeFromStl in lib/stlImport.ts): reading a 300,000-triangle
  * file held the page for over a second. The import window shows its own progress, so this says
  * nothing of its own.
@@ -565,4 +575,15 @@ export function createFaceReadKeeper(onRead: (fingerprint: string, positions: Fl
       callOffFaceRead(entry?.abort, closing);
     },
   };
+}
+
+/** Shared terrain/feature manufacturing on the existing geometry worker. */
+export function terrainOffThread(state: import("@/lib/terrain/model").TerrainState, parentId: string, signal?: AbortSignal): Promise<import("@/lib/terrain/manufacturing").TerrainResult> {
+  return runGeometryTask("terrain", { state, parentId }, async () => {
+    const { manufacture } = await import("@/lib/terrain/manufacturing");
+    const { getManifoldRuntime } = await import("@/lib/editorMeshCore");
+    signal?.throwIfAborted();
+    if (state.settings.features.labels.enabled || state.settings.layerNumbers) { const { loadTextFonts } = await import("@/lib/textFonts"); await loadTextFonts(); }
+    return manufacture(state, parentId, await getManifoldRuntime());
+  }, () => { throw new Error("Terrain generation timed out. Reduce mesh resolution or geographic coverage."); }, signal);
 }

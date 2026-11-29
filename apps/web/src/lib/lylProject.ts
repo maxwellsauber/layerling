@@ -1,3 +1,6 @@
+import { validateDisplayFrame, compactDisplayFrameState } from "@/lib/displayFrame/model";
+import { validateTerrain } from "@/lib/terrain/model";
+import { validateSketchReferences } from "@/lib/sketchReferences";
 import {validateElevationRelationship,validatePositionRelationships,resolveObjectRelationships} from "@/lib/objectRelationships";
 import { validateProjectVariables, validateVariableExpression, resolveProjectVariables, evaluateVariableExpression, PARAMETER_FIELDS } from "@/lib/projectVariables";
 import type { ProjectVariable } from "@/lib/projectVariables";
@@ -26,6 +29,8 @@ import {
   attachmentsFormatVersion,
 } from "@/lib/projectAttachments";
 import { normalizeQrSettings } from "@/lib/qrCode";
+import { FAN_ORDER, MAX_FAN_CLEARANCE, MAX_FAN_REACH } from "@/lib/fans";
+import { pattiesSettingsProblem } from "@/lib/pattiesPattern";
 import { MAX_SBC_BUTTON_REACH, MAX_SBC_CLEARANCE, MAX_SBC_REACH, MAX_SBC_UP_REACH, MIN_SBC_UP_REACH, SBC_BOARD_ORDER } from "@/lib/sbcBoards";
 import { importedShapeFromStl, stlReadBeforeZUp, type StlReadOptions } from "@/lib/stlImport";
 import { importedShapeFromSvg } from "@/lib/svgImport";
@@ -72,7 +77,7 @@ export const LYL_FILE_TYPES_FORMAT_VERSION = 4;
 /** The newest format this layerling reads. */
 export const LYL_NEWEST_READABLE_FORMAT_VERSION = LYL_FILE_TYPES_FORMAT_VERSION;
 export const LYL_OLDEST_READABLE_FORMAT_VERSION = 1;
-export const LYL_CREATED_WITH_VERSION = "1.170.1";
+export const LYL_CREATED_WITH_VERSION = "1.172.0";
 export const LYL_MEDIA_TYPE = "application/vnd.layerling.project+zip";
 
 export const LYL_LIMITS = {
@@ -90,7 +95,7 @@ export const LYL_LIMITS = {
 
 const SHAPE_KINDS = new Set([
   "box", "roundedBox", "cylinder", "slot", "ellipse", "sphere", "sketch", "scribble", "cone", "pyramid", "roof", "text", "roundRoof",
-  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "honeycomb", "hinge", "knurl", "dovetail", "screwBoss", "snapFit", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "polygon", "icosahedron", "ruler", "mesh",
+  "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "bentTube", "star", "heart", "crescent", "sector", "gear", "hirth", "pulley", "patties", "honeycomb", "hinge", "knurl", "dovetail", "screwBoss", "snapFit", "rib", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "teardrop", "port", "loft", "vase", "thread", "spring", "gridfinity", "ring", "wedge", "polygon", "icosahedron", "ruler", "mesh",
 ]);
 
 const FEATURE_TYPES = new Set([
@@ -134,6 +139,8 @@ export type LylShapeNodeV1 = {
   definition: Record<string, unknown>;
   importedMesh?: LylImportedMeshReferenceV1;
   groupedShapeNodeIds?: string[];
+  /** Parametric frame source objects use normal mesh/sketch asset serialization. */
+  displayFrameContentNodeIds?: string[];
   edgeTreatmentHistory?: Array<{
     id: string;
     createdAt: number;
@@ -802,6 +809,7 @@ function referencedSourceAssetIds(states: WorkplaneShape[][]) {
   const visit = (shape: WorkplaneShape) => {
     if (shape.importedMesh?.assetId) ids.add(shape.importedMesh.assetId);
     shape.groupedShapes?.forEach(visit);
+    shape.displayFrame?.content.forEach(visit);
     shape.edgeTreatmentHistory?.forEach((entry) => visit(entry.before));
   };
   states.flat().forEach(visit);
@@ -817,6 +825,7 @@ async function serializeShapeNode(
 ): Promise<string> {
   const {
     importedMesh,
+    displayFrame,
     groupedShapes,
     edgeTreatmentHistory,
     cadBrep,
@@ -826,6 +835,15 @@ async function serializeShapeNode(
     ...baseDefinition
   } = canonicalizeShape(shape);
   const definition: Record<string, unknown> = { ...baseDefinition };
+  const displayFrameContentNodeIds:string[]=[];
+  if(displayFrame){
+    const compact=compactDisplayFrameState(displayFrame);
+    for(const [index,child]of compact.content.entries())displayFrameContentNodeIds.push(await serializeShapeNode(child,`${nodeId}/frame-content/${index}`,nodes,builder,sourceAssetsByArchiveId));
+    // Lightweight source descriptors keep frame metadata validation intact.
+    // Actual source geometry lives exclusively in the referenced shape nodes.
+    definition.displayFrame={...compact,content:compact.content.map(child=>({id:child.id,name:child.name,kind:child.kind,width:child.width,depth:child.depth,height:child.height,size:child.size,x:child.x,z:child.z,elevation:child.elevation,rotation:child.rotation,color:child.color}))};
+  }
+
   // Display edges are the largest part of a CAD object and stay identical across
   // undo states, so they live in a deduplicated asset instead of in every state.
   const cadDisplayEdgesAssetId = cadDisplayEdges?.length ? (await builder.addDisplayEdges(cadDisplayEdges)).id : undefined;
@@ -929,6 +947,7 @@ async function serializeShapeNode(
     definition,
     ...(importedReference ? { importedMesh: importedReference } : {}),
     ...(groupedShapeNodeIds.length ? { groupedShapeNodeIds } : {}),
+    ...(displayFrame ? { displayFrameContentNodeIds } : {}),
     ...(serializedEdgeHistory.length ? { edgeTreatmentHistory: serializedEdgeHistory } : {}),
     ...(cadBrepAssetId ? { cadBrepAssetId } : {}),
     ...(cadDisplayEdgesAssetId ? { cadDisplayEdgesAssetId } : {}),
@@ -1595,6 +1614,17 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.importedMesh || definition.groupedShapes || definition.edgeTreatmentHistory || definition.cadBrep) {
     throw new Error(`${label} contains inline package-only geometry fields`);
   }
+  if(definition.terrainVectors!==undefined){
+    if(!Array.isArray(definition.terrainVectors)||definition.terrainVectors.length>64)throw new Error("Invalid geographic preview vectors");
+    let count=0;
+    for(const vector of definition.terrainVectors){
+      if(!vector||typeof vector!=="object"||typeof vector.color!=="string"||!/^#[0-9a-f]{6}$/i.test(vector.color)||!Array.isArray(vector.segments)||vector.segments.length%6!==0||!vector.segments.every((n:unknown)=>typeof n==="number"&&Number.isFinite(n)))throw new Error("Invalid geographic preview vectors");
+      count+=vector.segments.length;
+    }
+    if(count>6_000_000)throw new Error("Geographic preview has too many segments");
+  }
+  if(definition.terrain!==undefined)validateTerrain(definition.terrain);
+  if(definition.displayFrame!==undefined)validateDisplayFrame(definition.displayFrame as import("@/lib/displayFrame/model").DisplayFrameState);
   if(definition.positionRelationships!==undefined)validatePositionRelationships(definition.positionRelationships);
   if(definition.elevationRelationship!==undefined)validateElevationRelationship(definition.elevationRelationship);
   if(definition.parameterBindings!==undefined){
@@ -1681,6 +1711,12 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
   if (definition.imagePlate !== undefined && !isReferenceImageOpacity((definition.imagePlate as { opacity?: unknown } | null)?.opacity)) {
     throw new Error(`${label}.imagePlate.opacity must be a number from 0.1 to 1`);
   }
+  // A pattern plate's settings: an object of known choices and numbers. Each is clamped where it is read, so only
+  // what could not be read at all is refused.
+  if (definition.patties !== undefined) {
+    const problem = pattiesSettingsProblem(definition.patties);
+    if (problem) throw new Error(`${label}.patties${problem}`);
+  }
   // A QR code's settings (#553): a text and known choices. Old projects have none.
   if (definition.qrCode !== undefined && !normalizeQrSettings(definition.qrCode)) {
     throw new Error(`${label}.qrCode must hold the code's text`);
@@ -1708,6 +1744,22 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       throw new Error(`${label}.sbcBoard.buttonReach is outside the supported range`);
     }
   }
+  // A fan's settings (Discussion #1962): a known fan, a clearance of 0 to 2 mm, reaches of 0 to 50 mm. Old projects have none.
+  if (definition.fan !== undefined) {
+    const fan = definition.fan as { fan?: unknown; clearance?: unknown; inletReach?: unknown; outletReach?: unknown; screwReach?: unknown } | null;
+    if (!fan || typeof fan !== "object" || !FAN_ORDER.includes(fan.fan as never)) {
+      throw new Error(`${label}.fan.fan must be one of ${FAN_ORDER.join(", ")}`);
+    }
+    if (fan.clearance !== undefined && (typeof fan.clearance !== "number" || !Number.isFinite(fan.clearance) || fan.clearance < 0 || fan.clearance > MAX_FAN_CLEARANCE)) {
+      throw new Error(`${label}.fan.clearance is outside the supported range`);
+    }
+    for (const key of ["inletReach", "outletReach", "screwReach"] as const) {
+      const value = fan[key];
+      if (value !== undefined && (typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > MAX_FAN_REACH)) {
+        throw new Error(`${label}.fan.${key} is outside the supported range`);
+      }
+    }
+  }
   // The corners of a text's line (#215): a layer of a name tag can be bevelled or sharp now, so an
   // unknown corner is refused rather than read as sharp.
   const textJoin = (definition.textStroke as { join?: unknown } | undefined)?.join;
@@ -1731,6 +1783,10 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if ([source.width, source.depth, source.height].some((value) => (value as number) <= 0 || Math.abs(value as number) > 1e9)) {
       throw new Error(`${label}.parametricSource dimensions are outside the supported range`);
     }
+  }
+  if (definition.sketchSourceId !== undefined) {
+    const sourceId = stringValue(definition.sketchSourceId, `${label}.sketchSourceId`);
+    if (sourceId.length > 200 || sourceId === definition.id || kind !== "mesh" || (definition.sketchOperation && definition.sketchOperation !== "extrude") || !definition.sketchProfile) throw new Error(`${label}.sketchSourceId is invalid`);
   }
   if (definition.sketchProfile) validateSketchProfile(definition.sketchProfile, `${label}.sketchProfile`);
   if (definition.sketchOperation !== undefined && definition.sketchOperation !== "extrude" && definition.sketchOperation !== "revolve" && definition.sketchOperation !== "sweep") {
@@ -2196,6 +2252,18 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
       throw new Error(`${label}.loftThrough must be smooth or straight`);
     }
   }
+  if (definition.insertFor !== undefined) {
+    const link = definition.insertFor as { body?: unknown } | null;
+    if (!link || typeof link !== "object" || Array.isArray(link) || typeof link.body !== "string" || !link.body) throw new Error(`${label}.insertFor.body must be an object id`);
+  }
+  if (definition.lidFor !== undefined) {
+    const link = definition.lidFor as { body?: unknown; options?: unknown; parts?: unknown; rooms?: unknown } | null;
+    if (!link || typeof link !== "object" || Array.isArray(link)) throw new Error(`${label}.lidFor must be an object`);
+    if (typeof link.body !== "string" || !link.body) throw new Error(`${label}.lidFor.body must be an object id`);
+    if (!link.options || typeof link.options !== "object" || Array.isArray(link.options)) throw new Error(`${label}.lidFor.options must be an object`);
+    if (link.parts !== undefined && (!Array.isArray(link.parts) || link.parts.length > 16 || link.parts.some((id) => typeof id !== "string"))) throw new Error(`${label}.lidFor.parts must be a list of object ids`);
+    if (link.rooms !== undefined && (!Array.isArray(link.rooms) || link.rooms.length > 256 || link.rooms.some((at) => !Array.isArray(at) || at.length !== 2 || !at.every((value) => typeof value === "number" && Number.isFinite(value))))) throw new Error(`${label}.lidFor.rooms must be a list of points`);
+  }
   if (kind === "dovetail") {
     // Lenient on purpose: the geometry clamps the values itself; only nonsense is refused.
     for (const key of ["dovetailNeckWidth", "dovetailClearance"] as const) {
@@ -2401,6 +2469,12 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
         primaryObjectIds.add(node.objectId);
       }
       (node.groupedShapeNodeIds ?? []).forEach((child) => walk(child, primary));
+      if(node.displayFrameContentNodeIds!==undefined){
+        const refs=stringArray(node.displayFrameContentNodeIds,`node '${nodeId}'.displayFrameContentNodeIds`);
+        const frame=node.definition.displayFrame as WorkplaneShape['displayFrame'];
+        if(!frame||refs.length!==frame.content.length||refs.length>128)throw new Error('Invalid frame source references');
+        refs.forEach(child=>walk(child,false));
+      }
       (node.edgeTreatmentHistory ?? []).forEach((entry) => walk(entry.beforeNodeId, false));
       visiting.delete(nodeId);
       visited.add(`${primary ? "primary" : "history"}:${nodeId}`);
@@ -2601,6 +2675,11 @@ async function restoreShapeFromNode(
     }));
   }
 
+  if(node.displayFrameContentNodeIds!==undefined){
+    const content=await Promise.all(node.displayFrameContentNodeIds.map(childId=>restoreShapeFromNode(childId,nodeById,assetById,files,runtimeAssetByArchiveId,sourceMeshCache,derivedMeshCache,displayEdgeCache,sourceImporter,new Set(restoring))));
+    definition.displayFrame={...(definition.displayFrame as WorkplaneShape['displayFrame']),content};
+  }
+
   const groupedShapes = node.groupedShapeNodeIds?.length
     ? await Promise.all(node.groupedShapeNodeIds.map((childId) => restoreShapeFromNode(childId, nodeById, assetById, files, runtimeAssetByArchiveId, sourceMeshCache, derivedMeshCache, displayEdgeCache, sourceImporter, new Set(restoring))))
     : undefined;
@@ -2658,6 +2737,7 @@ async function restoreV1(document: LylProjectDocumentV1, assetById: Map<string, 
       displayEdgeCache,
       sourceImporter,
     )));
+    validateSketchReferences(shapes);
     restoredStates.set(state.id, resolveObjectRelationships(shapes,resolveProjectVariables(state.variables??[])));
     restoredNotes.set(state.id, normalizeNotes(state.notes));
   }

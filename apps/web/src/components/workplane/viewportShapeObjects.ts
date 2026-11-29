@@ -9,6 +9,7 @@ import { LineSegmentsGeometry } from "three/examples/jsm/lines/LineSegmentsGeome
 import { type ResolvedAppTheme } from "@/lib/appTheme";
 import { createGearGeometry } from "@/lib/gearGeometry";
 import { createHirthGeometry } from "@/lib/hirthGeometry";
+import { createPattiesGeometry } from "@/lib/pattiesGeometry";
 import { createPulleyGeometry } from "@/lib/pulleyGeometry";
 import { createFinishingWasherGeometry } from "@/lib/finishingWasherGeometry";
 import { createStarGeometry } from "@/lib/starGeometry";
@@ -326,6 +327,7 @@ export function tapeShapeTopologyKey(shape: WorkplaneShape): string {
     centerHoleSize: shape.centerHoleSize,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
+    patties: shape.patties,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -646,6 +648,7 @@ function polygonFlatAngleForShape(shape: WorkplaneShape) {
 }
 
 export function shapeGeometrySignature(shape: WorkplaneShape): string {
+  if(shape.terrainVectors?.length)return JSON.stringify({vectors:shapeResourceId(shape.terrainVectors),body:shapeGeometrySignature({...shape,terrainVectors:undefined})});
   // A painted body is drawn from its mesh with the paint cut in, in millimetres (paintedBodyGeometry): its strokes,
   // its size and whether the kernel was there to cut them are part of it too.
   if (shapeShowsPaint(shape)) {
@@ -792,6 +795,7 @@ export function shapeGeometrySignature(shape: WorkplaneShape): string {
     centerHoleSize: shape.centerHoleSize,
     hirthSteepFlank: shape.hirthSteepFlank,
     hirthReverse: shape.hirthReverse,
+    patties: shape.patties,
     pulleyBeltWidth: shape.pulleyBeltWidth,
     pulleyFlange: shape.pulleyFlange,
     pulleyFlangeRise: shape.pulleyFlangeRise,
@@ -2132,7 +2136,13 @@ export function createShapeObject(
       });
     // Measured on the real vertices: the box of a turned part's own bounding box is wider than
     // the part, which stretched the content to a smaller size (a bundle shrank, #152).
+    const hasTerrainVectors=(part:WorkplaneShape):boolean=>Boolean(part.terrainVectors?.length||part.groupedShapes?.some(hasTerrainVectors));
     const contentBox = new THREE.Box3().setFromObject(content, true);
+    if(hasTerrainVectors(shape)){
+      // Geographic annotation lines are not solids and must never change a bundle's physical scale.
+      const bounds=boundsForShapesOfVertices(shape.groupedShapes);
+      contentBox.set(new THREE.Vector3(bounds.minX,bounds.minY,bounds.minZ),new THREE.Vector3(bounds.maxX,bounds.maxY,bounds.maxZ));
+    }
     // A hidden part still counts for the group's size, as it does when the group is measured,
     // exported or aligned (meshForShape): measured without it, the parts left were stretched
     // to fill the group's box (#1323).
@@ -2506,6 +2516,9 @@ export function createShapeObject(
     case "hirth":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createHirthGeometry(width, height, depth, shape)), material, shape);
       break;
+    case "patties":
+      addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPattiesGeometry(width, height, depth, shape)), material, shape);
+      break;
     case "pulley":
       addMesh(group, sharedShapeGeometry(geometryCacheKey, () => createPulleyGeometry(shape)), material, shape);
       break;
@@ -2628,6 +2641,14 @@ export function createShapeObject(
       break;
   }
 
+  for(const vector of shape.terrainVectors??[]){
+    if(vector.segments.length<6)continue;
+    const geometry=sharedShapeGeometry(`terrain-vectors:${shapeGeometrySignature(shape)}:${vector.color}:${shapeResourceId(vector.segments)}`,()=>{
+      const values=vector.segments.map((value,i)=>i%3===0?value*width/Math.max(.001,shape.importedMesh?.baseWidth??width):i%3===1?value*height/Math.max(.001,shape.importedMesh?.baseHeight??height)-height/2:value*depth/Math.max(.001,shape.importedMesh?.baseDepth??depth));
+      const result=new THREE.BufferGeometry();result.setAttribute("position",new THREE.Float32BufferAttribute(values,3));return result;
+    });
+    const line=new THREE.LineSegments(geometry,modifierEdgeMaterial({color:vector.color,opacity:1,linewidth:1},true));line.userData.terrainVector=true;line.renderOrder=10;line.raycast=()=>{};group.add(line);
+  }
   group.traverse((child) => {
     child.userData.shapeId = shape.id;
   });
@@ -3124,7 +3145,7 @@ export function addShapeEdgeDecorations(group: THREE.Group, mesh: THREE.Mesh, pr
   const complexEdges =
     shape.kind === "mesh" ||
     Boolean(shape.importedMesh) ||
-    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "screwBoss", "snapFit", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "loft"].includes(shape.kind);
+    ["cone", "pyramid", "roof", "roundRoof", "halfSphere", "paraboloid", "curvedCone", "torus", "tube", "ring", "star", "gear", "hirth", "pulley", "wedge", "polygon", "heart", "crescent", "sector", "slot", "dovetail", "screwBoss", "snapFit", "rib", "hinge", "gridfinity", "knurl", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "honeycomb", "patties", "loft"].includes(shape.kind);
   const importedTriangleCount = shape.importedMesh?.triangleCount ?? 0;
   // A vase's relief has an edge at every rib: drawn like a heavy imported mesh, without the lines.
   const skipHeavyImportedEdges = (Boolean(shape.importedMesh) && importedTriangleCount > IMPORTED_SELECTED_EDGE_TRIANGLE_LIMIT)

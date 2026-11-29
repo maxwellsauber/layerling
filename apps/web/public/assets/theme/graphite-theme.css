@@ -1300,6 +1300,52 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .shell-openings-summary
   border: 1px solid #adadad;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) .box-actions-card {
+  color: #3f3f3f;
+  background: #f9f9f9;
+  border: 1px solid #d1d1d1;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .box-actions-card > span {
+  color: #595959;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .box-actions-buttons button,
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-next-step button,
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-change-rooms {
+  color: #4c4c4c;
+  background: #ffffff;
+  border: 1px solid #c4c4c4;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .box-actions-buttons button:hover:not(:disabled),
+:where(html[data-theme="dark"][data-palette="graphite"]) .tool-next-step button:hover:not(:disabled),
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-change-rooms:hover:not(:disabled) {
+  color: #98540d;
+  background: #f3f3f3;
+  border-color: #d1995e;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-rooms-plan-body {
+  fill: #dadada;
+  stroke: #888888;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-rooms-plan-room {
+  fill: #f9f9f9;
+  stroke: #888888;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-rooms-plan text {
+  fill: #3f3f3f;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .lid-label-row input {
+  color: #3f3f3f;
+  background: white;
+  border: 1px solid #adadad;
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .edge-modifier-field.lid-latch-label input {
   color: #3f3f3f;
   background: white;
@@ -4004,8 +4050,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .align-spread.axis-z {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.corner,
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-top,
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-lift {
+:where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-top {
   background: #f1f1f1;
 }
 
@@ -4040,26 +4085,16 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .align-spread.axis-z {
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-lift {
-  border: 0;
+  --slide-handle-axis: #2f6fe0;
+  --slide-handle-halo: rgba(251, 251, 251, 0.95);
+  color: var(--slide-handle-axis);
   background: transparent;
-  border-left: 6px solid transparent;
-  border-right: 6px solid transparent;
-  border-bottom: 13px solid #2f6fe0;
+  border: 0;
   box-shadow: none;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-lift.lower {
-  border-bottom: 0;
-  border-top: 13px solid #2f6fe0;
-}
-
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-lift:hover {
-  border-bottom-color: var(--hover-accent-color);
-}
-
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-handle.height-lift.lower:hover {
-  border-bottom-color: transparent;
-  border-top-color: var(--hover-accent-color);
+  color: var(--hover-accent-color);
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked {
@@ -4076,15 +4111,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .align-spread.axis-z {
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked .transform-handle.height-lift,
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked .transform-handle.height-lift:hover {
+  color: var(--locked-handle-ink);
   background: transparent;
-  border-color: transparent;
-  border-bottom-color: var(--locked-handle-ink);
-}
-
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked .transform-handle.height-lift.lower,
-:where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked .transform-handle.height-lift.lower:hover {
-  border-bottom-color: transparent;
-  border-top-color: var(--locked-handle-ink);
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .transform-overlay.locked .rotate-handle {
@@ -5501,6 +5529,45 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .pattern-picker-empty {
   background: #ffffff;
   border-color: #cbcbcb;
   box-shadow: 0 1px 3px rgba(61, 61, 61, 0.08);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-settings-search {
+  color: #5c5c5c;
+  background: #f6f6f6;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-settings-search input {
+  color: #4a4a4a;
+  background: #fff;
+  border: 1px solid #cecece;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-settings-search input:focus-visible {
+  border-color: #cf710f;
+  outline: 2px solid rgba(207, 113, 15, 0.25);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-settings-nav-count {
+  color: #955717;
+  background: #eeeeee;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-search-empty {
+  color: #595959;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-modal-body [data-search-options]::after {
+  color: #955717;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .workspace-modal-body.search-marked [data-search-hit] {
+  background: #f1f1f1;
+  box-shadow: 0 0 0 6px #f1f1f1;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) ::highlight(layerling-settings-search) {
+  color: #292929;
+  background-color: #ffd48a;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .workspace-section-heading {
@@ -7024,20 +7091,8 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .transform-handle.axis-
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .transform-handle.height-lift {
-  border-bottom-color: #6aa0ff;
-}
-
-html[data-theme="dark"]:where([data-palette="graphite"]) .transform-handle.height-lift.lower {
-  border-top-color: #6aa0ff;
-}
-
-html[data-theme="dark"]:where([data-palette="graphite"]) .transform-handle.height-lift:hover {
-  border-bottom-color: var(--hover-accent-color);
-}
-
-html[data-theme="dark"]:where([data-palette="graphite"]) .transform-handle.height-lift.lower:hover {
-  border-bottom-color: transparent;
-  border-top-color: var(--hover-accent-color);
+  --slide-handle-axis: #6aa0ff;
+  --slide-handle-halo: rgba(31, 31, 31, 0.9);
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .transform-overlay.locked {
@@ -7127,6 +7182,35 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-history-note
 html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-toggle-copy small,
 html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-section-heading span {
   color: #757575;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-settings-search {
+  color: #757575;
+  background: #202020;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-settings-search input {
+  color: #e7e7e7;
+  background: #292929;
+  border-color: #535353;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-settings-nav-count {
+  color: #f0973a;
+  background: #313131;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-search-empty {
+  color: #757575;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-modal-body [data-search-options]::after {
+  color: #f0973a;
+}
+
+html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-modal-body.search-marked [data-search-hit] {
+  background: #313131;
+  box-shadow: 0 0 0 6px #313131;
 }
 
 html[data-theme="dark"]:where([data-palette="graphite"]) .workspace-settings-nav button:hover {
@@ -8144,7 +8228,7 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .guide-videos a {
   color: #585858;
 }
 
-:where(html[data-theme="dark"][data-palette="graphite"]) .guide-footer-link {
+:where(html[data-theme="dark"][data-palette="graphite"]) .guide-full-link {
   color: #fff;
   background: #ad6206;
   text-decoration: none;
@@ -8588,6 +8672,10 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .interactive-help-more 
   background: #f6f6f6;
   border: 1px solid rgba(207, 207, 207, 0.9);
   box-shadow: 0 10px 30px rgba(61, 61, 61, 0.14), 0 2px 6px rgba(61, 61, 61, 0.08);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) body:has(.plate-bar) {
+  --plate-bar-room: 54px;
 }
 
 :where(html[data-theme="dark"][data-palette="graphite"]) .plate-bar-chip,

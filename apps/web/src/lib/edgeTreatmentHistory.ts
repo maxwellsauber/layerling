@@ -140,6 +140,7 @@ export function restoreShapeBeforeEdgeTreatment(shape: WorkplaneShape, entry: Ed
   return canonicalizeShape({
     ...before,
     id: shape.id,
+    sketchSourceId: shape.sketchSourceId,
     name: shape.name,
     color: shape.color,
     hole: shape.hole || undefined,

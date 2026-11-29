@@ -45,6 +45,15 @@ describe("OBJ export", () => {
     expect([...edgeUse.values()].every((count) => count === 2)).toBe(true);
   });
 
+  it('preserves valid indexed shells touching at an edge instead of welding them into nonmanifold geometry',()=>{
+    const vertices:[number,number,number][]=[[0,0,0],[10,0,0],[0,10,0],[0,0,10],[0,0,0],[10,0,0],[0,-10,0],[0,0,-10]];
+    const faces:[number,number,number][]=[[0,2,1],[0,1,3],[1,2,3],[2,0,3],[4,6,5],[4,5,7],[5,6,7],[6,4,7]];
+    const obj=exportMeshesToObj([{name:'touching-shells',vertices,faces}]);
+    expect(obj.split('\n').filter(l=>l.startsWith('v '))).toHaveLength(8);
+    const edges=new Map<string,number>();for(const line of obj.split('\n').filter(l=>l.startsWith('f '))){const [a,b,c]=line.slice(2).split(' ').map(Number);for(const [i,j]of [[a,b],[b,c],[c,a]]){const key=i<j?`${i}/${j}`:`${j}/${i}`;edges.set(key,(edges.get(key)??0)+1);}}
+    expect([...edges.values()].every(n=>n===2)).toBe(true);
+  });
+
   it("writes the body colour as a vertex colour", () => {
     // Discussion #79: OrcaSlicer und Bambu Studio lesen `v x y z r g b`.
     const obj = exportMeshesToObj([

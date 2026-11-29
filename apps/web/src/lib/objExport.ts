@@ -31,6 +31,16 @@ function cellOffsets(value: number, cell: number) {
 }
 
 export function weldMeshVertices(mesh: ObjExportMesh) {
+  // A kernel mesh already carries manifold vertex identity. Welding merely
+  // nearby vertices can join opposite sides of a thin inlay or touching shells,
+  // turning a valid closed mesh into nonmanifold edges in the slicer.
+  const edgeUses=new Map<number,{count:number;direction:number}>(),size=mesh.vertices.length;
+  let closed=mesh.faces.length>0&&size<mesh.faces.length*3;
+  if(closed)for(const [a,b,c]of mesh.faces){
+    if(a===b||b===c||c===a){closed=false;break;}
+    for(const [i,j]of [[a,b],[b,c],[c,a]]){const key=Math.min(i,j)*size+Math.max(i,j),use=edgeUses.get(key)??{count:0,direction:0};use.count++;use.direction+=i<j?1:-1;edgeUses.set(key,use);}
+  }
+  if(closed&&[...edgeUses.values()].every(use=>use.count===2&&use.direction===0))return {vertices:mesh.vertices.map(v=>[...v] as [number,number,number]),faces:mesh.faces.map(f=>[...f] as [number,number,number]),kept:mesh.faces.map((_,i)=>i)};
   const vertices: Array<[number, number, number]> = [];
   const buckets = new Map<number, number[]>();
   const remappedIndices: number[] = [];

@@ -93,7 +93,7 @@ function coordinate(value: number) {
  * colour group's order, up to 32; past that a face is left unpainted and prints
  * with filament 1. A file without such a body stays as it was.
  */
-export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string } = {}): Uint8Array {
+export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string; assembly?: boolean } = {}): Uint8Array {
   return zipSync(threeMfPackageFiles(meshes, metadata), THREE_MF_ZIP_OPTIONS);
 }
 
@@ -101,7 +101,7 @@ export function exportMeshesTo3mf(meshes: readonly ThreeMfExportMesh[], metadata
  * The same file, packed by fflate's workers: for a 300,000-triangle export packing took 1.3 s of
  * the page's main thread. Where those workers cannot start, it is packed here as before.
  */
-export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string } = {}): Promise<Uint8Array> {
+export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string; assembly?: boolean } = {}): Promise<Uint8Array> {
   const files = threeMfPackageFiles(meshes, metadata);
   try {
     return await new Promise<Uint8Array>((resolve, reject) => {
@@ -114,7 +114,7 @@ export async function exportMeshesTo3mfAsync(meshes: readonly ThreeMfExportMesh[
 
 const THREE_MF_ZIP_OPTIONS = { level: 6 } as const;
 
-function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string }) {
+function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: { title?: string; assembly?: boolean }) {
   const colors = [...new Set(meshes.flatMap((mesh) => [displayColor(mesh.color), ...(mesh.faceColors ?? []).map(displayColor)]))];
   const objects: string[] = [];
   const items: string[] = [];
@@ -151,6 +151,13 @@ function threeMfPackageFiles(meshes: readonly ThreeMfExportMesh[], metadata: { t
 
   if (objects.length === 0) {
     throw new Error("3MF export needs at least one body with triangles");
+  }
+
+  if (metadata.assembly) {
+    const assemblyId = colorGroupId + 1;
+    const components = items.map(item => item.replace(/<item objectid="(\d+)"\/>/, '<component objectid="$1"/>')).join("");
+    objects.push(`<object id="${assemblyId}" type="model" name="${escapeXml(metadata.title || "Assembly")}"><components>${components}</components></object>`);
+    items.splice(0, items.length, `  <item objectid="${assemblyId}"/>`);
   }
 
   const materials = colors

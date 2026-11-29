@@ -51,19 +51,20 @@ describe("hollowing a solid with the real OCCT kernel", () => {
     const shape={...base,edgeTreatments:[entry.feature],edgeTreatmentHistory:[entry]};
     for (const width of [60,30]) {
       const changed={...profile,points:[profile.points[0],{...profile.points[1],x:width}]};
-      const handles=new Map<WorkplaneShape,ShapeHandle>();
+      // Rebuilt snapshots are immutable copies; associate CAD handles with their BREP, not JS object identity.
+      const handles=new Map<string,ShapeHandle>();
       const allocated:ShapeHandle[]=[];
       try {
         const result=await rebuildVariableSketchBody(shape,changed,async(source,p)=>{
           const body={...source,width:p.points[1].x,sketchProfile:p};
           const solid=yUp(kernel.makeBox(body.width,30,20));
-          handles.set(body,solid);allocated.push(solid);return body;
+          body.cadBrep=kernel.toBREP(solid);handles.set(body.cadBrep,solid);allocated.push(solid);return body;
         },async(body,saved)=>{
-          const solid=shellSolid(kernel,handles.get(body)!,saved.feature.amount,saved.feature.openings!);
-          const hollow={...body,edgeTreatments:[saved.feature]};
-          handles.set(hollow,solid);allocated.push(solid);return hollow;
+          const solid=shellSolid(kernel,handles.get(body.cadBrep!)!,saved.feature.amount,saved.feature.openings!);
+          const hollow={...body,cadBrep:kernel.toBREP(solid),edgeTreatments:[saved.feature]};
+          handles.set(hollow.cadBrep,solid);allocated.push(solid);return hollow;
         });
-        const solid=handles.get(result)!;
+        const solid=handles.get(result.cadBrep!)!;
         expect(kernel.isValid(solid)).toBe(true);
         expect(kernel.getVolume(solid)).toBeCloseTo(width*30*20-(width-4)*26*18,3);
         expect(result.edgeTreatments![0].amount).toBe(2);

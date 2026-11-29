@@ -38,6 +38,12 @@ describe('variable-driven sketch body rebuild',()=>{
     async(base,p)=>({...base,width:80,depth:30,size:80,sketchProfile:p}),async(body)=>body);
   expect(result).toMatchObject({extrudeTwist:45,extrudeTopOffsetX:3,extrudeTopOffsetZ:-2,taperTopWidth:40,taperTopDepth:15});
  });
+ it('does not resurrect a detached sketch link from modifier history',async()=>{
+  const linkedBefore={...source,sketchSourceId:'old-source'};
+  const detached={...hollow,sketchSourceId:undefined,edgeTreatmentHistory:[{...shell,before:linkedBefore}]};
+  const result=await rebuildVariableSketchBody(detached,changed,async(base,p)=>({...base,sketchProfile:p}),async(body)=>body);
+  expect(result.sketchSourceId).toBeUndefined();
+ });
  it('propagates replay failure without mutating the original body',async()=>{
   const before=JSON.stringify(hollow);
   await expect(rebuildVariableSketchBody(hollow,changed,async(base)=>base,async()=>{throw Error('Walls no longer fit');})).rejects.toThrow('Walls no longer fit');

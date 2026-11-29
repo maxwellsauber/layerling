@@ -1,10 +1,11 @@
+import { TERRAIN_PARAMETERS } from "@/lib/terrain/model";
 import {t} from "@/lib/i18n";
 import {evaluateArithmetic} from '@/lib/measurementUnits';
 import type {WorkplaneShape} from '@/types/layerling';
 export type VariableExpression={expression:string;refs:Record<string,string>};
 export type ProjectVariable=VariableExpression&{id:string;name:string};
 export type ParameterBindings=Record<string,VariableExpression>;
-export const PARAMETER_FIELDS=['width','length','height','positionX','positionY','positionZ'] as const;
+export const PARAMETER_FIELDS=['width','length','height','positionX','positionY','positionZ','terrainWidth','terrainRelief','terrainThickness','terrainLayers'] as const;
 export type ParameterField=typeof PARAMETER_FIELDS[number];
 const reserved=new Set(['x','X','NaN','Infinity','undefined','null','true','false','constructor','prototype','__proto__']);
 export function variableReferences(expression:string,variables:readonly ProjectVariable[]):VariableExpression {
@@ -71,6 +72,7 @@ export function parameterUsage(variables:readonly ProjectVariable[],shapes:reado
 export function supportsParameters(shape:WorkplaneShape){return !shape.groupedShapes && (shape.sketchProfile ? !shape.sketchProfile.constraints?.length : ['box','cylinder','sphere','cone','wedge','roof','roundedBox'].includes(shape.kind)&&!shape.cadBrep);}
 /** Position is independent of a sketch outline; flat extrusion height is too. */
 export function supportsParameterField(shape:WorkplaneShape,field:string){
+ if(shape.terrain)return field in TERRAIN_PARAMETERS||field.startsWith('position');
  if(shape.elevationRelationship&&field==='positionZ'||shape.positionRelationships?.x&&field==='positionX'||shape.positionRelationships?.y&&field==='positionY')return false;
  if(shape.sketchProfile&& !shape.groupedShapes?.length){
   if(field.startsWith('position'))return true;
@@ -82,6 +84,7 @@ export function supportsParameterField(shape:WorkplaneShape,field:string){
  return supportsParameters(shape);
 }
 export function parameterValue(shape:WorkplaneShape,field:string){
+ if(shape.terrain&&field in TERRAIN_PARAMETERS)return shape.terrain.settings[TERRAIN_PARAMETERS[field as keyof typeof TERRAIN_PARAMETERS]];
  return field==='width'?shape.width??shape.size:field==='length'?shape.depth??shape.size:field==='height'?shape.height:field==='positionX'?shape.x:field==='positionY'?shape.z:shape.elevation??0;
 }
 export function validateVariableExpression(raw:unknown):asserts raw is VariableExpression {

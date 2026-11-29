@@ -1,0 +1,20 @@
+{
+  "source": "https://photon.komoot.io/api/?q=Lake%20Singletary%20Massachusetts&limit=5",
+  "retrieved": "2026-11-24",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0; geocoding by Photon / komoot",
+  "response": {
+    "type": "FeatureCollection",
+    "features": [{
+      "type": "Feature",
+      "properties": {
+        "osm_type": "W", "osm_id": 29701676,
+        "osm_key": "leisure", "osm_value": "recreation_ground", "type": "house",
+        "name": "Singletary Lake Boat Ramp", "street": "Harris Grove", "city": "Millbury",
+        "county": "Worcester", "state": "Massachusetts", "country": "United States",
+        "postcode": "01527", "countrycode": "US",
+        "extent": [-71.781153,42.1699722,-71.7805723,42.1696027]
+      },
+      "geometry": { "type": "Point", "coordinates": [-71.7808478,42.1698512] }
+    }]
+  }
+}

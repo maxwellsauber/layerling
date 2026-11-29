@@ -1,3 +1,4 @@
+import { sketchReferenceIds, validateSketchReferences } from "./sketchReferences";
 import type {WorkplaneShape} from '@/types/layerling';
 import {evaluateVariableExpression,resolveProjectVariables,type ProjectVariable,type VariableExpression} from './projectVariables';
 import {relationshipOnAxis,resolveObjectRelationships,sketchPosition,supportsSketchElevation,type RelationshipAxis} from './objectRelationships';
@@ -61,7 +62,22 @@ export function queryDependencies(shapes:readonly WorkplaneShape[],variables:rea
    }
    if(Object.values(relation.offset.refs).length)expressionLinks(target,`${axis.toUpperCase()} offset`,relation.offset);
   }
+  if(shape.sketchSourceId)add(entity('object',shape.sketchSourceId),target,'Extrude sketch');
   [shape.loftBottomSvg,shape.loftTopSvg,...(shape.loftSections??[]).map(section=>section.svg)].forEach((profile,index)=>{if(profile?.sketchId)add(entity('object',profile.sketchId),target,index===0?'Loft bottom':index===1?'Loft top':`Loft section ${index-1}`);});
+ }
+ // Sketch/feature references use the same graph validator as modeling and import.
+ for(const shape of objects.values())if(shape.sketchSourceId){
+  const link=links.find(link=>link.target.id===shape.id&&link.property==='Extrude sketch');
+  if(link&&link.health==='Healthy'){
+   const source=objects.get(shape.sketchSourceId);
+   if(!source?.sketchProfile){link.health='Invalid expression or unresolved value';link.message='The referenced object no longer has an editable sketch.';}
+   else {
+    const ancestors=new Map<string,WorkplaneShape>();
+    const collect=(id:string)=>{const object=objects.get(id);if(!object||ancestors.has(id))return;ancestors.set(id,object);sketchReferenceIds(object).forEach(collect);};
+    collect(shape.id);
+    try{validateSketchReferences([...ancestors.values()]);}catch(error){link.health='Circular dependency';link.message=String(error);}
+   }
+  }
  }
  // Match the per-axis positional graphs: crossing X and Y links is not a cycle.
  const cyclicPosition=(id:string,axis:RelationshipAxis,seen=new Set<string>()):boolean=>{if(seen.has(id))return true;seen.add(id);const s=objects.get(id),r=s&&relationshipOnAxis(s,axis);return Boolean(r&&cyclicPosition(r.parentId,axis,seen));};
