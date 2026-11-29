@@ -63,8 +63,9 @@ export function innerCornerEdges(cad: OcctKernel, solid: ShapeHandle, edges: Sha
     if (performance.now() > deadline) return [];
     try {
       if (wrapShare(cad, solid, edge, probe) > 0.6) corners.push(edge);
-    } catch {
-      // An edge the kernel cannot measure is no corner to round.
+    } catch (error) {
+      // An edge the kernel cannot measure is no corner to round; a kernel that crashed is another matter.
+      if (isKernelMemoryFault(error)) throw error;
     }
   }
   return corners;
@@ -86,18 +87,41 @@ export function edgesAlong(cad: OcctKernel, body: ShapeHandle, picked: ShapeHand
   const edges = cad.getSubShapes(body, "edge");
   const along: ShapeHandle[] = [];
   const rest: { edge: ShapeHandle; start: Vec3; end: Vec3; length: number }[] = [];
-  for (const edge of edges) {
-    const range = cad.curveParameters(edge);
-    const samples = [0, 0.25, 0.5, 0.75, 1].map((share) => cad.curvePointAtParam(edge, range.first + (range.last - range.first) * share));
-    if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push(edge);
-    else rest.push({ edge, start: samples[0], end: samples[4], length: cad.curveLength(edge) });
+  let connectors: ShapeHandle[];
+  try {
+    for (const edge of edges) {
+      const range = cad.curveParameters(edge);
+      const samples = [0, 0.25, 0.5, 0.75, 1].map((share) => cad.curvePointAtParam(edge, range.first + (range.last - range.first) * share));
+      if (samples.every((point) => distanceToPicked(point) <= tolerance)) along.push(edge);
+      else rest.push({ edge, start: samples[0], end: samples[4], length: cad.curveLength(edge) });
+    }
+    const ends = along.flatMap((edge) => {
+      const range = cad.curveParameters(edge);
+      return [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
+    });
+    const touches = (point: Vec3) => ends.some((end) => distance(end, point) <= tolerance);
+    connectors = rest.filter((entry) => entry.length <= connectorLength && touches(entry.start) && touches(entry.end)).map((entry) => entry.edge);
+  } catch (error) {
+    // A curve the kernel cannot measure: none of the edges is handed on, so all of them go here.
+    for (const edge of edges) {
+      try {
+        cad.release(edge);
+      } catch (releaseError) {
+        if (isKernelMemoryFault(releaseError)) throw releaseError;
+      }
+    }
+    throw error;
   }
-  const ends = along.flatMap((edge) => {
-    const range = cad.curveParameters(edge);
-    return [cad.curvePointAtParam(edge, range.first), cad.curvePointAtParam(edge, range.last)];
-  });
-  const touches = (point: Vec3) => ends.some((end) => distance(end, point) <= tolerance);
-  const connectors = rest.filter((entry) => entry.length <= connectorLength && touches(entry.start) && touches(entry.end)).map((entry) => entry.edge);
+  // The caller releases what it is given; the edges that are neither stay ours to release, on every slider move.
+  const kept = new Set(connectors);
+  for (const entry of rest) {
+    if (kept.has(entry.edge)) continue;
+    try {
+      cad.release(entry.edge);
+    } catch (error) {
+      if (isKernelMemoryFault(error)) throw error;
+    }
+  }
   return [...along, ...connectors];
 }
 
@@ -149,7 +173,12 @@ export function treatAfterInnerCorners(
  * tripled edges here where its topology looks fine.
  */
 export function meshIsClosed(cad: OcctKernel, body: ShapeHandle) {
-  const mesh = cad.tessellate(body, { linearDeflection: 0.1, angularDeflection: 0.5 });
+  return openMeshEdges(cad, body) === 0;
+}
+
+/** How many edges of the body's coarse mesh do not lie between exactly two triangles; Infinity for no mesh at all. */
+export function openMeshEdges(cad: OcctKernel, body: ShapeHandle, options = { linearDeflection: 0.1, angularDeflection: 0.5 }) {
+  const mesh = cad.tessellate(body, options);
   const { positions, indices } = mesh;
   const key = (index: number) => `${positions[index * 3].toFixed(4)},${positions[index * 3 + 1].toFixed(4)},${positions[index * 3 + 2].toFixed(4)}`;
   const uses = new Map<string, number>();
@@ -161,8 +190,9 @@ export function meshIsClosed(cad: OcctKernel, body: ShapeHandle) {
       uses.set(edge, (uses.get(edge) ?? 0) + 1);
     }
   }
-  for (const count of uses.values()) if (count !== 2) return false;
-  return uses.size > 0;
+  let open = 0;
+  for (const count of uses.values()) if (count !== 2) open += 1;
+  return uses.size > 0 ? open : Infinity;
 }
 
 function release(cad: OcctKernel, handles: ShapeHandle[]) {

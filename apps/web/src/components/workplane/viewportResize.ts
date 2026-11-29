@@ -65,6 +65,8 @@ export type TransformDragState = {
   liftStartPoint?: THREE.Vector3;
   liftHandlePoint?: THREE.Vector3;
   liftStartValue?: number;
+  /** A lift or slide arrow along the shape's own axes (J held, or the setting): whole grid steps from the start. */
+  alongShape?: boolean;
   /** Alt was held when a lift began: the shapes stand in for a copy that is made on release (#865). */
   duplicate?: { standIns: THREE.Object3D[] };
   /**
@@ -182,6 +184,26 @@ export function patchWithPreservedWorldYEdge(shape: WorkplaneShape, patch: Parti
   return {
     ...patch,
     elevation: cleanNearZero(clamp((draftShape.elevation ?? 0) + delta, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
+  };
+}
+
+/**
+ * Alt+Enter on a size (Discussion #2000): the body grows round its middle in all three directions. Keeping only the
+ * bottom edge made a hole lying on its side climb as it got wider.
+ */
+export function patchKeepingWorldCenter(shape: WorkplaneShape, patch: Partial<WorkplaneShape>) {
+  const startFrame = selectionFrameForShapes([shape], [shape.id]);
+  const draftShape = { ...shape, ...patch };
+  const draftFrame = selectionFrameForShapes([draftShape], [shape.id]);
+  if (!startFrame || !draftFrame) {
+    return patch;
+  }
+  const delta = startFrame.center.clone().sub(draftFrame.center);
+  return {
+    ...patch,
+    x: cleanNearZero(draftShape.x + delta.x, 0.0005),
+    z: cleanNearZero(draftShape.z + delta.z, 0.0005),
+    elevation: cleanNearZero(clamp((draftShape.elevation ?? 0) + delta.y, MIN_ELEVATION, MAX_ELEVATION), 0.0005),
   };
 }
 

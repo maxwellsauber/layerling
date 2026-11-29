@@ -2,6 +2,7 @@
 
 import { sectionPointFromFrame, sectionPointToFrame, type SectionPlaneSettings } from "@/lib/sectionView";
 import * as THREE from "three";
+import { watchCachedGeometries } from "@/lib/cachedGeometryRelease";
 import { installSafariBufferUploads } from "@/lib/safariBufferUploads";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { cameraButtonsFor, leftButtonCameraAction } from "@/lib/cameraMouseButtons";
@@ -13,7 +14,7 @@ import { pinchWheelDelta, wheelZoomDelta } from "@/lib/wheelZoom";
 import { CAMERA_FOV, CAMERA_MAX_DISTANCE, CAMERA_MIN_DISTANCE, CAMERA_TARGET, updateCameraViewport } from "@/components/workplane/cameraRig";
 import { horizontalPlacementWorkplane, placementWorkplaneIsBase, placementWorkplaneLiesOnBase, placementWorkplaneQuaternion, type PlacementWorkplane } from "@/lib/placementWorkplane";
 import { printerPresetById } from "@/lib/printBed";
-import { firstPlateCornerLabel, plateCenterX, plateCount } from "@/lib/buildPlates";
+import { firstPlateCornerLabel, plateCenterX, plateCenterZ, plateCount } from "@/lib/buildPlates";
 import { DEFAULT_WORKPLANE_WORKSPACE, effectiveViewSettings, viewPixelRatio, orbitControlsZoomSpeed, orbitControlsPanSpeed } from "@/lib/workplaneSettings";
 import { axisCrossWidth, mmPerScreenPixel, workplaneGridBandWidths, AXIS_ARROW_COLORS, axisArrowLayout, fillLightPosition, keyLightPosition, sceneLightLevels, shadowBlurRadius, softSceneLightLevels, workplaneGridLayout, workplaneGridLines, workplaneGridPalette, workplaneLabelLayout, workplaneThemePalette, WORKPLANE_LABEL_ASPECT, WORKPLANE_LINE_ELEVATION, type WorkplaneGridLayout } from "@/lib/workplaneGrid";
 import type { WorkplaneWorkspaceSettings } from "@/types/layerling";
@@ -87,6 +88,7 @@ export function createThreeScene(host: HTMLDivElement): ThreeState {
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color("#f8fbfc");
+  watchCachedGeometries(scene);
 
   const camera = new THREE.PerspectiveCamera(CAMERA_FOV, host.clientWidth / Math.max(1, host.clientHeight), 0.1, 6000);
   camera.layers.enable(RENDER_LAYER_SHAPES);
@@ -572,10 +574,10 @@ export function rebuildWorkplane(
   };
 
   addPlane(horizontalPlacementWorkplane(), !activeIsBase, false, plateOutlineOnly, roundPlate);
-  // The further build plates to the right of the first (Discussion #456): the same plate with its grid and its name.
+  // The further build plates to the right of the first, or in rows in front of it (Discussion #456, #2073): the same plate with its grid and its name.
   for (let index = 1; index < plateCount(workspace); index += 1) {
     const plate = horizontalPlacementWorkplane();
-    addPlane({ ...plate, origin: { ...plate.origin, x: plateCenterX(workspace, index) } }, !activeIsBase, false, false, roundPlate, { label: plateLabel(index) });
+    addPlane({ ...plate, origin: { ...plate.origin, x: plateCenterX(workspace, index), z: plateCenterZ(workspace, index) } }, !activeIsBase, false, false, roundPlate, { label: plateLabel(index) });
   }
   if (!activeIsBase) {
     addPlane(placementWorkplane, false, true);
@@ -688,6 +690,96 @@ export function syncWorkplaneHoverPreview(
   layer.quaternion.copy(placementWorkplaneQuaternion(workplane));
   layer.visible = true;
   setObjectRenderLayer(layer, RENDER_LAYER_PREVIEWS);
+  layer.updateMatrixWorld(true);
+  state.needsRender = true;
+}
+
+/**
+ * The workplane lined up with a shape that moves along its own axes (setting "Show the shape's workplane while
+ * moving"): a square grid patch in the hover preview's cyan, its lines fading towards the edge, with an outline. A
+ * guide only: it takes no clicks, hides nothing behind it, and the real workplane stays as it is. Null hides it.
+ */
+export function syncShapeWorkplanePreview(
+  state: ThreeState | null,
+  preview: { workplane: PlacementWorkplane; size: number; spacing: number } | null,
+  theme: ResolvedAppTheme,
+) {
+  if (!state) return;
+  let layer = state.scene.getObjectByName("ShapeWorkplanePreview") as THREE.Group | undefined;
+  if (!preview) {
+    if (layer?.visible) {
+      layer.visible = false;
+      state.needsRender = true;
+    }
+    return;
+  }
+  if (!layer) {
+    layer = new THREE.Group();
+    layer.name = "ShapeWorkplanePreview";
+    state.scene.add(layer);
+  }
+  const signature = `${theme}:${preview.size}:${preview.spacing}`;
+  if (layer.userData.previewSignature !== signature) {
+    disposeChildren(layer);
+    layer.userData.previewSignature = signature;
+    const color = new THREE.Color(theme === "dark" ? "#69d9ff" : "#079bc6");
+    const half = preview.size / 2;
+    const patch = new THREE.Mesh(
+      new THREE.PlaneGeometry(preview.size, preview.size),
+      new THREE.MeshBasicMaterial({
+        color,
+        transparent: true,
+        opacity: 0.08,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
+      }),
+    );
+    patch.rotation.x = -Math.PI / 2;
+    patch.renderOrder = 940;
+    layer.add(patch);
+    // Each line fades from the middle to the edge, and lines further out are fainter: RGBA per end.
+    const positions: number[] = [];
+    const colors: number[] = [];
+    const lineCount = Math.floor(half / preview.spacing + 1e-9);
+    const fade = (offset: number) => Math.max(0, 1 - Math.abs(offset) / half) * 0.7;
+    for (let index = -lineCount; index <= lineCount; index += 1) {
+      const at = index * preview.spacing;
+      const strength = fade(at);
+      if (strength <= 0) continue;
+      for (const [x1, z1, x2, z2] of [[at, -half, at, 0], [at, 0, at, half], [-half, at, 0, at], [0, at, half, at]]) {
+        positions.push(x1, WORKPLANE_LINE_ELEVATION, z1, x2, WORKPLANE_LINE_ELEVATION, z2);
+        const end = (x: number, z: number) => strength * Math.max(0, 1 - Math.max(Math.abs(x), Math.abs(z)) / half);
+        colors.push(color.r, color.g, color.b, end(x1, z1), color.r, color.g, color.b, end(x2, z2));
+      }
+    }
+    const gridGeometry = new THREE.BufferGeometry();
+    gridGeometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    gridGeometry.setAttribute("color", new THREE.Float32BufferAttribute(colors, 4));
+    const grid = new THREE.LineSegments(gridGeometry, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false }));
+    grid.renderOrder = 941;
+    layer.add(grid);
+    const outlineGeometry = new THREE.BufferGeometry();
+    outlineGeometry.setAttribute("position", new THREE.Float32BufferAttribute([
+      -half, WORKPLANE_LINE_ELEVATION, -half, half, WORKPLANE_LINE_ELEVATION, -half,
+      half, WORKPLANE_LINE_ELEVATION, -half, half, WORKPLANE_LINE_ELEVATION, half,
+      half, WORKPLANE_LINE_ELEVATION, half, -half, WORKPLANE_LINE_ELEVATION, half,
+      -half, WORKPLANE_LINE_ELEVATION, half, -half, WORKPLANE_LINE_ELEVATION, -half,
+    ], 3));
+    const outline = new THREE.LineSegments(outlineGeometry, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.35, depthWrite: false }));
+    outline.renderOrder = 942;
+    layer.add(outline);
+  }
+  const { workplane } = preview;
+  layer.position.set(workplane.origin.x, workplane.origin.y, workplane.origin.z);
+  layer.quaternion.copy(placementWorkplaneQuaternion(workplane));
+  layer.visible = true;
+  setObjectRenderLayer(layer, RENDER_LAYER_PREVIEWS);
+  layer.traverse((child) => {
+    child.raycast = () => {};
+  });
   layer.updateMatrixWorld(true);
   state.needsRender = true;
 }
@@ -1167,15 +1259,18 @@ export function splitCutOutlinePoints(state: ThreeState, plane: ModelSplitPlane,
 
 /**
  * The middles of a split's connectors on the plane, in world space, and the radius of their holes (Discussion #832); for a
- * dovetail, the outlines of its tongues instead, each its foot and its wide top, four corners each.
+ * dovetail, the outlines of its tongues instead, each its foot and its wide top, four corners each, and `rise`, how far and
+ * which way the top stands out of the plane.
  */
 export type SplitConnectorMarks = {
   points: ReadonlyArray<readonly [number, number, number]>;
   radius: number;
-  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]> }>;
+  /** A lip's two edges on the plane, each a closed outline. */
+  lips?: ReadonlyArray<ReadonlyArray<readonly [number, number, number]>>;
+  tongues?: ReadonlyArray<{ foot: ReadonlyArray<readonly [number, number, number]>; top: ReadonlyArray<readonly [number, number, number]>; rise: readonly [number, number, number] }>;
 };
 
-export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null) {
+export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane | null, handleActive = false, selectedIds: readonly string[] = [], connectorMarks: SplitConnectorMarks | null = null, stretchLength: number | null = null) {
   if (!state) return;
   disposeChildren(state.splitLayer);
   if (!plane) {
@@ -1264,6 +1359,31 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
   handleHit.userData.splitPlaneHandle = true;
   root.add(handleHit);
 
+  // Stretch (Discussion #2235): a second, dashed outline on the arrow's side, as far from the plane as the length. Made
+  // longer, the moved side's cut ends up there and the gap between the two is filled; made shorter, the slice between
+  // the two comes out. It moves with the length at once, before the stretched part itself is worked out.
+  if (stretchLength !== null && Math.abs(stretchLength) >= 0.001) {
+    const end = new THREE.Group();
+    end.name = "SplitStretchEnd";
+    end.position.set(0, 0, Math.abs(stretchLength));
+    const endFill = new THREE.Mesh(
+      surface.geometry,
+      new THREE.MeshBasicMaterial({ color: "#d07313", transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+    );
+    endFill.raycast = () => {};
+    endFill.renderOrder = 900;
+    end.add(endFill);
+    const endBorder = new THREE.LineSegments(
+      borderGeometry,
+      new THREE.LineDashedMaterial({ color: "#b35f07", transparent: true, opacity: 0.95, dashSize: Math.max(1, size * 0.03), gapSize: Math.max(0.6, size * 0.02) }),
+    );
+    endBorder.computeLineDistances();
+    endBorder.raycast = () => {};
+    endBorder.renderOrder = 901;
+    end.add(endBorder);
+    root.add(end);
+  }
+
   root.traverse((child) => child.layers.set(RENDER_LAYER_PREVIEWS));
   state.splitLayer.add(root);
 
@@ -1313,7 +1433,23 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     });
     state.splitLayer.add(marks);
   }
-  // A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a fainter line about it.
+  if (connectorMarks?.lips?.length) {
+    const lipMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
+    const marks = new THREE.Group();
+    marks.name = "SplitLipMarks";
+    connectorMarks.lips.forEach((outline) => {
+      const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline.map(([x, y, z]) => new THREE.Vector3(x, y, z))), lipMaterial);
+      line.renderOrder = 906;
+      line.layers.set(RENDER_LAYER_PREVIEWS);
+      marks.add(line);
+    });
+    state.splitLayer.add(marks);
+  }
+  /*
+   * A dovetail's tongues as their outlines on the plane: the foot filled faintly like a dowel's ring, the wide top a
+   * fainter line about it. Each also stands out of the plane as the see-through body it will be, and an arrow at each end
+   * shows the way the halves slide together along it (Discussion #2129).
+   */
   if (connectorMarks?.tongues?.length) {
     const footMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 1, depthTest: false });
     const topMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.6, depthTest: false });
@@ -1321,16 +1457,50 @@ export function syncSplitPlane(state: ThreeState | null, plane: ModelSplitPlane 
     const marks = new THREE.Group();
     marks.name = "SplitTongueMarks";
     const corners = (points: ReadonlyArray<readonly [number, number, number]>) => points.map((point) => new THREE.Vector3(point[0], point[1], point[2]));
-    connectorMarks.tongues.forEach(({ foot, top }) => {
+    const bodyMaterial = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthTest: false, depthWrite: false });
+    const bodyEdgeMaterial = new THREE.LineBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.85, depthTest: false });
+    const arrowColor = new THREE.Color("#ffffff");
+    connectorMarks.tongues.forEach(({ foot, top, rise }) => {
       const fill = new THREE.BufferGeometry().setFromPoints(corners(foot));
       fill.setIndex([0, 1, 2, 0, 2, 3]);
-      [
+      // The body: its foot on the plane, its wide top lifted out of it by the tongue's depth.
+      const lifted = top.map(([x, y, z]) => [x + rise[0], y + rise[1], z + rise[2]] as const);
+      const body = new THREE.BufferGeometry().setFromPoints(corners([...foot, ...lifted]));
+      body.setIndex([0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 5, 1, 0, 4, 5, 1, 6, 2, 1, 5, 6, 2, 7, 3, 2, 6, 7, 3, 4, 0, 3, 7, 4]);
+      const bodyEdges = new THREE.LineSegments(new THREE.EdgesGeometry(body), bodyEdgeMaterial);
+      const marksOfTongue: THREE.Object3D[] = [
         new THREE.Mesh(fill, fillMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(foot)), footMaterial),
         new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(corners(top)), topMaterial),
-      ].forEach((mark) => {
-        mark.renderOrder = 906;
-        mark.layers.set(RENDER_LAYER_PREVIEWS);
+        new THREE.Mesh(body, bodyMaterial),
+        bodyEdges,
+      ];
+      // An arrow out of each end along the tongue, at half its depth, as long as a quarter of it (5 to 20 mm).
+      const [start, end] = [corners([foot[0], foot[3]]), corners([foot[1], foot[2]])].map(([a, b]) => a.add(b).multiplyScalar(0.5));
+      const along = end.clone().sub(start);
+      const length = along.length();
+      if (length > 1e-6) {
+        along.normalize();
+        const lift = new THREE.Vector3(rise[0], rise[1], rise[2]).multiplyScalar(0.5);
+        const arrowLength = Math.min(20, Math.max(5, length / 4));
+        const gap = Math.min(2, arrowLength / 4);
+        [[end, along], [start, along.clone().negate()]].forEach(([from, way]) => {
+          const arrow = new THREE.ArrowHelper(way, from.clone().add(lift).addScaledVector(way, gap), arrowLength, arrowColor, arrowLength * 0.35, arrowLength * 0.25);
+          arrow.traverse((part) => {
+            const material = (part as THREE.Mesh).material as THREE.Material | undefined;
+            if (material) {
+              material.depthTest = false;
+              material.transparent = true;
+            }
+          });
+          marksOfTongue.push(arrow);
+        });
+      }
+      marksOfTongue.forEach((mark) => {
+        mark.traverse((part) => {
+          part.renderOrder = 906;
+          part.layers.set(RENDER_LAYER_PREVIEWS);
+        });
         marks.add(mark);
       });
     });

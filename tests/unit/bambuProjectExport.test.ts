@@ -1,3 +1,5 @@
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {describe,it,expect} from 'vitest';
 import {strFromU8,unzipSync} from 'fflate';
 import {exportBambuProject,type BambuProjectPlate} from '@/lib/bambuProjectExport';
@@ -12,12 +14,12 @@ describe('Bambu multi-plate project',()=>{
   for(const m of model.matchAll(/<component objectid="(\d+)"/g))expect(ids).toContain(m[1]);
   expect(model).toContain('1 0 0 0 1 0 0 0 1 307.2 0 0');expect(model).toContain('1 0 0 0 1 0 0 0 1 0 -307.2 0');
   const settings=JSON.parse(strFromU8(files['Metadata/project_settings.config']));expect(settings.filament_colour).toEqual(['#FF0000','#0000FF']);expect(settings.printable_area).toContain('256x256');expect(settings.printer_settings_id).toBe('Bambu Lab X1 Carbon 0.4 nozzle');expect(settings.machine_start_gcode).not.toBe('G28 ; home all axes\nG1 Z5 F5000 ; lift nozzle\n');expect(settings.inherits_group.at(-1)).toBe(settings.printer_settings_id);expect(settings.different_settings_to_system.every((v:string)=>v==='')).toBe(true);expect(Object.keys(files).some(k=>/Metadata\/(printer|filament)_/.test(k))).toBe(false);expect(settings.inherits_group).toHaveLength(4);expect(settings.filament_is_support).toHaveLength(2);expect(model).toContain('<metadata name="Designer">Layerling</metadata>');
-  if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync('/tmp/layerling-multiplate-smoke.3mf',bytes);}
+  if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync(join(tmpdir(),'layerling-multiplate-smoke.3mf'),bytes);}
  });
  it('uses native stock identities for each supported printer without custom G-code overrides',async()=>{
   for(const printer of ['x1c','a1','h2d'] as const){
    const files=unzipSync(await exportBambuProject([{name:'One',objects:[{name:'Part',meshes:[mesh('Part')]}]}],256,'Stock profile',printer));
-   if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync(`/tmp/layerling-stock-${printer}.3mf`,await exportBambuProject([{name:'One',objects:[{name:'Part',meshes:[mesh('Part')]}]}],256,'Stock profile',printer));}
+   if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync(join(tmpdir(),`layerling-stock-${printer}.3mf`),await exportBambuProject([{name:'One',objects:[{name:'Part',meshes:[mesh('Part')]}]}],256,'Stock profile',printer));}
    const settings=JSON.parse(strFromU8(files['Metadata/project_settings.config']));
    expect(settings.printer_settings_id).toMatch(/^Bambu Lab /);expect(settings.inherits_group).toEqual([settings.print_settings_id,settings.filament_settings_id[0],settings.printer_settings_id]);
    expect(settings.different_settings_to_system).toEqual(['','','']);expect(settings.machine_start_gcode.length).toBeGreaterThan(1000);expect(settings.machine_start_gcode).toMatch(/machine:/);

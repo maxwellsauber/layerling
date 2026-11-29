@@ -22,6 +22,7 @@ import { buildHoneycombHoles, normalizeHoneycombCellSize, normalizeHoneycombFram
 import { dovetailOutlineForShape } from "@/lib/dovetailGeometry";
 import { loftProfileLoops } from "@/lib/loftGeometry";
 import { teardropExactSection } from "@/lib/teardropGeometry";
+import { coveArc, coveLand } from "@/lib/coveGeometry";
 import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorners } from "@/lib/portGeometry";
 import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
@@ -55,7 +56,7 @@ type Point = { x: number; z: number };
 type Arc = { cx: number; cz: number; rx: number; rz: number; start: number; end: number };
 type Corner = { start: Point; end: Point; arc?: Arc };
 
-export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring"]);
+export const CAD_PROFILE_SHAPE_KINDS = new Set<WorkplaneShape["kind"]>(["polygon", "star", "heart", "crescent", "slot", "honeycomb", "gear", "pulley", "knurl", "dovetail", "teardrop", "port", "counterbore", "countersink", "doubleCountersink", "finishingWasher", "ellipse", "cylinder", "tube", "ring", "halfSphere", "paraboloid", "curvedCone", "sphere", "cone", "pyramid", "wedge", "cove", "roundRoof", "roundedBox", "text", "bentTube", "loft", "spring"]);
 
 function shortestAngleDelta(from: number, to: number) {
   let delta = to - from;
@@ -853,6 +854,8 @@ export function textGlyphProfiles(shape: WorkplaneShape) {
   if (textHasEdge(shape)) return null;
   // A name tag layer laid in flush (#215) has a pocket in its top, which only its display mesh carries.
   if (shape.textFlush?.pocket) return null;
+  // Text on a tag's back, sunk into its underside or filling it, is the display mesh's alone too.
+  if (shape.textBack) return null;
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
@@ -1100,6 +1103,21 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       // A right triangle in the front view, its right angle at the bottom of +x (createBooleanWedgeGeometry), pushed along the depth.
       const half = width / 2;
       return { loops: [polygonLoop([{ x: -half, z: 0 }, { x: half, z: 0 }, { x: half, z: shape.height }])], frame: alongDepthFrame(depth) };
+    }
+    case "cove": {
+      // The wedge's triangle with its slope hollowed out by one arc (coveGeometry): the arc from the top of the upright side down to the end of the bottom side, then the corner.
+      const half = width / 2;
+      // With an edge thickness the arc ends short of both sides, and the two thin ends are cut square.
+      const land = coveLand(width, shape.height, shape.coveLand);
+      const arc = coveArc(width, shape.height, shape.coveRadius, land);
+      const point = (x: number, z: number): Corner => ({ start: { x, z }, end: { x, z } });
+      const corners: Corner[] = [
+        { start: { x: half - land, z: shape.height }, end: { x: -half, z: land }, arc: { cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end } },
+        ...(land > 0 ? [point(-half, 0)] : []),
+        point(half, 0),
+        ...(land > 0 ? [point(half, shape.height)] : []),
+      ];
+      return { loops: [loopFromCorners(corners)], frame: alongDepthFrame(depth) };
     }
     case "ellipse":
     case "cylinder": {
@@ -1797,8 +1815,8 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityOutline: shape.gridfinityOutline });
-  // Label shelves, finger scoops and dividers, an outline plate's sockets and a Swallowtail plate's pockets, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061).
+  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityOutline: shape.gridfinityOutline });
+  // Label shelves, finger scoops and dividers, an outline plate's sockets, a Swallowtail plate's pockets and half cells in a plate's padding, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061, Discussion #2078).
   if (!loadedManifoldRuntime() && gridfinityHasPieces({ ...shape, width, depth })) return null;
   // The letters on the shelves (#1308) with the font's own curves, laid out where the display mesh has them.
   const letters = gridfinityLabelGlyphs({ ...shape, width, depth }).map(({ place, layout, map }) => ({
@@ -1813,9 +1831,10 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     }),
   }));
   // An overhang built as a ring (solid, or the lip kept on the grid) plans the bin without it: the part is the whole box.
+  // A plate with the GridFlock puzzle is its box, the tabs in it.
   return {
-    width: plan.overhang?.outer.width ?? plan.size.width,
-    depth: plan.overhang?.outer.depth ?? plan.size.depth,
+    width: plan.overhang?.outer.width ?? plan.box.width,
+    depth: plan.overhang?.outer.depth ?? plan.box.depth,
     height: plan.size.height,
     gridfinityType: plan.type,
     gridfinityLip: plan.lip,
@@ -1823,7 +1842,12 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityHalfGrid: plan.halfGrid,
     gridfinityLargePlate: plan.largePlate,
     gridfinitySwallowtail: plan.swallowtail,
+    gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
     gridfinityClipNotches: plan.clipNotches,
+    gridfinityHalfCells: plan.halfCells.length > 0,
+    gridfinityPuzzle: shape.gridfinityPuzzle,
+    gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
+    gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
     gridfinityLabelBack: shape.gridfinityLabelBack,
     gridfinityLabelFront: shape.gridfinityLabelFront,
     gridfinityLabelLeft: shape.gridfinityLabelLeft,

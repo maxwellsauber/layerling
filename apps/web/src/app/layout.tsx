@@ -24,6 +24,7 @@ import "./featureGallery.css";
 import "./projectVariables.css";
 import { DiagnoseStrip } from "@/components/DiagnoseStrip";
 import { HtmlSettingsRestore } from "@/components/HtmlSettingsRestore";
+import { PointerKind } from "@/components/PointerKind";
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import { DOM_MUTATION_GUARD_SCRIPT } from "@/lib/domMutationGuard";
 import { EDITOR_PROFILE_ELEMENT_ID, parseEditorProfile } from "@/lib/editorProfile";
@@ -138,6 +139,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(STRUCTURED_DATA) }} />
         <HtmlSettingsRestore />
+        <PointerKind />
         {children}
         <ServiceWorkerRegistration />
         <DiagnoseStrip />

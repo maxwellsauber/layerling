@@ -11,6 +11,7 @@ import { createHeartGeometry } from "@/lib/heartGeometry";
 import { createCrescentGeometry } from "@/lib/crescentGeometry";
 import { createCurvedConeGeometry } from "@/lib/curvedCone";
 import { createParaboloidGeometry } from "@/lib/roundBodyGeometry";
+import { createCoveGeometry } from "@/lib/coveGeometry";
 import { createSlotGeometry } from "@/lib/slotGeometry";
 import { createDovetailGeometry } from "@/lib/dovetailGeometry";
 import { createScrewBossGeometry } from "@/lib/screwBoss";
@@ -46,7 +47,7 @@ import type { WorkplaneShape } from "@/types/layerling";
 /*
  * Zeichnet die Symbole fuer die Formenliste aus genau der Geometrie, die der
  * Editor auch auf die Arbeitsebene legt - ein gemaltes Gewinde war jedes Mal
- * daneben. Aufruf: npm run icons:shapes
+ * daneben. Aufruf: npm run icons:shapes - fuer ein einzelnes Symbol mit ICONS=cove davor (siehe ONLY unten).
  *
  * Orthografische Sicht auf derselben Achse wie die uebrigen Symbole,
  * Gouraud-Schattierung, Konturen aus Tiefen- und Normalensprung, vierfach
@@ -118,7 +119,15 @@ type Variant = {
   elevation: number;
 };
 
+/**
+ * ICONS=cove,loft npm run icons:shapes draws only the pictures whose file name holds one of these words. Without it
+ * every picture is drawn again, and those whose geometry has changed a little since they were made come out a few
+ * pixels different: they then have to be put back by hand (git checkout) so that only the wanted one changes.
+ */
+const ONLY = (process.env.ICONS ?? "").split(",").map((word) => word.trim().toLowerCase()).filter(Boolean);
+
 function render({ name, build, height, lay, azimuth, elevation }: Variant) {
+  if (ONLY.length && !ONLY.some((word) => (name.split("/").pop() ?? name).toLowerCase().includes(word))) return;
   {
     const project = makeProject((azimuth * Math.PI) / 180, (elevation * Math.PI) / 180, lay);
     const geometry = build();
@@ -521,6 +530,15 @@ describe("palette icons", () => {
       build: () => createRibGeometry({ width: 16, depth: 3, height: 16, ribStyle: "gusset" }),
     });
     render({
+      // The cove seen into its hollow, the two flat sides away from the eye.
+      name: "apps/web/public/assets/editor/shape-icons-gray/cove.png",
+      height: 16,
+      lay: false,
+      azimuth: 130,
+      elevation: 24,
+      build: () => createCoveGeometry(16, 16, 26, undefined, 1.2),
+    });
+    render({
       name: "apps/web/public/assets/editor/shape-icons-gray/counterbore.png",
       height: 12,
       lay: false,
@@ -643,6 +661,24 @@ describe("palette icons", () => {
       azimuth: 30,
       elevation: 20,
       build: () => createVaseGeometry({ width: 90, depth: 90, height: 180, vase: { ribCount: 24, ribDepth: 2.4, quality: "entwurf" } }),
+    });
+    render({
+      // The plant pot the library puts down: the classic pot, as it stands.
+      name: "apps/web/public/assets/editor/shape-icons-gray/planter.png",
+      height: 120,
+      lay: false,
+      azimuth: 30,
+      elevation: 24,
+      build: () => createVaseGeometry({ width: 140, depth: 140, height: 120, vase: { profile: "topfKlassik", body: "hohl", wall: 4, bottom: 4, quality: "entwurf" } }),
+    });
+    render({
+      // The lampshade the library puts down, as it hangs: turned over, with grooves, seen a little from below its rim.
+      name: "apps/web/public/assets/editor/shape-icons-gray/lampshade.png",
+      height: 160,
+      lay: false,
+      azimuth: 30,
+      elevation: 14,
+      build: () => createVaseGeometry({ width: 180, depth: 180, height: 160, vase: { profile: "schirmGlocke", body: "hohl", wall: 3, lamp: "haengend", effect: "rillen", ribCount: 28, ribDepth: 3, quality: "entwurf" } }).rotateX(Math.PI).translate(0, 160, 0),
     });
     render({
       name: "apps/web/public/assets/editor/shape-icons-gray/roundedBox.png",

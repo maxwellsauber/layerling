@@ -178,3 +178,11 @@ describe("exportMeshesTo3mf painting a body of several colours for OrcaSlicer (D
     }
   });
 });
+
+it('combines registered terrain assemblies with upstream filament ordering',()=>{
+ const {model}=readPackage(exportMeshesTo3mf([cube('Terrain','#ff0000'),cube('Water','#0000ff',2)],{assembly:true,colorOrder:['#0000ff','#ff0000']}));
+ expect(model.indexOf('displaycolor="#0000FF"')).toBeLessThan(model.indexOf('displaycolor="#FF0000"'));
+ expect(model.match(/<component objectid=/g)).toHaveLength(2);
+ expect(model.match(/<item objectid=/g)).toHaveLength(1);
+ expect(model.match(/<vertices>/g)).toHaveLength(2);
+});

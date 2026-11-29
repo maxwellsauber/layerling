@@ -1,3 +1,5 @@
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {beforeAll,describe,it,expect} from 'vitest';
 import manifoldModule,{type ManifoldToplevel} from 'manifold-3d';
 import {strFromU8,unzipSync} from 'fflate';
@@ -26,7 +28,7 @@ describe('Display Frame multi-plate manufacturing project',()=>{
   expect(config).not.toContain('Acrylic cover');expect(config).toContain('Circle artwork');
   if(mode==='bosses'){
    const archive=unzipSync(await displayFrameArchive(s,result));expect(archive['Display-Frame-Bambu-Project.3mf']).toBeDefined();expect(archive['START-HERE.txt']).toBeDefined();expect(archive['acrylic-cover.svg']).toBeDefined();expect(archive['screws-plate-1.3mf']).toBeDefined();
-   if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync('/tmp/layerling-real-frame-project.3mf',bytes);}
+   if(process.env.LAYERLING_BAMBU_SMOKE){const {writeFileSync}=await import('node:fs');writeFileSync(join(tmpdir(),'layerling-real-frame-project.3mf'),bytes);}
   }
  });
 });

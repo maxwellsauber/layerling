@@ -55,10 +55,12 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 
 完全な CAD パッケージではありません：パラメトリックなタイムラインもアセンブリもありません。そして、**自分で動かす**こともできます：アプリとしてインストールする（そうするとインターネットなしで起動します）か、Windows、NAS、ホームサーバーで自分のコピーをホストします。[はじめに](#はじめに)を参照してください。
 
-> **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Gemini、Claude、Codex などの AI クライアントは、開いている
+> **AI がいっしょに作ってくれます。** layerling には MCP サーバーが付属しています。Antigravity、Claude、Codex などの AI クライアントは、開いている
 > エディターのタブを見て、その中で作業します：シェイプを追加し、寸法を変え、グループ化し、切り抜き、エッジを丸め、シーンを読み取り、ビューポートの
 > 画像を撮ります。あなたが部品を説明すると、AI がそれを作り、あなたはその様子を見ながら、いつでも手を出せます。これは
 > ローカルで動き、何もブラウザーの外に出ません。設定は [layerling MCP スキル](#layerling-mcp-スキル)を参照してください。
+>
+> いちばん簡単なセットアップ方法は、AI アシスタントにこのプロジェクトのリンクを渡して、すべての準備を頼むことです。
 
 ## できること
 
@@ -70,11 +72,14 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - **残り続けるピボット** – 1 つの本体にピボットを設定すると、その本体に付いたままになります：本体といっしょに移動、回転、拡大縮小し、保存され、X、Y、Z で入力することも、マウスでドラッグすることもできます。角やエッジの中点にスナップし、Shift を押すと面の中心（ピンの軸、円すいの先、透明な本体越しでも）にスナップします。ヒンジやジョイントに便利です。
 - **光と影はお好みで** – 陰影のコントラスト、影の濃さと柔らかさ、光の向きと高さ（Tinkercad のような真上まで）を、すべて設定で変えられます。「Tinkercad look」ボタンを押すと、色、グリッド、光を一度に Tinkercad のようにでき、濃いほうのグリッド線を 1 センチごとに、独自の色で表示することもできます。
 - **「高速モード」** – 遅いコンピューター向けです：設定のスイッチ 1 つで、影、エッジの線、カメラの慣性をオフにし、画面の解像度で描画します。カメラの慣性だけをオフにすることもでき、そうすると手を離した瞬間に表示が止まります。
-- **面を合わせ、角度を見る** – 「面を合わせる」ツールは、ある部品の面を別の部品の面に、接するように、または同一面になるように合わせ（すき間も指定できます）、穴やピンを別の穴の軸に合わせ、あるいは部品をまっすぐ動かして、角や基準点を別の部品の点に、X、Y、Z のすべてか一部に沿って重ねます。回転した本体は、選択の下に X、Y、Z まわりの角度を表示し、その設定にある「回転」カードで数値として入力できます。
+- **面を合わせ、角度を見る** – 「面を合わせる」ツールは、ある部品の面を別の部品の面に、接するように、または同一面になるように合わせ（すき間も指定できます）、穴やピンを別の穴の軸に合わせ、あるいは部品をまっすぐ動かして、角や基準点を別の部品の点に、X、Y、Z のすべてか一部に沿って重ねます。回転した本体は、選択の下に X、Y、Z まわりの角度を表示し、その設定にある「回転」カードで数値として入力できます。同じ操作で、面の中心どうしを重ねることもできます。
 - **他のシェイプにスナップする** – 移動中、シェイプは自分のエッジや中心を、まわりのシェイプのエッジや中心にガイド線付きで合わせるので、数値を入力しなくても部品が同一面にそろいます。作業平面の中心も対象になるので、部品をプレートの真ん中に置けます。ドラッグ中に Alt を押すとスナップを一時停止し、Shift で移動を 1 つの軸に限定し、最初から Alt を押したままドラッグすると、Tinkercad と同じようにコピーをドラッグします。
 - **面の上に置く** – Tinkercad の Cruise と同じです：新しいシェイプはポインターの下の面（傾いた面も）に寝かせて置かれ、C を押すと選択を持ち上げて、同じように別の面に置けます。置くときや運ぶときに Shift を押していると、代わりに上の面がその面と同じ高さになるよう、まっすぐ埋め込まれます。皿穴や座ぐりに便利です。
 - **基準点** – 本体を右クリックすると、その中心、角、エッジの中点に、印刷されず、ドラッグしたシェイプがスナップする点で印を付けられます。点はドラッグするか座標を入力して動かせ、印はデザインといっしょに保存されます。メジャーで、計測の中点（たとえば丸い穴の中心）に印を付けることもできます。
 - **Protractor** – ビューバーの Protractor は、3 回のクリックで角の角度を、または 2 つの平らな面の間の角度を測ります（45° の面取りは 45° · 135° と表示されます）。メジャーと同じように角やエッジにスナップし、本体の動きに追従します。
+- **計測バー** – メジャー、直角定規、分度器、断面表示を、移動や折りたたみのできる専用のバーに置けます。ビューバーは非表示にもできます。
+- **Patties（パターンプレート）** – 有孔ボードを含む14種類のパターンのステンシル、スタンプ、型になるプレート。輪郭は円、長方形、扇形、多角形、星形から選べ、斜めの開口と印刷用の面取りもあります。
+- **GridFlockパズル** – プリンターに合わせて分割したGridfinityのベースプレートを、別部品のキーやクリップなしで、小さなパズルのつめで押し合わせられます。
 - **AI が読めるメモ** – メモの *For the AI* にチェックを入れると、MCP ブリッジの AI エージェントがそれを依頼として受け取ります：メモを読み、作業をして、あなたの文章の下に答えを書きます。AI が自分のメモをモデルに置いて、ある場所について質問したり報告したりすることもできます。メモを見張るよう頼むと、AI はメモを待ち受けます（`layerling_wait_for_notes`）：チェックを入れるとすぐにどの依頼も受け取られ、エージェントのウィンドウに戻る必要はありません。
 - **「インタラクティブヘルプ」** – Shift+F1 を押すか「ヘルプ」グループの疑問符を押してから、任意のボタン、欄、ウィンドウをクリックします：小さなウィンドウに、それについてのユーザーガイドの部分が表示され、求めればガイドを開きます。
 - **「コマンド検索」** – Ctrl+K を押して、ツール、シェイプ、コマンド（"fillet"、"mirror"、"cylinder"）を入力すると、そこへ直接移動します。英語とドイツ語の単語を理解し、各項目の横にキーボードショートカットを表示します。
@@ -106,7 +111,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - **「クッキー型」** – スケッチや SVG の輪郭、あるいはシェイプが立っているものの輪郭のまわりに、壁と平らな縁を、小さなウィンドウ 1 つから作れます。e や a の内側には独自の壁ができ、縁のブリッジか、輪郭全体を覆う板で支えられ、細い部分が折れないよう小さなフィレットが付きます。低くすると、生地を切り抜くのではなく、文字を押し付けるだけになります。輪郭は反転されるので、文字やロゴは生地から正しい向きで出てきて、壁は薄い刃先まで続きます。壁の厚さ、刃先、高さ、縁はスケッチの塗りのモードなので、どれもあとから変更できます。
 - **フレキシジョイント** – 自分で描いた平らな本体（魚、ヘビ、ドラゴン）を、切れ目ごとにプリント・イン・プレイスのジョイントが付いたリンクに分割します：45° の円すいを持つ立った関節が次のリンクの受け口に収まるので、サポートも組み立てもなしに、印刷したらすぐにフィギュアが動きます。ジョイントの数、クリアランス、振れ幅、ジョイントの大きさを指定できます。あるいは、フレキシのキーホルダーのように、リンクを上下に折れるようにもできます：切れ目はそれぞれ、本体の高さの半分の位置で本体を横切る、円すい付きの関節による平らなヒンジになります。
 - **「スケッチ間のロフト」** – 2 つのスケッチや取り込んだ SVG を 1 つの正確な本体にします。下のものの輪郭が底に、上のものの輪郭が上に来て、その間をまっすぐな壁でつなぎます：じょうご、四角から丸への移行、あるいは 2 つのリングからテーパーの付いた枠ができます。「グループを編集」で 2 つのスケッチをもう一度開けます。
-- **「分割」** – ソリッドや穴を平面で 2 つに切ります。中空にした本体は空洞を保ちます。平面を回して斜めに切ったり、矢印をドラッグしたり、「面を選ぶ」で任意の面に平面を置いたりできます。
+- **「分割」** – ソリッドや穴を平面で 2 つに切ります。中空にした本体は空洞を保ちます。平面を回して斜めに切ったり、矢印をドラッグしたり、「面を選ぶ」で任意の面に平面を置いたりできます。コネクタなしで分割したグループは、部品を保ったまま2つのグループになります。長いパイプのような中空の部品は、はめ合いで両側をつなげます。開口部を囲むリングがもう一方に入り、内面は滑らかなままです。
 
 ### 仕上げる
 
@@ -114,7 +119,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - **スケッチ** – 線、曲線、既製の形で輪郭を描き、ペン、指、マウスでフリーハンドで描き（線は編集できるいくつかの点になります）、描きながら長さと角度で線を指定し（"50<30"、Shift で 15° 刻みにスナップ）、長さ、角度、大きさ、選んだ輪郭・点・曲線のハンドルの位置を入力し（"60+12.5" のような計算はどの数値の欄でも使えます）、角を丸めたり面取りしたりし、他の本体の輪郭にスナップし、スナップ用の補助線を描き、押し出し、回転、パスに沿ったスイープで正確な本体にします。ピッチ付きの回転は、輪郭を輪ではなく、スプールのフィラメントのように 1 本の連続したらせんとして巻き上げます。スケッチは線としても作れます：閉じた輪郭は、線の内側、外側、中心に沿った枠になり、開いた線は、平ら、四角、丸の端を持つ帯になります。スケッチの下に敷いた図や写真は、ワンクリックで、暗い部分か明るい部分を、指定したしきい値でスケッチの線になぞれます。
 - **中空化** – 本体を 1 つの厚さの壁にします。好きな面（上、下、前、後ろ、左、右を任意に組み合わせて）を開けることも、閉じたままにすることもできます。ボックス、カップ、ケースに便利です。上が開いたボックスには Gridfinity の底を付けられ、そのソケットに磁石用の穴か皿ねじ用の穴を開けられます。
 - **長さ方向の傾斜と絞り** – ボックス、円柱、多角形、チューブ、くさび、丸屋根の上面を片端に向かって下げたり、チューブ以外の側面を片端に向かって内側に絞ったりします。まっすぐにも曲線にもでき、数値で、または端の点で指定します：長さ方向に傾いた屋根、スロープ、斜めのパイプの端、船首などに使えます。傾斜は面取り、フィレット、STEP のために正確なままで、絞ったボックス、くさび、丸屋根も同様です。@plazmabokor によるものです。
-- **「ふた」** – 上が開いたボックス、鉢、トレーのふたを、その輪郭から、丸くても角ばっていても作れます：開口部に押し込むもの、外側にかぶせるもの、食品容器のように壁を両側からはさむもの、上に平らに置くものがあり、はめあいはきつめ、ふつう、ゆるめ（片側 0.1、0.2、0.3 mm）か独自のすき間、ふたの厚さ、リップの深さと壁を指定できます。ふたは本体の横に、板を下にして裏返した状態で出てくるので、サポートなしでそのまま印刷できます。仕切りや大きさを変えるとフタも箱に合わせて作り直され、区画ごとにラベルを付けられ、仕切りは取り外せる中敷きにもできます。
+- **「ふた」** – 上が開いたボックス、鉢、トレーのふたを、その輪郭から、丸くても角ばっていても作れます：開口部に押し込むもの、外側にかぶせるもの、食品容器のように壁を両側からはさむもの、上に平らに置くものがあり、はめあいはきつめ、ふつう、ゆるめ（片側 0.1、0.2、0.3 mm）か独自のすき間、ふたの厚さ、リップの深さと壁を指定できます。ふたは本体の横に、板を下にして裏返した状態で出てくるので、サポートなしでそのまま印刷できます。仕切りや大きさを変えるとフタも箱に合わせて作り直され、区画ごとにラベルを付けられ、仕切りは取り外せる中敷きにもできます。箱と一緒にプリントするクリップや留め具で閉じたままにできます。工具箱のようなドローラッチや、戸棚の扉のような回転式の留め具もあります。
 - **型とプレス型** – 本体を、それを鋳込むための型にします：位置合わせのキー、湯口、空気抜きの付いた 2 つの印刷する半割り型、原型のまわりにシリコーンを流し込むための枠、あるいは開いたトレーです。型を開く方向が提案され（好きな方向も指定できます）、アンダーカットは赤く塗られ、注型材料で収縮率が決まります。あるいは、革、厚紙、箔を押すためのスタンプと受け型を作れます。エンボスモードでは、硬貨やロゴのレリーフをスタンプに写し取れます。外殻つきの薄いシリコン型、鉢やカップ用の中子型、半割り型用の枠、混ぜる材料の量の表示もあります。
 - **オフセットと切り抜き** – 正確な本体を、すべての面に沿って 0.01 から 10 mm 大きくしたり小さくしたりします。高さを保つために横方向だけにすることもでき、圧入やスナップジョイントのクリアランスに使えます。あるいは、ある部品を別の部品から、まわりにすき間をとって 1 回の操作で切り抜けます。切り抜く部品はその場に残ります。
 - **「打ち抜き」** – ある本体の輪郭を、別の本体の前に置いた位置で、X、Y、Z のいずれかに沿ってまっすぐ打ち抜きます：看板にティーポットのシルエットを、ふたにロゴを抜けます。打ち抜きの形はそのまま残るので移動してまた使え、クリアランスを付ければ印刷した部品を通せます。開口部は正確なスケッチの本体です。
@@ -133,8 +138,10 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 
 - **自分のフォント** – 文字に、任意の TrueType、OpenType、WOFF のフォントを使えます。Chrome と Edge では、コンピューターにインストールされたフォントも使えます。デザインには使っている文字の輪郭だけが保存されるので、どこでも開けます。アラビア語とヘブライ語は右から左に書かれ、アラビア文字はつながります。
 - **自分のモデルを持ち込む** – STL、OBJ、3MF、STEP、SVG、DXF を取り込んで、そのまわりに組み立てられます。レーザー加工の業者や仕入れ先が送ってくるような DXF の部品の輪郭は、穴を独立した穴として持つ本体として取り込まれ、円弧と円は正確に保たれます。SVG はスケッチの本体として取り込まれます：面として、線の外側や内側の線として、穴のないシルエットとして、あるいはまわりに広げた図として取り込めます。これらを組み合わせると、1 つのファイルからクッキー型や多色ロゴの層を作れます。「文字」シェイプにも同じ塗りのモードがあり、文字の上端、下端（文字で切り抜くときは V 字の溝）、または両端を丸めたり面取りしたりでき、文字を上から下に積み重ねたり、円弧の上で幅を狭めたり広げたりでき、左揃え、中央揃え、右揃えの複数行のテキストブロックにもなります。シェイプライブラリにはネームタグもあります：多色印刷用に色の層で作った文字で、キーリング用の穴、文字の丸めたエッジか面取りしたエッジ、そしてすべての色を 1 つの平らな面に沈めて、その面を下にして印刷するフラットなはめ込みを付けられます。アイコンタグもあります：同じ色の層で作った SVG のアイコンで、数と「入るだけ」を指定してプレートを埋められます。色付きの OBJ（layerling のものや、`.mtl` 付きの ZIP として Tinkercad から出したもの）や色付きの 3MF（スライサーのプロジェクトも含む）は、色ごとに 1 つの本体として、複数のオブジェクトを持つ 3MF はオブジェクトごとに 1 つの本体として取り込まれます。取り込みのウィンドウのスイッチで、STL、OBJ、3MF をそれぞれファイルが示す位置のまま置けるので、別々のファイルとしてエクスポートされた 1 つのモデルの部品がぴったり合います。複数のソリッドを持つ STEP ファイルは、それぞれが名前と色を保った 1 つの本体として取り込まれます。
+- **裏面のあるタグ、どんな画像からでも** – ネームタグとアイコンタグは裏面に文字を入れられます。なくした鍵束のための電話番号などを、彫り込むか、色で面一に埋めます。アイコンタグは SVG、PNG、JPG から作り、仕上がりのタグの幅を指定します。
+- **回転したパーツ** – **J** を押しているあいだ、矢印キー、ドラッグ、ハンドルは、回転したり傾いたりしたパーツをグリッドの軸ではなくパーツ自身の軸に沿って動かします。回転カードは、1 クリックですべての角度を 0 にもどすか、インポートしたメッシュの現在の向きを新しいゼロにします。
 - **メッシュを正確に** – Printables や Thingiverse の STL、OBJ、3MF は三角形の集まりにすぎません。Make exact はその平面、円柱、円すい、球、トーラスを見つけ出して、正確な CAD の本体として作り直すので、穴は 1 つの本物の円柱になります：フィレットと面取りはきれいなエッジに沿い、面を削除でき、STEP には本物の面が引き継がれます。「メッシュを簡略化」は、平らな面を間引きながら、鋭いエッジと穴の縁を正確に保ちます。
-- **スライサーが求める形式でエクスポート** – 選択またはシーン全体（非表示の部品は含まれません）を、STL、名前と色付きの 3MF、色付きの OBJ で書き出せます。デザインを本格的な CAD プログラムに引き継ぐ場合は STEP も、レーザーカッター向けには上面図を SVG、または本物の円弧と円を持つ DXF として書き出せ、o や b の中央を固定するステンシルブリッジも付けられます。PNG では、表示のきれいな画像を、2 倍の解像度で、必要なら背景を透明にして保存できます。
+- **スライサーが求める形式でエクスポート** – 選択またはシーン全体（非表示の部品は含まれません）を、STL、名前と色付きの 3MF、色付きの OBJ で書き出せます。デザインを本格的な CAD プログラムに引き継ぐ場合は STEP も、レーザーカッター向けには上面図を SVG、または本物の円弧と円を持つ DXF として書き出せ、o や b の中央を固定するステンシルブリッジも付けられます。PNG では、表示のきれいな画像を、2 倍の解像度で、必要なら背景を透明にして保存できます。スライサーのプラグインのように、エディターを内側に表示するアプリは、ファイルを直接受け取れます。
 - **図面のエクスポート** – 部品を選ぶか、表示中のデザイン全体なら選択を解除してから、**Export → Drawing → PDF or SVG** を選びます。枠、区域の番号、右下の表題欄のある技術図面の用紙に、第一角法の配置で正面図、平面図、右側面図を作成し、全体の寸法、隠れ線、軸に平行な円形の穴の直径と位置の表を付けます。図はミリメートルで 1:1 の縮尺で、用紙は収まる最小の ISO の横向きのサイズ（またはそれより大きい独自のサイズ）を使います。**100% / 実寸**で印刷してください。位置は各図の左下の全体の角から測ります。穴の表は公称のメッシュのジオメトリを使い、斜めや円形でない穴、ねじ、深さ、公差の寸法は自動では入れません。投影のエンジンは [Cadverix-3D](https://github.com/WC3D/Cadverix-3D) の図面の仕事を取り入れたものです。
 - **更新のお知らせ** – 公開されているプログラムでは、開いているページが新しいバージョンに自分で気づき、新しい内容を一覧して、保存して再読み込みするよう提案します。
 - **複数のデザインを一度に削除** – スタートページの **「選ぶ」** で、カード（またはすべて）をクリックしてデザインを選び、1 回の確認で選んだものをすべて削除できます。サーバーのフォルダーでも使えます。
@@ -174,7 +181,7 @@ layerling は、Tinkercad から Fusion 360 のほうへ一歩進んだところ
 - [Layerling CAD Videos](https://www.youtube.com/playlist?list=PLc09BHr_6nn8) – Printology (English). A playlist about layerling, so far with “I'm 100% In on Layerling - The Next Big Free CAD” and “Layerling Features That Blow Tinkercad Out Of The Water”.
 - [I Tried Layerling After Tinkercad… Is It REALLY Better?](https://youtu.be/5DpOxdoNwqs) – Maker Mates Studio 3D Printing (English). Someone coming from Tinkercad tries layerling and compares the two.
 - [Print by Layer](https://www.youtube.com/playlist?list=PLejZBz4L7CGQ) – Print N Repeat (English). A playlist about layerling, so far with “The EASIEST Way to Design Hinges in Layerling” and “The EASIEST Way to 3D Model Threads!”.
-- [Tinkercad Too Basic? Fusion 360 Too Much? Meet Layerling for 3D Printing](https://youtu.be/kzV7fQ3rXhw) – 3D Jesus | 3D Printing & Design (English). A first test of layerling without any manual: fillets and chamfers, hollowing, threads, sketches, revolved bodies, patterns, import and printer profiles.
+- [LAYERLING TUTORIAL](https://www.youtube.com/playlist?list=PLeO8WpNAyBw8) – 3D BOE (German). A playlist in German for getting started and for practice: the basics and hollowing, plus step-by-step projects such as boxes with lid, hinge and latch, bottles with screw caps, keychains, chess pieces and cookie cutters.
 - [Layerling en español | Del primer contacto al proyecto completo](https://www.youtube.com/playlist?list=PLVWA8wsStnyw) – Random Maker (Spanish). A playlist in Spanish, from a first look at layerling to complete projects: how it differs from Tinkercad, a point-by-point comparison and moving projects over.
 - [Proyectos en Layerling](https://www.youtube.com/playlist?list=PLTEdmvVC2bxs) – Fulcro 1900 (Spanish). A playlist of projects in layerling, so far with an introduction to layerling as a free tool more complete than Tinkercad, desk accessories (three models), a phone case, and a threaded rod, nut and screw.
 - [Layerling](https://www.youtube.com/playlist?list=PLQuXPoMXTnRQ) – Werkplaats Marc (Dutch). A playlist about layerling, so far with a first look for Tinkercad users (“Layerling - De Gratis Tussenstap van Tinkercad naar Fusion 360”) and a tutorial on sketches: tracing a photo, revolve and sweep along a path (“Schetsen Uitgelegd”).
@@ -482,6 +489,8 @@ layerling には、MCP ツールに対応した AI クライアント向けの�
 エディターのタブを確認して操作できます：開いているエディターの一覧、シーンの読み取り、オブジェクトの作成・更新・選択、グループ化、部品の切り抜きと分離、CAD の
 エッジ id の一覧、面取りやフィレットの適用、本体の中空化、エラーの確認、ビューポートの画像の撮影ができます。
 
+**いちばん簡単な方法: AI に頼む。** AI アシスタントにこのプロジェクトのアドレス `https://github.com/henmedia/layerling` を渡して、「layerling の MCP サーバーを通して、あなたと一緒に 3D モデルを作りたいです。私のパソコンにすべてセットアップしてください。」と書きます。AI が layerling をダウンロードしてインストールし、自分で MCP サーバーに接続して、準備ができたら知らせてくれます。これには、あなたのパソコン上で作業できる AI が必要です。たとえば Claude アプリの Code タブ、Claude Code、Codex、Antigravity、Grok Build などです。ブラウザーのチャットでは何もインストールできません。うまくいかないときは、下の手順に従ってください。
+
 ローカルの開発サーバーに対して動きます。本番のビルドと静的ホスティングでは、サーバーがアクセストークン付きでオンにしない限り
 MCP のルートは無効です（[下記を参照](#nas-やサーバー上のコピーに-ai-クライアントからアクセスさせる)）。layerling.com では常にオフです。
 
@@ -539,29 +548,44 @@ cp -R docs/skills/layerling-mcp-skill ~/.codex/skills/
 Use $layerling-mcp-skill to list my open layerling editors and inspect the current scene.
 ```
 
-### Gemini & Antigravity
+### Antigravity
 
-Antigravity 向けには、リポジトリの `.agents/skills/layerling-mcp-skill` にスキルのコピーがあり、Antigravity はそれを自動で見つけます。Gemini CLI 向けには、`docs/skills/layerling-mcp-skill` のスキルをグローバルなスキルのフォルダーにコピーします。
+Google Antigravity（アプリと、コマンドラインの `agy`）は、layerling のフォルダーで作業しているとき、リポジトリの `.agents/skills/layerling-mcp-skill` にあるスキルのコピーを自動で見つけます。どのフォルダーでも使えるようにするには、スキルを Antigravity のグローバルなスキルのフォルダーにコピーします。Gemini CLI は 2026 年 6 月 18 日から個人の Google アカウント（無料、AI Pro、Ultra）では使えなくなりました。代わりに Antigravity を使います。
 
 Windows PowerShell：
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\skills\layerling-mcp-skill"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "docs\skills\layerling-mcp-skill" "$env:USERPROFILE\.gemini\config\skills\layerling-mcp-skill"
 ```
 
 macOS または Linux：
 
 ```bash
-mkdir -p ~/.gemini/skills
-cp -R docs/skills/layerling-mcp-skill ~/.gemini/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R docs/skills/layerling-mcp-skill ~/.gemini/config/skills/
 ```
 
-次に、[`docs/mcp/gemini-config.example.json`](docs/mcp/gemini-config.example.json) をテンプレートとして使い、スクリプトのパスを自分のマシン上の絶対パスに置き換えて、Gemini CLI の `settings.json` か Antigravity の `mcp_config.json` にサーバーを追加します。クライアントを再起動して、次のように頼みます：
+次に、[`docs/mcp/antigravity-config.example.json`](docs/mcp/antigravity-config.example.json) をテンプレートとして使い、スクリプトのパスを自分のマシン上の絶対パスに置き換えて、Antigravity のグローバル設定 `~/.gemini/config/mcp_config.json`（アプリでは Customizations › Installed › MCP Servers）にサーバーを追加します。Antigravity はプロジェクトフォルダー内のサーバー設定ファイルを読み込みません。新しい会話を始めて（ツールが表示されない場合は Antigravity を再起動して）、次のように頼みます：
 
 ```text
 Use the layerling MCP tools to list my open layerling editors and inspect the current scene.
 ```
+
+### Grok Build
+
+Grok Build は xAI のコマンドラインツール（`grok`）で、プロジェクトの `.mcp.json` も読み込みます。layerling のフォルダーで起動すれば、サーバーはすでに使えます。それ以外の場所では `grok mcp add layerling -- node /path/to/layerling/scripts/layerling-mcp-server.mjs` で追加し、パスはお使いのコンピューター上の絶対パスに置き換えてください。Web サイト、アプリ、X 上の Grok チャットは、コンピューター上で何も起動できないため、この接続はできません。Grok Build は私たち自身ではまだ試していません。
+
+### For AI assistants setting this up
+
+If a user gave you this repository and asked you to set up layerling so that they can build with you through MCP:
+
+1. Get layerling into a folder `layerling` in the user's home folder: clone `https://github.com/henmedia/layerling` and run `npm install` there. It needs Git and Node.js 22.18 or newer. On Windows, `scripts/windows-quickstart.ps1 -NoStart` installs both if they are missing, clones, installs and puts a "Start layerling" shortcut on the desktop; on a Mac, `LAYERLING_NO_START=1 sh scripts/mac-quickstart.sh` clones and installs, and names what is missing.
+2. Start layerling with `npm run dev` in that folder, as a process that keeps running in the background. It serves `http://127.0.0.1:3000/`, and you can only build while it runs.
+3. Register the MCP server in your own client: command `node`, argument the absolute path to `scripts/layerling-mcp-server.mjs`. Claude Code and Grok Build pick up the repo's `.mcp.json` when they work in the layerling folder; for Claude Desktop, Codex and Antigravity use the templates in `docs/mcp/` and the sections above. Antigravity reads MCP servers only from its global `~/.gemini/config/mcp_config.json`, so the path there must be absolute.
+4. Install the skill from `docs/skills/layerling-mcp-skill` where your client looks for skills. Claude Code (`.claude/skills`) and Antigravity (`.agents/skills`) find the copies in the repo by themselves.
+5. Restart your client if it loads MCP servers only at start, then call `layerling_list_editors`. When no editor is open, the first tool that needs one opens it in the browser.
+6. Tell the user that layerling is ready, that layerling has to be running whenever they want to build with you (the desktop shortcut or `npm run dev` starts it), and suggest a first part to build.
 
 ### NAS やサーバー上のコピーに AI クライアントからアクセスさせる
 

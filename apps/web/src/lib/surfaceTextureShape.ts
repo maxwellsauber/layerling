@@ -22,10 +22,12 @@ import {
   SURFACE_TEXTURE_MAX_MASK_PLANES,
   type SurfaceTextureCarbonWeave,
   type SurfaceTextureBrickBond,
+  type SurfaceTextureSidingBoards,
   type SurfaceTextureTimberBracing,
   type SurfaceTextureBarkType,
   type SurfaceTextureCrackStart,
   type SurfaceTextureCrackStyle,
+  type SurfaceTextureTopoStyle,
   type SurfaceTextureDetail,
   type SurfaceTextureDirection,
   type SurfaceTextureImage,
@@ -138,12 +140,14 @@ export const SURFACE_TEXTURE_LABELS: {
   projectionHint: Record<SurfaceTextureProjection, MessageKey>;
   detail: Record<SurfaceTextureDetail, MessageKey>;
   mask: Record<SurfaceTextureMaskMode | "none", MessageKey>;
+  topoStyle: Record<SurfaceTextureTopoStyle, MessageKey>;
   crackStyle: Record<SurfaceTextureCrackStyle, MessageKey>;
   crackStart: Record<SurfaceTextureCrackStart, MessageKey>;
   carbonWeave: Record<SurfaceTextureCarbonWeave, MessageKey>;
   carbonWeaveHint: Record<SurfaceTextureCarbonWeave, MessageKey>;
   brickBond: Record<SurfaceTextureBrickBond, MessageKey>;
   brickBondHint: Record<SurfaceTextureBrickBond, MessageKey>;
+  sidingBoards: Record<SurfaceTextureSidingBoards, MessageKey>;
   timberBracing: Record<SurfaceTextureTimberBracing, MessageKey>;
   timberBracingHint: Record<SurfaceTextureTimberBracing, MessageKey>;
   barkType: Record<SurfaceTextureBarkType, MessageKey>;
@@ -164,7 +168,9 @@ export const SURFACE_TEXTURE_LABELS: {
     bumps: "surfaceTexture.bumps",
     cells: "surfaceTexture.cells",
     hammered: "surfaceTexture.hammered",
+    topographic: "surfaceTexture.topographic",
     bricks: "surfaceTexture.bricks",
+    siding: "surfaceTexture.siding",
     timber: "surfaceTexture.timber",
     stones: "surfaceTexture.stones",
     squares: "surfaceTexture.squares",
@@ -188,6 +194,7 @@ export const SURFACE_TEXTURE_LABELS: {
   projectionHint: { auto: "surfaceTexture.autoHint", cylinder: "surfaceTexture.cylinderHint", allRound: "surfaceTexture.allRoundHint", flat: "surfaceTexture.flatHint" },
   detail: { coarse: "surfaceTexture.coarse", medium: "surfaceTexture.medium", fine: "surfaceTexture.fine" },
   mask: { none: "surfaceTexture.maskNone", exclude: "surfaceTexture.maskExclude", only: "surfaceTexture.maskOnly" },
+  topoStyle: { lines: "surfaceTexture.topoStyleLines", terraces: "surfaceTexture.topoStyleTerraces" },
   crackStyle: { crack: "surfaceTexture.crackStyleCrack", lightning: "surfaceTexture.crackStyleLightning" },
   crackStart: { top: "surfaceTexture.crackStartTop", bottom: "surfaceTexture.crackStartBottom", rim: "surfaceTexture.crackStartRim", anywhere: "surfaceTexture.crackStartAnywhere" },
   carbonWeave: { twill22: "surfaceTexture.carbonTwill22", twill21: "surfaceTexture.carbonTwill21", twill31: "surfaceTexture.carbonTwill31" },
@@ -206,6 +213,7 @@ export const SURFACE_TEXTURE_LABELS: {
     englishCross: "surfaceTexture.bondEnglishCrossHint",
     flemish: "surfaceTexture.bondFlemishHint",
   },
+  sidingBoards: { level: "surfaceTexture.sidingLevel", upright: "surfaceTexture.sidingUpright" },
   timberBracing: { none: "surfaceTexture.timberNone", braces: "surfaceTexture.timberBraces", cross: "surfaceTexture.timberCross", knee: "surfaceTexture.timberKnee", mixed: "surfaceTexture.timberMixed" },
   timberBracingHint: {
     none: "surfaceTexture.timberNoneHint",
@@ -240,7 +248,7 @@ export const SURFACE_TEXTURE_LABELS: {
     rosettes: "surfaceTexture.imageRosettes",
     own: "surfaceTexture.imageOwn",
   },
-  tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },
+  tiling: { repeat: "surfaceTexture.tilingRepeat", mirror: "surfaceTexture.tilingMirror", kaleidoscope: "surfaceTexture.tilingKaleidoscope", staggered: "surfaceTexture.tilingStaggered", once: "surfaceTexture.tilingOnce" },
   capStyle: { auto: "surfaceTexture.capAuto", rows: "surfaceTexture.capRows", rings: "surfaceTexture.capRings" },
   capEdge: { auto: "surfaceTexture.edgeAuto", sharp: "surfaceTexture.edgeSharp", over: "surfaceTexture.edgeOver", fold: "surfaceTexture.edgeFold", bead: "surfaceTexture.edgeBead" },
   capEdgeHint: { auto: "surfaceTexture.edgeAutoHint", sharp: "surfaceTexture.edgeSharpHint", over: "surfaceTexture.edgeOverHint", fold: "surfaceTexture.edgeFoldHint", bead: "surfaceTexture.edgeBeadHint" },

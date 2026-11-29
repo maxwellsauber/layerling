@@ -18,6 +18,7 @@ export type ShapeKind =
   | "curvedCone"
   | "screwBoss"
   | "snapFit"
+  | "latch"
   | "rib"
   | "torus"
   | "tube"
@@ -47,6 +48,7 @@ export type ShapeKind =
   | "gridfinity"
   | "ring"
   | "wedge"
+  | "cove"
   | "polygon"
   | "icosahedron"
   | "ruler"
@@ -172,6 +174,12 @@ export type ShapeCustomization = {
   snapFitRetainAngle?: number;
   /** Snap-fit: the foot's thickness under the arm in mm (0: no foot). */
   snapFitFoot?: number;
+  /** Latch: the pins and the clip together, the pins alone or the clip alone (Discussion #2063). */
+  latchPart?: "both" | "pins" | "clip";
+  /** Latch: the clip's width, how hard it grips its pins and how far apart the pins are, in mm. */
+  latchWidth?: number;
+  latchGrip?: number;
+  latchSpacing?: number;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -260,6 +268,8 @@ export type ShapeCustomization = {
   springForm?: SpringForm;
   springPattern?: FlatSpringPattern;
   springEnds?: FlatSpringEnds;
+  /** The free inside of a spiral spring (Discussion #412), in mm. */
+  springInner?: number;
   starPoints?: number;
   starInnerSize?: number;
   starOuterFillet?: number;
@@ -335,8 +345,18 @@ export type ShapeCustomization = {
   gridfinityClipNotches?: boolean;
   /** Gridfinity baseplate with clip notches: how many clips Add clips lays out, 1 unless set. */
   gridfinityClipCount?: number;
+  /** Gridfinity baseplate: a row of 21 mm cells against the grid in each padding of 21 mm or more, for bins on the half-size grid (Discussion #2078); missing means off. */
+  gridfinityHalfCells?: boolean;
+  /** Gridfinity baseplate: GridFlock's puzzle (yawkat/GridFlock), tabs on the back and right and sockets on the front and left at the cell corners of each side without padding, so plates printed in pieces join by pressing them together. */
+  gridfinityPuzzle?: boolean;
+  /** Gridfinity baseplate with the GridFlock puzzle: the sides it is kept to, missing means every side without padding; a piece of a split plate has its cut sides. */
+  gridfinityPuzzleSides?: Array<"back" | "front" | "left" | "right">;
+  /** Gridfinity baseplate with the GridFlock puzzle: its fit, 0 loose to 1 tight (GridFlock's intersection_puzzle_fit); missing means 0.7. */
+  gridfinityPuzzleFit?: number;
   /** Gridfinity baseplate with Swallowtail: the clearance of the keys Add keys lays out, in mm on every side; missing means 0.05, at most 0.15; the plate stays as it is (#1061). */
   gridfinitySwallowtailClearance?: number;
+  /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
+  gridfinitySwallowtailCorners?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */
@@ -460,8 +480,10 @@ export type ShapeCustomization = {
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
    * When that body is hollowed again - other compartments, another wall - the lid is made again in its place.
+   * `up` says which end of the body the lid was made for: the direction that pointed up then, in the body's own frame
+   * (lidGroup.ts lidBodyUp). Turned over, the body can get a second lid on its other end (Discussion #2052).
    */
-  lidFor?: { body: string; options: Record<string, unknown>; parts?: string[]; rooms?: [number, number][] };
+  lidFor?: { body: string; options: Record<string, unknown>; parts?: string[]; rooms?: [number, number][]; up?: [number, number, number] };
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
@@ -498,6 +520,10 @@ export type ShapeCustomization = {
   loftSegments?: number;
   /** Capsule: the small end's diameter as a share of the large one, 1 or missing for equal ends (#206). */
   slotEndRatio?: number;
+  /** Cove: the radius of its hollow in mm; missing is the smallest the sides allow, which follows them (lib/coveGeometry). */
+  coveRadius?: number;
+  /** Cove: how thick its two thin ends are cut square, in mm; missing or 0 lets the hollow run out to nothing (lib/coveGeometry). */
+  coveLand?: number;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Transition: degrees the top end tilts about the x axis and about the z axis (#205). */
@@ -560,6 +586,8 @@ export type WorkplaneWorkspaceSettings = {
    * part of the default workplane.
    */
   plates?: string[];
+  /** How many build plates stand in a row, the next row in front of it (Discussion #2073); left out, all in one row. A design's own, as the plates. */
+  platesPerRow?: number;
   gridBlockSize: number;
   gridBlockPreset: string;
   /** The grid preset of the unit system left by the last switch between mm and in, so switching back finds it again (#442). */
@@ -614,6 +642,8 @@ export type WorkplaneWorkspaceSettings = {
   sketchBackground: string;
   /** The sketch view's grid colour in the light theme. */
   sketchGridColor: string;
+  /** The sketch view's darker grid lines in the light theme; "" draws them from the grid colour. */
+  sketchGridMajorColor: string;
   /** The sketch view's area under the grid in the light theme (#143). */
   sketchPlateColor: string;
   /** Overhangs steeper than this (degrees from vertical) show red when overhangs are shown. */
@@ -625,6 +655,10 @@ export type WorkplaneWorkspaceSettings = {
   frameByDirection: boolean;
   /** Pasted parts are set in the middle of the workplane and dropped onto it, instead of where they came from (#876). */
   pasteCentered: boolean;
+  /** The arrow keys, dragging and the slide and lift handles move a turned or tilted shape along its own axes; J held moves along the grid. */
+  moveAlongShapeAxes: boolean;
+  /** While a shape moves along its own axes, a workplane lined up with it is shown - a guide only. */
+  showShapeWorkplaneWhileMoving: boolean;
   /** A double click on a sketch body opens its sketch; on a group or bundle, opens it for editing (#150). */
   doubleClickOpensSketch: boolean;
   doubleClickOpensGroup: boolean;
@@ -752,6 +786,14 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  * the colours lie side by side on one flat face, none on another. `height` is the layer's own height in the stack, kept so the
  * stack comes back as it was when it is stacked again. The top layer has no pocket.
  */
+/**
+ * Text on the back of a name tag or an icon tag (phone number, e-mail): its lines (Enter starts a new one), centred
+ * under each other and sunk `depth` mm into the bottom layer's underside, mirrored so they read from below. `size` is
+ * a capital's height in mm, at the most (text that does not fit is made smaller, `fitted`); `font` the letters' typeface (the name tag's own, else the usual one). With `fill`, a part
+ * in that colour fills the letters flush with the underside. Kept on the bottom layer, the fill part flagged as such.
+ */
+export type TagBack = { text: string; size: number; depth: number; font?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
+
 export type FlushLayer = {
   depth: number;
   height: number;
@@ -873,6 +915,9 @@ export type SketchProfile = {
   keyring?: SketchKeyring;
   /** A layer of an icon tag laid in flush, as a name tag's (textFlush): see FlushLayer. */
   flush?: FlushLayer;
+  /** The bottom layer of an icon tag with text on its back: see TagBack. With `backFill` the part that fills that text. */
+  back?: TagBack;
+  backFill?: boolean;
   /** Built set in from its outlines by the face tool: the body keeps the face's outline and builds the inset from it. */
   inset?: SketchInset;
   /** Which edge of a swept cross-section runs along the path: "center" (the default, left out) or "left"/"right" as seen along the path. */
@@ -947,7 +992,7 @@ export type ThreadHead = "cylinder" | "countersunk" | "hex" | "square" | "flange
 export type ThreadDrive = "hex" | "torx" | "phillips" | "slot" | "robertson" | "none";
 export type ThreadHand = "right" | "left";
 export type SpringForm = "coil" | "flat";
-export type FlatSpringPattern = "round" | "zigzag" | "square";
+export type FlatSpringPattern = "round" | "zigzag" | "square" | "spiral";
 export type FlatSpringEnds = "eye" | "tab" | "none";
 /**
  * Die Zahnform: scharfe ISO-Spitze, flache Trapezflanke, rundes Profil oder
@@ -1023,6 +1068,12 @@ export type EdgeTreatmentFeature = {
   shellShelf?: number;
   /** Only with `shellShelf`: how high in mm the top of the ledge lies above the inside of the floor. */
   shellShelfHeight?: number;
+  /** Only with `shellShelf` (#1981): the underside of the ledge falls at 45 degrees from a short straight front edge to the wall, so it prints without supports; missing means flat. */
+  shellShelfSlope?: boolean;
+  /** Only with `shellShelf` (#2065): this many ledges up the wall, each one above a step narrower; missing means one. */
+  shellShelfCount?: number;
+  /** Only with `shellShelfCount`: how far in mm the top of each ledge lies above the top of the one below it. */
+  shellShelfSpacing?: number;
   /** Only for "offset": the faces moved inward, the body shrunk; missing means grown. */
   offsetShrink?: boolean;
   /** Only for "offset" (#1057): only the sides moved, flat tops and bottoms kept at their heights; missing means every face. */
@@ -1224,6 +1275,12 @@ export type WorkplaneShape = {
   snapFitRetainAngle?: number;
   /** Snap-fit: the foot's thickness under the arm in mm (0: no foot). */
   snapFitFoot?: number;
+  /** Latch: the pins and the clip together, the pins alone or the clip alone (Discussion #2063). */
+  latchPart?: "both" | "pins" | "clip";
+  /** Latch: the clip's width, how hard it grips its pins and how far apart the pins are, in mm. */
+  latchWidth?: number;
+  latchGrip?: number;
+  latchSpacing?: number;
   /** Rib: a straight rib or a gusset, and a straight rib's top. */
   ribStyle?: "straight" | "gusset";
   ribTop?: "flat" | "round" | "chamfer";
@@ -1358,6 +1415,8 @@ export type WorkplaneShape = {
   springForm?: SpringForm;
   springPattern?: FlatSpringPattern;
   springEnds?: FlatSpringEnds;
+  /** The free inside of a spiral spring (Discussion #412), in mm. */
+  springInner?: number;
   starPoints?: number;
   starInnerSize?: number;
   starOuterFillet?: number;
@@ -1433,8 +1492,18 @@ export type WorkplaneShape = {
   gridfinityClipNotches?: boolean;
   /** Gridfinity baseplate with clip notches: how many clips Add clips lays out, 1 unless set. */
   gridfinityClipCount?: number;
+  /** Gridfinity baseplate: a row of 21 mm cells against the grid in each padding of 21 mm or more, for bins on the half-size grid (Discussion #2078); missing means off. */
+  gridfinityHalfCells?: boolean;
+  /** Gridfinity baseplate: GridFlock's puzzle (yawkat/GridFlock), tabs on the back and right and sockets on the front and left at the cell corners of each side without padding, so plates printed in pieces join by pressing them together. */
+  gridfinityPuzzle?: boolean;
+  /** Gridfinity baseplate with the GridFlock puzzle: the sides it is kept to, missing means every side without padding; a piece of a split plate has its cut sides. */
+  gridfinityPuzzleSides?: Array<"back" | "front" | "left" | "right">;
+  /** Gridfinity baseplate with the GridFlock puzzle: its fit, 0 loose to 1 tight (GridFlock's intersection_puzzle_fit); missing means 0.7. */
+  gridfinityPuzzleFit?: number;
   /** Gridfinity baseplate with Swallowtail: the clearance of the keys Add keys lays out, in mm on every side; missing means 0.05, at most 0.15; the plate stays as it is (#1061). */
   gridfinitySwallowtailClearance?: number;
+  /** Gridfinity baseplate with Swallowtail: pockets only under the first and last cell of each side (Discussion #1859); missing means under every cell. */
+  gridfinitySwallowtailCorners?: boolean;
   /** Gridfinity bin: a label shelf along the back wall. */
   gridfinityLabelBack?: boolean;
   /** Gridfinity bin: a label shelf along the front wall. */
@@ -1578,8 +1647,10 @@ export type WorkplaneShape = {
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
    * with labels, the middles of the box's compartments then (from the box's middle), so each label finds its compartment again.
    * When that body is hollowed again - other compartments, another wall - the lid is made again in its place.
+   * `up` says which end of the body the lid was made for: the direction that pointed up then, in the body's own frame
+   * (lidGroup.ts lidBodyUp). Turned over, the body can get a second lid on its other end (Discussion #2052).
    */
-  lidFor?: { body: string; options: Record<string, unknown>; parts?: string[]; rooms?: [number, number][] };
+  lidFor?: { body: string; options: Record<string, unknown>; parts?: string[]; rooms?: [number, number][]; up?: [number, number, number] };
   /**
    * A loose insert made by Hollow (dividers "as a loose insert"): the body it goes into (its id). When that body is
    * hollowed again or resized the insert is made again in its place, and taken away when the dividers are fixed again.
@@ -1616,6 +1687,10 @@ export type WorkplaneShape = {
   loftSegments?: number;
   /** Capsule: the small end's diameter as a share of the large one, 1 or missing for equal ends (#206). */
   slotEndRatio?: number;
+  /** Cove: the radius of its hollow in mm; missing is the smallest the sides allow, which follows them (lib/coveGeometry). */
+  coveRadius?: number;
+  /** Cove: how thick its two thin ends are cut square, in mm; missing or 0 lets the hollow run out to nothing (lib/coveGeometry). */
+  coveLand?: number;
   /** Torus: how thick the tube is seen from above, as a share of the outer size; the height only squashes it (#981). */
   torusTubeRatio?: number;
   /** Transition: degrees the top end tilts about the x axis and about the z axis (#205). */
@@ -1691,6 +1766,13 @@ export type WorkplaneShape = {
   /** Curved text: same place on the circle, letters turned upside down (read from the other side). */
   textFlipped?: boolean;
   /**
+   * Curved text (#2196): the box is the letters' own and its middle is theirs. Left out on curved text from before, whose
+   * box was symmetric about the circle's centre - 664 mm deep for a name on a 330 mm arc. Such a text is moved over to
+   * this when it is loaded (textGeometry's curvedTextMovedOver), the letters staying where they were; one with a fillet
+   * or chamfer keeps the old box, as its body was made in that frame. A text closing its circle is centred on it anyway.
+   */
+  textArcTight?: boolean;
+  /**
    * Text only (#215): drawn as a line of this width round the letters - outside, inside or
    * centred on their outline - or widened by it ("grow"), instead of the filled letters.
    * Width and depth stay the box of the whole body; the letters are fitted inside it.
@@ -1703,6 +1785,9 @@ export type WorkplaneShape = {
    * where the colour above lies, so the tag's face is flat. See FlushLayer.
    */
   textFlush?: FlushLayer;
+  /** The bottom layer of a name tag with text on its back: see TagBack. With `textBackFill`, the part that fills that text. */
+  textBack?: TagBack;
+  textBackFill?: boolean;
   /**
    * Straight text only (#382): the letters are stretched to fill the box in both directions, so a
    * capital can be made lower or narrower as in Tinkercad. Without it the letters keep their
@@ -1809,6 +1894,11 @@ export type WorkplaneShape = {
   vase?: import("@/lib/vase/vase-geometry.mjs").VaseSettings;
   /** An accessory laid out for a vase (its id): laying them out again replaces it. */
   vasePartOf?: string;
+  /**
+   * Only for "vase": its accessories are shown put together round it, and the vase is raised by this much (mm) to
+   * stand on them. Laying the accessories out for printing sets it down again.
+   */
+  vaseAssembled?: number;
   /** A Swallowtail key laid out for a Gridfinity plate (its id, #1061): laying them out again replaces it. */
   gridfinityKeyOf?: string;
   /** A clip laid out for a Gridfinity baseplate with clip notches: that plate's id, so laying them out again replaces it. */
@@ -1992,13 +2082,15 @@ export type QrStyle = "code" | "raised" | "engraved";
 /** The single-board computers the SBC board shape knows (#1098). */
 export type SbcBoardType = "pi5" | "pi4" | "pi3bPlus" | "zero2w" | "bttPi12" | "xiaoEsp32c6" | "esp32c3SuperMini" | "esp32c6SuperMini" | "featherEsp32s3" | "arduinoUno" | "arduinoMega" | "arduinoNano" | "wemosD1Mini" | "pico" | "picoW" | "pico2" | "pico2W" | "esp32CamMb" | "esp32s3Cam" | "esp32DevKitC" | "esp32DevKitV1" | "cyd" | "cyd2usb" | "waveshareEsp32s3Zero" | "arduinoProMini" | "nanoPiNeo3Plus" | "waveshareEsp32p4Nano";
 
-export type PattiesPattern = "warp" | "dots" | "petals" | "scales" | "waves" | "cells" | "bricks" | "triangles" | "diamonds" | "weave" | "herringbone" | "rays" | "motif";
+export type PattiesPattern = "warp" | "dots" | "petals" | "scales" | "waves" | "cells" | "bricks" | "triangles" | "diamonds" | "weave" | "herringbone" | "rays" | "pegboard" | "motif";
 /** The figure the motif pattern repeats: one of the ready ones, or one's own, read from a drawing or a picture. */
 export type PattiesMotif = "heart" | "drop" | "moon" | "cross" | "leaf" | "paw" | "custom";
-export type PattiesOutline = "rectangle" | "round" | "fan";
+export type PattiesOutline = "rectangle" | "round" | "polygon" | "star" | "fan";
 export type PattiesLayout = "straight" | "polar";
 export type PattiesMode = "stencil" | "raised" | "sunk" | "pieces";
 export type PattiesCell = "pill" | "ellipse";
+/** Motif: what every second row does with its figure - nothing, mirror it left to right, or stand it on its head. */
+export type PattiesAlternate = "none" | "mirror" | "turn";
 
 /**
  * Pattern plate ("Patties"): a flat plate that carries a pattern of figures. The figures are laid out by these
@@ -2011,15 +2103,17 @@ export type PattiesSettings = {
   motifMirrorY: boolean;
   motifStagger: number;
   motifScale: number;
-  /** Full-depth relief-wall chamfer in mm; zero preserves square walls. */
-  chamfer: number;
+  /** Full-depth relief-wall taper in mm; independent of the planar print chamfer. */
+  wallTaper: number;
   /**
    * Warp grid, dots, flowers, scales, waves, cells that grow like foam, bricks, triangles, diamonds, a weave,
-   * herringbone, rays from a middle, or a figure of one's own repeated.
+   * herringbone, rays from a middle, a pegboard's slots at their fixed measures, or a figure of one's own repeated.
    */
   pattern: PattiesPattern;
-  /** The plate's edge: a rectangle, round, or the unrolled side of a round vessel with sloped sides. */
+  /** The plate's edge: a rectangle, round, a polygon, a star, or the unrolled side of a round vessel with sloped sides. */
   outline: PattiesOutline;
+  /** Polygon: the corners of the plate's edge. Star: its points. */
+  corners: number;
   /** The figures in straight rows, or in rings round the middle. A fan lays them out along its own curve. */
   layout: PattiesLayout;
   /**
@@ -2069,6 +2163,21 @@ export type PattiesSettings = {
   fanSide: number;
   /** Motif: which figure is repeated. */
   motif: PattiesMotif;
+  /**
+   * Motif: every second row shows the figure the other way - mirrored left to right, so a figure that points along
+   * the row goes there and back, or turned by half a turn.
+   */
+  alternate: PattiesAlternate;
+  /**
+   * Stencil and pieces: the openings slope through the plate by this many degrees, -60 to 60. Above 0 their top is
+   * further back than their bottom, so a plate stood up on its front edge lets no rain in from its underside.
+   */
+  tilt: number;
+  /**
+   * Print chamfer in mm: the two upper corners of every figure cut off at 45 degrees (the lower ones of raised
+   * figures), up to a roof, so the plate prints standing on its front edge. 0 for none.
+   */
+  chamfer: number;
   /**
    * Motif "custom": the figure's outlines, each a closed line as x, y, x, y, ... inside a circle of radius 1 round
    * the origin, y up. Read from an SVG or traced from a picture (lib/pattiesMotif.ts); holes are left out.

@@ -26,3 +26,12 @@ it('supports variable height and positions on constrained sketches without permi
  expect(supportsParameterField(constrained,'width')).toBe(false);
  expect(()=>projectParameterPatch(constrained,'width',100,workspace)).toThrow();
 });
+
+it('keeps driven Y positions relative to upstream multi-row build plates',()=>{
+ const multi={...workspace,plates:['One','Two','Three','Four'],platesPerRow:2};
+ const plateZ=workspace.depth+20,shape={...box,z:plateZ};
+ expect(projectParameterValue(shape,'positionY',multi)).toBe(0);
+ const next={...shape,...projectParameterPatch(shape,'positionY',12,multi)};
+ expect(next.z).toBe(plateZ-12);
+ expect(projectParameterValue(next,'positionY',multi)).toBe(12);
+});

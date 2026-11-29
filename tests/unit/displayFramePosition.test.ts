@@ -22,14 +22,14 @@ describe('artwork position within the frame',()=>{
   before.mountHoles.forEach(([x,z],i)=>{expect(after.mountHoles[i][0]-x).toBeCloseTo(10,3);expect(after.mountHoles[i][1]-z).toBeCloseTo(-20,3);});
   before.mountParts.forEach((p,i)=>{expect(after.mountParts[i].x-p.x).toBeCloseTo(10,3);expect(after.mountParts[i].z-p.z).toBeCloseTo(-20,3);});
   expect(after.kit.rails).toEqual(before.kit.rails);expect(after.kit.clips).toEqual(before.kit.clips);expect(after.kit.acrylic).toEqual(before.kit.acrylic);expect(s.content[0].x).toBe(0);expect(s.content[0].z).toBe(0);
-  expect((await displayFrameProject(s,after)).length).toBeGreaterThan(100);
-  if(mode==='pocket'){const files=unzipSync(await displayFrameArchive(s,after)),settings=JSON.parse(strFromU8(files['settings.json']));expect(settings.artworkX).toBe(10);expect(settings.artworkY).toBe(20);}
+  expect((await displayFrameProject(s,after,'h2d')).length).toBeGreaterThan(100);
+  if(mode==='pocket'){const files=unzipSync(await displayFrameArchive(s,after,'h2d')),settings=JSON.parse(strFromU8(files['settings.json']));expect(settings.artworkX).toBe(10);expect(settings.artworkY).toBe(20);}
  });
  it('preserves grouped artwork colors and printable layouts after repositioning',async()=>{
   const s=state(),base=s.content[0];s.content=[bundle([base,{...base,id:'detail',name:'Detail',width:20,depth:20,height:3,elevation:10,color:'#f00'}],'art-group','Holder')];s.contentHeight=13;s.mounting!.mode='bosses';s.mounting!.artworkOffset=0;s.artworkX=8;s.artworkY=14;
   const r=buildDisplayFrame(s,'group-position',runtime);expect(r.mountedContent[0].groupedShapes?.map(p=>p.color)).toEqual(['#00f','#f00']);
   const print=r.printParts.find(p=>p.id.includes('-mounted-art-'))!,body=solid(print);try{expect(body.boundingBox().min[1]).toBeCloseTo(0,4);expect(body.boundingBox().min[0]+body.boundingBox().max[0]).toBeCloseTo(0,4);expect(body.boundingBox().min[2]+body.boundingBox().max[2]).toBeCloseTo(0,4);}finally{body.delete();}
-  expect((await displayFrameProject(s,r)).length).toBeGreaterThan(100);
+  expect((await displayFrameProject(s,r,'h2d')).length).toBeGreaterThan(100);
  });
  it('keeps existing projects centered and rejects out-of-bounds placement',()=>{
   const s=state();expect(artworkPositionLimits(s)).toEqual({x:40,y:50});expect(()=>validateDisplayFrame(s)).not.toThrow();

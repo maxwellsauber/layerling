@@ -1,4 +1,5 @@
 "use client";
+import {parseMeasurementInput} from "@/lib/measurementUnits";
 import { FrameCornerControls } from './FrameCornerControls';
 import { preserveCubeSize } from '@/lib/terrain/frameCube';
 import { useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
@@ -96,7 +97,7 @@ export function TerrainControls({shape,onUpdate,disabled,children}:Props){
       {tab==='Terrain'?<>
         <Section title="Physical dimensions" open><div className="terrain-two-columns">{num('Width (mm)','width',1,2000,.1)}{num('Depth (mm)','depth',1,2000,.1)}</div><small>Geographic proportions are locked to the selected crop.</small></Section>
         <Section title="Terrain geometry" open>{select('Smoothing',String(s.smoothing),[['0','None'],['1','Standard'],['3','Strong']],v=>settings({smoothing:Number(v)}))}{select('Mesh resolution',String(s.resolution),[['33','Preview (33)'],['65','Standard (65)'],['129','Fine (129)'],['257','High (257)']],v=>settings({resolution:Number(v)}))}{num('Vertical exaggeration','exaggeration',.01,20,.1)}<small>Mesh resolution resamples the existing DEM; it does not acquire new elevation detail.</small></Section>
-        <Section title="Advanced elevation">{(['elevationMin','elevationMax'] as const).map(key=><label className="terrain-field edge-modifier-field" key={key}><span>{key==='elevationMin'?'Minimum elevation (m)':'Maximum elevation (m)'}</span><input type="number" placeholder="Automatic" aria-label={key==='elevationMin'?'Minimum source elevation':'Maximum source elevation'} disabled={locked} value={s[key]??''} onChange={e=>{const n=e.target.valueAsNumber;if(e.target.value===''||Number.isFinite(n))settings({[key]:e.target.value===''?null:n});}}/></label>)}</Section>
+        <Section title="Advanced elevation">{(['elevationMin','elevationMax'] as const).map(key=><label className="terrain-field edge-modifier-field" key={key}><span>{key==='elevationMin'?'Minimum elevation (m)':'Maximum elevation (m)'}</span><input type="text" inputMode="decimal" placeholder="Automatic" aria-label={key==='elevationMin'?'Minimum source elevation':'Maximum source elevation'} disabled={locked} value={s[key]??''} onChange={e=>{const n=parseMeasurementInput(e.target.value);if(e.target.value===''||Number.isFinite(n))settings({[key]:e.target.value===''?null:n});}}/></label>)}</Section>
         {source?<div className="terrain-summary"><span>Source: {minimum.toFixed(1)}–{maximum.toFixed(1)} m · range {(maximum-minimum).toFixed(1)} m</span><span>Source grid: {source.dem.columns} × {source.dem.rows}</span><span>Model relief: {(s.relief*s.exaggeration).toFixed(1)} mm</span></div>:null}
       </>:null}
       {tab==='Features'?<>

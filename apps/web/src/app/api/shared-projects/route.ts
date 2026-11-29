@@ -23,6 +23,8 @@ const SEARCH_DEPTH_LIMIT = 12;
 const SEARCH_FOLDER_LIMIT = 2000;
 /** What an export can be called on the server (#779): the files a slicer or a laser software opens. */
 const EXPORT_FILE_EXTENSIONS = ["stl", "3mf", "obj", "step", "stp", "svg", "dxf", "png", "pdf"];
+/** As store.php: an SVG is read whole to be checked. */
+const MAX_SVG_EXPORT_BYTES = 32 * 1024 * 1024;
 
 type SharedProjectFile = {
   fileName: string;
@@ -45,7 +47,49 @@ function failureResponse(error: unknown, fallback: string, fallbackStatus = 500)
   if (error instanceof RequestFailure) {
     return NextResponse.json({ error: error.message, ...error.extra }, { status: error.status });
   }
-  return NextResponse.json({ error: error instanceof Error ? error.message : fallback }, { status: fallbackStatus });
+  return NextResponse.json({ error: shownErrorText(error, fallback) }, { status: fallbackStatus });
+}
+
+/**
+ * What the browser is told about an error. One the file system raised ("ENOTEMPTY: directory not empty, rename
+ * '/data/abc' -> ...") carries the server's own paths and is not for the user to read: it goes to the server's log,
+ * and the browser gets the plain sentence.
+ */
+function shownErrorText(error: unknown, fallback: string) {
+  if (!(error instanceof Error)) return fallback;
+  if (typeof (error as NodeJS.ErrnoException).code === "string" || typeof (error as NodeJS.ErrnoException).syscall === "string") {
+    console.error("shared-projects:", error);
+    return fallback;
+  }
+  return error.message;
+}
+
+/**
+ * The request's body, read no further than `limit` bytes. Content-Length alone is no limit: a request sent in chunks
+ * declares none, and its whole body would be held in memory before anything looked at its size.
+ */
+async function limitedBody(request: Request, limit: number, tooLarge: string) {
+  const reader = request.body?.getReader();
+  if (!reader) return new Uint8Array(0);
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > limit) {
+      await reader.cancel().catch(() => undefined);
+      throw new RequestFailure(tooLarge, 413);
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return bytes;
 }
 
 /**
@@ -108,6 +152,8 @@ function sharedProjectStem(requestedName: string) {
     .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_")
     .replace(/\s+/g, " ")
     .trim()
+    // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
+    .replace(/^[.\s]+/, "")
     .slice(0, 115) || "Untitled project";
 }
 
@@ -151,7 +197,9 @@ async function resolveFolder(root: string, requested: string | null, mustExist =
   }
   const stat = await fs.lstat(resolved);
   if (!stat.isDirectory()) throw new RequestFailure("That folder is not on the server", 404);
-  return resolved;
+  // Same folder, but under the root the caller passed in. When the root sits behind a link (on macOS /var is a link to
+  // /private/var), the real path would make every folder look outside the store to the callers that compare it with root.
+  return path.join(root, path.relative(rootReal, resolved));
 }
 
 /** The part of a path that goes back to the browser, always with forward slashes. */
@@ -275,13 +323,14 @@ function isPng(bytes: Uint8Array) {
     && PNG_SIGNATURE.every((value, index) => bytes[index] === value);
 }
 
-async function sharedProjectRequestBytes(request: Request) {
+async function sharedProjectRequestBytes(request: Request, limit: number) {
   const contentType = request.headers.get("content-type") ?? "";
+  const body = await limitedBody(request, limit, ".lyl file exceeds the shared storage size limit");
   if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
-    return { projectBytes: new Uint8Array(await request.arrayBuffer()), thumbnailBytes: null as Uint8Array | null };
+    return { projectBytes: body, thumbnailBytes: null as Uint8Array | null };
   }
 
-  const formData = await request.formData();
+  const formData = await new Response(body, { headers: { "content-type": contentType } }).formData();
   const project = formData.get("project");
   const thumbnail = formData.get("thumbnail");
   if (!(project instanceof Blob)) throw new Error("Shared project upload is missing its project file");
@@ -461,7 +510,7 @@ export async function GET(request: Request) {
     );
   } catch (error) {
     if (error instanceof RequestFailure) return failureResponse(error, "");
-    return NextResponse.json({ enabled: true, projects: [], error: error instanceof Error ? error.message : "Could not read shared projects" }, { status: 500 });
+    return NextResponse.json({ enabled: true, projects: [], error: shownErrorText(error, "Could not read shared projects") }, { status: 500 });
   }
 }
 
@@ -865,14 +914,14 @@ function svgIsPlainDrawing(svg: string) {
 async function saveExportFile(root: string, folder: string, requestedName: string, request: Request) {
   const fileName = exportFileName(requestedName);
   if (!fileName) throw new RequestFailure("That file type cannot be saved on the server", 400);
-  const declaredLength = Number(request.headers.get("content-length") ?? 0);
-  if (Number.isFinite(declaredLength) && declaredLength > LYL_LIMITS.archiveBytes) {
-    throw new RequestFailure("The file exceeds the shared storage size limit", 413);
-  }
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength === 0) throw new RequestFailure("The file was empty", 400);
-  if (bytes.byteLength > LYL_LIMITS.archiveBytes) throw new RequestFailure("The file exceeds the shared storage size limit", 413);
   const extension = path.extname(fileName).slice(1).toLowerCase();
+  // An SVG is checked as one string, tag by tag: at the size a mesh may have it would not fit a string at all.
+  const limit = extension === "svg" ? MAX_SVG_EXPORT_BYTES : LYL_LIMITS.archiveBytes;
+  const tooLarge = extension === "svg" ? "The SVG exceeds the 32 MB size limit for drawings" : "The file exceeds the shared storage size limit";
+  const declaredLength = Number(request.headers.get("content-length") ?? 0);
+  if (Number.isFinite(declaredLength) && declaredLength > limit) throw new RequestFailure(tooLarge, 413);
+  const bytes = await limitedBody(request, limit, tooLarge);
+  if (bytes.byteLength === 0) throw new RequestFailure("The file was empty", 400);
   if (!exportBytesAcceptable(extension, bytes)) {
     throw new RequestFailure(`That is not a ${extension.toUpperCase()} file layerling would write`, 400);
   }
@@ -941,7 +990,7 @@ async function saveSettings(root: string, requested: string, request: Request) {
   const filePath = settingsPath(root, requested);
   const declaredLength = Number(request.headers.get("content-length") ?? 0);
   if (Number.isFinite(declaredLength) && declaredLength > MAX_SETTINGS_BYTES) throw new RequestFailure("The settings are too large", 413);
-  const text = await request.text();
+  const text = new TextDecoder().decode(await limitedBody(request, MAX_SETTINGS_BYTES, "The settings are too large"));
   if (text.length > MAX_SETTINGS_BYTES) throw new RequestFailure("The settings are too large", 413);
   let parsed: unknown;
   try {
@@ -1064,7 +1113,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: ".lyl file exceeds the shared storage size limit" }, { status: 413 });
     }
 
-    const { projectBytes: bytes, thumbnailBytes } = await sharedProjectRequestBytes(request);
+    const { projectBytes: bytes, thumbnailBytes } = await sharedProjectRequestBytes(request, requestLimit);
     if (bytes.byteLength > LYL_LIMITS.archiveBytes) return NextResponse.json({ error: ".lyl file exceeds the shared storage size limit" }, { status: 413 });
     const summary = await inspectLylProjectPackage(bytes);
     const fileName = safeProjectFileName(requestUrl.searchParams.get("fileName") ?? summary.projectName);

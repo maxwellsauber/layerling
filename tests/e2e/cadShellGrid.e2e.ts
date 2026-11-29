@@ -151,6 +151,23 @@ describe("a Gridfinity floor, fit and dividers with the real OCCT kernel", () =>
     expect(kernel.getVolume(divided)).toBeGreaterThan(kernel.getVolume(shelled));
   });
 
+  it("stands dividers in a box whose rounded side is the open one, every time (#2172)", () => {
+    // Half of a box with rounded edges, laid down with the rounded side up: 370 x 81 across, 17 high.
+    const block = yUp(kernel.makeBox(370, 81, 17));
+    const original = kernel.fillet(block, kernel.getSubShapes(block, "edge").filter((edge) => kernel.getBoundingBox(edge).ymax > 16.99), 3);
+    for (let round = 0; round < 4; round += 1) {
+      const shelled = shellSolid(kernel, original, 2, "top");
+      const divided = shellDividersSolid(kernel, original, shelled, { x: 1, z: 1 }, null);
+      expect(kernel.isValid(divided)).toBe(true);
+      expect(kernel.getSubShapes(divided, "solid")).toHaveLength(1);
+      // One divider across the middle of the length and one along the middle of the depth, the compartments open.
+      expect(kernel.containsPoint(divided, { x: 185, y: 8, z: -20 })).toBe(true);
+      expect(kernel.containsPoint(divided, { x: 90, y: 8, z: -40.5 })).toBe(true);
+      expect(kernel.containsPoint(divided, { x: 90, y: 8, z: -20 })).toBe(false);
+      expect(kernel.getVolume(divided)).toBeGreaterThan(kernel.getVolume(shelled));
+    }
+  });
+
   /** As `hollow`, the box turned about its height by `degrees` (x towards z) before it is hollowed. */
   function hollowTurned(width: number, depth: number, height: number, degrees: number) {
     const { original } = hollow(width, depth, height);
@@ -247,6 +264,34 @@ describe("a Gridfinity floor, fit and dividers with the real OCCT kernel", () =>
     expect(solid(inTurned, turned.at(-25, 37).x, 3, turned.at(-25, 37).z)).toBe(true);
     expect(solid(inTurned, turned.at(-25, -37).x, 3, turned.at(-25, -37).z)).toBe(false);
     expect(kernel.getVolume(inTurned) - kernel.getVolume(turned.shelled)).toBeCloseTo(kernel.getVolume(scooped) - kernel.getVolume(shelled), -1);
+  });
+
+  it("gives every compartment its scoop between lowered dividers too (#2011)", () => {
+    const { original, shelled } = hollow(100, 80, 40);
+    // The inside is 96 x 76 from -48, -38, the floor 2 mm thick. One divider each way, 20 mm high: four compartments that
+    // run into one another above the dividers. A scoop at the front of each.
+    const scoops = [{ x: 24, z: 19, side: "front" as const }, { x: 72, z: 19, side: "front" as const }, { x: 24, z: 57, side: "front" as const }, { x: 72, z: 57, side: "front" as const }];
+    const plain = shellDividersSolid(kernel, original, shelled, { x: 1, z: 1, height: 20 }, null);
+    const scooped = shellDividersSolid(kernel, original, shelled, { x: 1, z: 1, height: 20, scoops, scoopRadius: 12 }, null);
+    expect(kernel.isValid(scooped)).toBe(true);
+    expect(kernel.getSubShapes(scooped, "solid")).toHaveLength(1);
+    // Material under the round at the front of each compartment: at the front wall and at the divider along the middle.
+    for (const x of [-25, 25]) {
+      expect(solid(scooped, x, 3, 37)).toBe(true);
+      expect(solid(scooped, x, 3, -1.6)).toBe(true);
+      expect(solid(scooped, x, 3, -37)).toBe(false);
+      expect(solid(scooped, x, 3, 1.6)).toBe(false);
+    }
+    // Four scoops of the same length: each compartment is 47.4 mm wide.
+    const section = 12 * 12 * (1 - Math.PI / 4);
+    expect(kernel.getVolume(scooped) - kernel.getVolume(plain)).toBeGreaterThan(section * 47.4 * 4 * 0.97);
+    expect(kernel.getVolume(scooped) - kernel.getVolume(plain)).toBeLessThan(section * 47.4 * 4 * 1.03);
+    // A scoop asked higher than the dividers ends at their top: nothing stands over them.
+    const low = shellDividersSolid(kernel, original, shelled, { x: 1, z: 1, height: 8, scoops, scoopRadius: 30 }, null);
+    expect(kernel.getSubShapes(low, "solid")).toHaveLength(1);
+    expect(solid(low, -25, 3, -1.6)).toBe(true);
+    expect(solid(low, -25, 2 + 8.5, -1)).toBe(false);
+    expect(solid(low, -25, 2 + 8.5, 37.5)).toBe(false);
   });
 
   it("fills the box and cuts a shaped pocket into the filling, as deep as asked and never through the floor", () => {

@@ -5,11 +5,13 @@ import {
   readSpaceMouseGamepad,
   readSpaceMouseInvert,
   readSpaceMouseReport,
+  readSpaceMouseSpeed,
   SPACE_MOUSE_FILTERS,
   SPACE_MOUSE_INVERT_EVENT,
   SPACE_MOUSE_REST,
   smoothSpaceMouseAxes,
   spaceMouseMoving,
+  spaceMouseSpeedFactor,
   type SpaceMouseAxes,
   type SpaceMouseWay,
 } from "@/lib/spaceMouse";
@@ -124,8 +126,10 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
     // Where the axes came from last: each way of reading the mouse has its own reversed directions (#1871).
     let way: SpaceMouseWay = "hid";
     let invert = { hid: readSpaceMouseInvert("hid"), pad: readSpaceMouseInvert("pad") };
+    let speed = spaceMouseSpeedFactor(readSpaceMouseSpeed());
     const onInvert = () => {
       invert = { hid: readSpaceMouseInvert("hid"), pad: readSpaceMouseInvert("pad") };
+      speed = spaceMouseSpeedFactor(readSpaceMouseSpeed());
     };
     let frame = 0;
     let last = 0;
@@ -141,7 +145,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
         return;
       }
       smoothed = smoothSpaceMouseAxes(smoothed, axes, seconds);
-      if (moveCameraBySpaceMouse(state.camera, state.controls.target, smoothed, seconds, invert[way])) {
+      if (moveCameraBySpaceMouse(state.camera, state.controls.target, smoothed, seconds, invert[way], speed)) {
         state.cameraTurn = null;
         state.controls.update();
         state.needsRender = true;
@@ -168,6 +172,9 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       }
       if (disposed) return;
       devices.add(device);
+      // WebHID has the mouse now: the game controller's frame loop has nothing left to read.
+      cancelAnimationFrame(padFrame);
+      padFrame = 0;
       device.addEventListener("inputreport", onReport);
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
     };
@@ -185,8 +192,9 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
         if (!devices.size) axes = SPACE_MOUSE_REST;
         return;
       }
-      padFrame = requestAnimationFrame(padPoll);
+      // With the mouse on WebHID the loop stops; it starts again when that mouse goes (onDisconnect).
       if (devices.size) return;
+      padFrame = requestAnimationFrame(padPoll);
       axes = readSpaceMouseGamepad(pad.axes);
       way = "pad";
       if (!frame && spaceMouseMoving(axes)) {
@@ -210,6 +218,7 @@ export function useSpaceMouse(threeRef: RefObject<ThreeState | null>) {
       devices.delete(device);
       axes = SPACE_MOUSE_REST;
       window.dispatchEvent(new Event(SPACE_MOUSE_WAY_EVENT));
+      if (!devices.size) startPads();
     };
     scan();
     hid?.addEventListener("connect", onConnect);

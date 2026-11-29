@@ -1,4 +1,5 @@
 "use client";
+import {parseMeasurementInput} from "@/lib/measurementUnits";
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {createPortal} from 'react-dom';
 import { CircleHelp, Upload } from 'lucide-react';
@@ -15,8 +16,8 @@ export function TerrainHelp({text,label='Help'}:{text:string;label?:string}){
 export function TerrainNumber({label,value,min,max,step=1,disabled=false,onChange,help}:{label:string;value:number;min:number;max:number;step?:number;disabled?:boolean;help?:string;onChange:(n:number)=>void}) {
   const [draft,setDraft]=useState(String(value));
   useEffect(()=>setDraft(String(value)),[value]);
-  const commit=()=>{const n=Number(draft);if(draft.trim()&&Number.isFinite(n)){const v=Math.max(min,Math.min(max,n));onChange(v);setDraft(String(v));}else setDraft(String(value));};
-  return <label className="terrain-field edge-modifier-field"><span>{label}{help?<TerrainHelp text={help} label={label}/>:null}</span><input type="number" aria-label={label} min={min} max={max} step={step} value={draft} disabled={disabled} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur();}}}/></label>;
+  const commit=()=>{const n=parseMeasurementInput(draft);if(draft.trim()&&Number.isFinite(n)){const v=Math.max(min,Math.min(max,n));onChange(v);setDraft(String(v));}else setDraft(String(value));};
+  return <label className="terrain-field edge-modifier-field"><span>{label}{help?<TerrainHelp text={help} label={label}/>:null}</span><input type="text" inputMode="decimal" aria-label={label} min={min} max={max} step={step} value={draft} disabled={disabled} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur();}}}/></label>;
 }
 export function TerrainSection({title,children,open=false,help}:{title:string;children:ReactNode;open?:boolean;help?:string}) {
   return <details className="terrain-section" open={open}><summary>{title}{help?<TerrainHelp text={help} label={title}/>:null}</summary><div className="terrain-fields">{children}</div></details>;

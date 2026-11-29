@@ -27,6 +27,7 @@ const MAX_PROJECT_BYTES   = 512 * 1024 * 1024;  // mirrors LYL_LIMITS.archiveByt
 /** The files an export may be called on the server (#779), as in route.ts. */
 const EXPORT_FILE_EXTENSIONS = ['stl', '3mf', 'obj', 'step', 'stp', 'svg', 'dxf', 'png', 'pdf'];
 const MAX_THUMBNAIL_BYTES = 5 * 1024 * 1024;
+const MAX_SVG_EXPORT_BYTES = 32 * 1024 * 1024; // an SVG is checked in memory, see handle_save_export
 const LYL_MEDIA_TYPE      = 'application/vnd.layerling.project+zip';
 /** A folder name may not look like a path, a hidden file, or carry control codes. */
 const FOLDER_NAME_UNSAFE = "<>:\"|?*/\\";
@@ -93,7 +94,9 @@ function send_json(array $payload, int $status = 200, array $headers = []): void
     foreach ($headers as $name => $value) {
         header($name . ': ' . $value);
     }
-    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+    // A file name that is not UTF-8 (put there by another program) would make json_encode answer nothing at
+    // all, and every list would come back empty: its broken bytes are shown as replacement characters instead.
+    echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
     exit;
 }
 
@@ -226,13 +229,25 @@ function project_stem(string $requested): string
     $stem = basename($stem);
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     $stem = preg_replace('/\s+/', ' ', $stem);
-    $stem = trim($stem);
-    if (function_exists('mb_substr')) {
-        $stem = mb_substr($stem, 0, 115);
-    } else {
-        $stem = substr($stem, 0, 115);
-    }
+    // No dot in front, as in an export's name: a ".plan.lyl" is written but shown in no list.
+    $stem = ltrim(trim($stem), '. ');
+    $stem = first_characters($stem, 115);
     return $stem === '' ? 'Untitled project' : $stem;
+}
+
+/**
+ * The first characters of a name. Without mbstring the cut is still made between characters, never inside
+ * one: half an umlaut at the end of a name is not UTF-8 any more, and such a name cannot be listed.
+ */
+function first_characters(string $text, int $count): string
+{
+    if (function_exists('mb_substr')) {
+        return mb_substr($text, 0, $count);
+    }
+    if (preg_match('/^.{0,' . $count . '}/su', $text, $match) === 1) {
+        return $match[0];
+    }
+    return substr($text, 0, $count);
 }
 
 /** Saving always writes .lyl. */
@@ -543,9 +558,10 @@ function same_origin(): bool
  * received for a form upload. Never held in memory as a whole (#588): with a surface texture a
  * design runs to hundreds of MB, and reading that into a string was the slow part of a save on a
  * small server - or ran past memory_limit. Checked where it lies; only a file that passes reaches
- * the store folder.
+ * the store folder. Of a body larger than the limit only one byte more than the limit is taken, so the
+ * size check after it still says "too large" and the temporary folder never fills with what is thrown away.
  */
-function received_file(?string $uploadedPath): string
+function received_file(?string $uploadedPath, int $maxBytes): string
 {
     if ($uploadedPath !== null) {
         return $uploadedPath;
@@ -557,7 +573,7 @@ function received_file(?string $uploadedPath): string
     cleanup_later($path);
     $input = fopen('php://input', 'rb');
     $output = fopen($path, 'wb');
-    if ($input === false || $output === false || stream_copy_to_stream($input, $output) === false) {
+    if ($input === false || $output === false || stream_copy_to_stream($input, $output, $maxBytes + 1) === false) {
         fail('The upload could not be received', 500);
     }
     fclose($input);
@@ -1041,7 +1057,7 @@ function handle_save(string $root, string $folder): void
             $code = (int) $_FILES['project']['error'];
             fail(upload_error_message($code, 'The project'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
-        $receivedPath = received_file((string) $_FILES['project']['tmp_name']);
+        $receivedPath = received_file((string) $_FILES['project']['tmp_name'], MAX_PROJECT_BYTES);
         if (!isset($_FILES['thumbnail'])) {
             fail('Shared project upload is missing its thumbnail', 400);
         }
@@ -1049,15 +1065,16 @@ function handle_save(string $root, string $folder): void
             $code = (int) $_FILES['thumbnail']['error'];
             fail(upload_error_message($code, 'The thumbnail'), in_array($code, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) ? 413 : 400);
         }
-        $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
-        if (strlen($thumbnailBytes) > MAX_THUMBNAIL_BYTES) {
+        // Checked where it lies, before it is read into memory.
+        if (file_size_of((string) $_FILES['thumbnail']['tmp_name']) > MAX_THUMBNAIL_BYTES) {
             fail('Shared project thumbnail exceeds the 5 MB size limit', 413);
         }
+        $thumbnailBytes = (string) file_get_contents($_FILES['thumbnail']['tmp_name']);
         if (!is_png($thumbnailBytes)) {
             fail('Shared project thumbnail must be a PNG image', 400);
         }
     } else {
-        $receivedPath = received_file(null);
+        $receivedPath = received_file(null, MAX_PROJECT_BYTES);
     }
     $receivedBytes = file_size_of($receivedPath);
 
@@ -1101,6 +1118,7 @@ function handle_save(string $root, string $folder): void
     $pendingStat = regular_file_stat($temporaryPath);
     $savedRevision = $pendingStat === null ? '' : revision_for($pendingStat);
 
+    $thumbnailWritten = false;
     if ($thumbnailBytes !== null) {
         $thumbnailsRoot = $folder . DIRECTORY_SEPARATOR . THUMBNAILS_DIRECTORY;
         if (!is_dir($thumbnailsRoot)) {
@@ -1109,7 +1127,9 @@ function handle_save(string $root, string $folder): void
         $pendingThumbnail = thumbnail_path($folder, $fileName, $savedRevision);
         // Removed again unless the project below makes it into place.
         cleanup_later($pendingThumbnail);
-        @file_put_contents($pendingThumbnail, $thumbnailBytes);
+        // A picture that could not be written (the folder belongs to someone else) is not announced below:
+        // the design is saved without one instead of showing a broken picture.
+        $thumbnailWritten = @file_put_contents($pendingThumbnail, $thumbnailBytes) !== false;
     }
 
     if (!@rename($temporaryPath, $filePath)) {
@@ -1135,7 +1155,7 @@ function handle_save(string $root, string $folder): void
     // above failed, that is where it still is, and it is found there by its size.
     remove_thumbnails($folder, $fileName, [$finalRevision, $savedRevision]);
 
-    $record = project_record($fileName, $savedStat, $thumbnailBytes !== null, folder_key($root, $folder));
+    $record = project_record($fileName, $savedStat, $thumbnailWritten, folder_key($root, $folder));
     send_json(['project' => $record], $currentStat === null ? 201 : 200, ['ETag' => '"' . $record['revision'] . '"']);
 }
 
@@ -1154,7 +1174,7 @@ function export_file_name(string $requested): ?string
     $stem = preg_replace('/[<>:"\/\\\\|?*\x00-\x1f]/', '_', $stem);
     $stem = preg_replace('/\s+/', ' ', $stem);
     $stem = ltrim(trim($stem), '. ');
-    $stem = function_exists('mb_substr') ? mb_substr($stem, 0, 115) : substr($stem, 0, 115);
+    $stem = first_characters($stem, 115);
     return ($stem === '' ? 'Untitled export' : $stem) . '.' . $extension;
 }
 
@@ -1220,7 +1240,7 @@ function handle_save_export(string $root, string $folder, string $requested): vo
         fail('That file type cannot be saved on the server', 400);
     }
     $declaredLength = (int) ($_SERVER['CONTENT_LENGTH'] ?? 0);
-    $receivedPath = received_file(null);
+    $receivedPath = received_file(null, MAX_PROJECT_BYTES);
     $receivedBytes = file_size_of($receivedPath);
     if ($declaredLength > 0 && $receivedBytes === 0) {
         fail('The upload was larger than this server accepts (post_max_size is ' . ini_get('post_max_size') . '). Raise post_max_size in php.ini.', 413);
@@ -1232,7 +1252,11 @@ function handle_save_export(string $root, string $folder, string $requested): vo
         fail('The file exceeds the shared storage size limit', 413);
     }
     $extension = strtolower((string) pathinfo($fileName, PATHINFO_EXTENSION));
-    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes.
+    // An SVG is read whole, it is checked tag by tag; every other kind only needs its first bytes. One too large
+    // to be read within memory_limit gets an answer instead of a failed request.
+    if ($extension === 'svg' && $receivedBytes > MAX_SVG_EXPORT_BYTES) {
+        fail('The SVG exceeds the 32 MB size limit for drawings', 413);
+    }
     $checked = $extension === 'svg' ? (string) file_get_contents($receivedPath) : file_head($receivedPath);
     if (!export_bytes_acceptable($extension, $checked)) {
         fail('That is not a ' . strtoupper($extension) . ' file layerling would write', 400);
@@ -1297,7 +1321,8 @@ function handle_save_settings(string $root, string $requested): void
         fail('Shared projects only accept same-origin saves', 403);
     }
     $filePath = settings_path($root, $requested);
-    $text = (string) file_get_contents('php://input');
+    // One byte more than the limit at most: enough to tell it is too large.
+    $text = (string) file_get_contents('php://input', false, null, 0, MAX_SETTINGS_BYTES + 1);
     if (strlen($text) > MAX_SETTINGS_BYTES) {
         fail('The settings are too large', 413);
     }
@@ -1426,10 +1451,12 @@ function handle_move(string $root, string $folder, string $requestedTarget): voi
     }
 
     $targetPath = $target . DIRECTORY_SEPARATOR . $fileName;
+    // The target name is locked before it is asked for, as the Node route does: a save under that name could
+    // otherwise land between the question and the rename, and be overwritten by it.
+    acquire_lock($targetPath);
     if (regular_file_stat($targetPath) !== null || is_dir($targetPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    acquire_lock($targetPath);
     if (!@rename($filePath, $targetPath)) {
         fail('The project could not be moved', 500);
     }
@@ -1496,10 +1523,11 @@ function handle_rename_file(string $root, string $folder, string $requestedName)
     if ($expectedRevision !== $currentRevision) {
         fail('The shared project changed after you loaded it. Refresh the shared projects list and try again.', 409, ['currentRevision' => $currentRevision]);
     }
+    // Locked before it is asked for, so a save under the new name cannot slip in between.
+    acquire_lock($newPath);
     if (regular_file_stat($newPath) !== null || is_dir($newPath)) {
         fail('A project of that name is already in this folder', 409);
     }
-    acquire_lock($newPath);
     if (!@rename($filePath, $newPath)) {
         fail('The project could not be renamed', 500);
     }
@@ -1568,12 +1596,12 @@ function handle_copy(string $root, string $folder, string $requestedName): void
     }
 
     $copyPath = $folder . DIRECTORY_SEPARATOR . $copyFileName;
+    // The lock is taken before the question, so a save under the same name cannot
+    // slip in between the question below and the write after it.
+    acquire_lock($copyPath);
     if (regular_file_stat($copyPath) !== null || is_dir($copyPath)) {
         fail('A project of that name is already in that folder', 409);
     }
-    // The lock is taken before the copy, so a save under the same name cannot
-    // slip in between the question above and the write below.
-    acquire_lock($copyPath);
     if (!@copy($filePath, $copyPath)) {
         fail('The project could not be duplicated', 500);
     }

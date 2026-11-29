@@ -6,3 +6,6 @@
 *.skf binary
 
 *.cmd text eol=crlf
+
+# OCCT BREP fixtures are CAD data; preserve their writer-generated spacing.
+*.brep -whitespace
