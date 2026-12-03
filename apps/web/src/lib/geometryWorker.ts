@@ -679,3 +679,11 @@ export function terrainOffThread(state: import("@/lib/terrain/model").TerrainSta
     return manufacture(state, parentId, await getManifoldRuntime());
   }, () => { throw new Error("Terrain generation timed out. Reduce mesh resolution or geographic coverage."); }, signal);
 }
+
+/** SVG Shadowbox uses the same worker, transport and fallback as the native fabrication tools. */
+export function shadowboxOffThread(state:import('@/lib/shadowbox/model').ShadowboxState,parentId:string,signal?:AbortSignal):Promise<import('@/lib/shadowbox/geometry').ShadowboxResult>{
+ return runGeometryTask('shadowbox',{state,parentId},async()=>{
+  const {buildShadowbox}=await import('@/lib/shadowbox/geometry');const {getManifoldRuntime}=await import('@/lib/editorMeshCore');
+  signal?.throwIfAborted();return buildShadowbox(state,parentId,await getManifoldRuntime());
+ },()=>{throw Error('Shadowbox generation timed out. Simplify the outline.');},signal);
+}

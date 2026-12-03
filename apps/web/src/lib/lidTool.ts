@@ -1,3 +1,5 @@
+import {perimeterSite} from '@/lib/outlinePerimeter';
+import { profileSlope } from "@/lib/profileSlope";
 import type { CrossSection, ManifoldToplevel, Mat4 } from "manifold-3d";
 import { shapeToManifoldSolid, disposeManifold, restoreGroupedChildren, type GroupBuildResult, type RebuildStretchedGroup } from "@/lib/editorBooleans";
 import { getManifoldRuntime, type ManifoldSolid } from "@/lib/editorMeshCore";
@@ -177,6 +179,10 @@ export type LidOptions = {
   hingeEndPlugs: boolean;
   clickBumps: boolean;
   clickBumpHeight: number;
+  /** Optional maximum; undefined keeps the existing perimeter planner. */
+  clickBumpCount?: number;
+  clickBumpPositions?: number[];
+  handlePosition?: number;
   handle: LidHandle;
   threadPitch: number;
   threadTurns: number;
@@ -900,6 +906,10 @@ export function normalizeLidOptions(value?: Partial<Record<keyof LidOptions, unk
   if ((LID_HINGE_STYLES as readonly string[]).includes(hingeStyle)) result.hingeStyle = hingeStyle as LidHingeStyle;
   if (value?.hingeEndPlugs === true || value?.hingeEndPlugs === "true") result.hingeEndPlugs = true;
   if (value?.clickBumps === true || value?.clickBumps === "true") result.clickBumps = true;
+  if(Array.isArray(value?.clickBumpPositions)&&value.clickBumpPositions.length>0&&value.clickBumpPositions.length<=24&&value.clickBumpPositions.every(p=>typeof p==='number'&&Number.isFinite(p)&&p>=0&&p<100))result.clickBumpPositions=[...value.clickBumpPositions];
+  const handlePosition=finiteNumber(value?.handlePosition);if(handlePosition!==null)result.handlePosition=((handlePosition%100)+100)%100;
+  const clickBumpCount = finiteNumber(value?.clickBumpCount);
+  if(clickBumpCount !== null)result.clickBumpCount=clamp(Math.round(clickBumpCount),1,24);
   const clickBumpHeight = finiteNumber(value?.clickBumpHeight);
   if (clickBumpHeight !== null) result.clickBumpHeight = clamp(clickBumpHeight, MIN_CLICK_BUMP_HEIGHT, MAX_CLICK_BUMP_HEIGHT);
   const handle = typeof value?.handle === "string" ? value.handle.trim().toLowerCase() : "";
@@ -1621,12 +1631,19 @@ function pullTabArea(runtime: ManifoldToplevel, plate: CrossSection, created: { 
  * too, where the edge is the body's top, so the cut leaves no sheet of no thickness there. Its footprint from above comes
  * with it, and how deep it is on average. An error when the front is too narrow or the wall too thin for one.
  */
-function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: CrossSection | null, edge: number, over: boolean, created: { delete?: () => void }[]):
+function fingerNotch(runtime: ManifoldToplevel, outline: CrossSection, opening: CrossSection | null, edge: number, over: boolean, created: { delete?: () => void }[], position?:number, located=false):
   | { solid: ManifoldSolid; area: CrossSection; depth: number }
   | { error: LidError } {
+  if(position!==undefined){
+    const site=perimeterSite(outline.toPolygons()[0],position),[x,y]=site.point,turn=-90-Math.atan2(site.outward[1],site.outward[0])*180/Math.PI;
+    const local=(a:CrossSection)=>keep(created,keep(created,a.translate([-x,-y])).rotate(turn));
+    const result=fingerNotch(runtime,local(outline),opening?local(opening):null,edge,over,created,undefined,true);
+    if('error'in result)return result;
+    return {...result,solid:keep(created,keep(created,result.solid.rotate([0,0,-turn])).translate([x,y,0])),area:keep(created,keep(created,result.area.rotate(-turn)).translate([x,y]))};
+  }
   const polygons = outline.toPolygons() as Point[][];
   if (!polygons.length) return { error: { code: "handleSideShort" } };
-  const { front, middle, width } = frontOf(polygons);
+  const { front, middle, width } = located?{front:0,middle:0,width:NOTCH_WIDTH+4}:frontOf(polygons);
   const notchWidth = Math.min(NOTCH_WIDTH, width - 4);
   if (notchWidth < 2 * NOTCH_RADIUS) return { error: { code: "handleSideShort" } };
   const left = middle - notchWidth / 2;
@@ -3459,18 +3476,18 @@ export function lidTopRound(runtime: ManifoldToplevel, body: ManifoldSolid): { o
  * lid comes with the thread for the body, standing where it goes (a screw-in lid's in the body's opening), a bayonet lid with its lugs, a slide-in lid with the grooves and the cut wall to take out of the body; with a tether, also its
  * bead for the body, and the tether lying beside the cap.
  */
-export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
+export function lidForSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, placement: "print" | "assembly" = "print"): LidResult {
   const options = normalizeLidOptions(given);
   // A hinge, latches and a handle go along a side that runs across or front to back, magnets into corners between such
   // sides. A box set down turned on the plate has none: it is worked out turned back square, and everything made for it
   // turned as the box stands. A slide-in lid does so itself (`slideBoxTurn`).
   // Labels read along the box's own sides too.
   const labelled = options.labelSide !== "none" && options.labels.some(Boolean);
-  const turn = (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
-  if (!turn) return lidForStandingSolid(runtime, body, given);
+  const turn = placement!=="assembly" && (options.hinge || options.latches > 0 || options.handle !== "none" || options.magnets || labelled) && options.type !== "slide" ? lidBoxTurn(runtime, body) : 0;
+  if (!turn) return lidForStandingSolid(runtime, body, given, placement);
   const square = body.rotate([0, -turn, 0]);
   try {
-    return lidTurned(lidForStandingSolid(runtime, square, given), turn);
+    return lidTurned(lidForStandingSolid(runtime, square, given, placement), turn);
   } finally {
     square.delete?.();
   }
@@ -3562,7 +3579,7 @@ function rimSlopes(runtime: ManifoldToplevel, up: ManifoldSolid, bottom: number,
 }
 
 /** `lidForSolid` for a body as it stands: a box's sides run across and front to back. */
-function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions): LidResult {
+function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, given: LidOptions, placement: "print" | "assembly"): LidResult {
   const created: { delete?: () => void }[] = [];
   // What is handed back is not deleted with the rest.
   const handed = new Set<unknown>();
@@ -3743,14 +3760,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     // A slope at 45 degrees from `low` (at `lowZ`) out to `high` (at `highZ`): the hull of the two where both are convex, so
     // its faces are true 45 degree faces; otherwise steps of STACK_TOP_STEP, as fine as the slope is steep.
     const convex = (area: CrossSection) => area.area() > 0 && keep(created, area.hull()).area() - area.area() < 1e-3 * area.area() + 0.01;
-    const slope = (low: CrossSection, lowZ: number, high: CrossSection, highZ: number) => {
-      if (convex(low) && convex(high)) return keep(created, runtime.Manifold.hull([prism(low, lowZ, lowZ + 0.001), prism(high, highZ - 0.001, highZ)]));
-      const pieces: ManifoldSolid[] = [];
-      for (let z = lowZ + STACK_TOP_STEP; z < highZ + 1e-9; z += STACK_TOP_STEP) {
-        pieces.push(prism(keep(created, keep(created, low.offset(z - lowZ, "Miter", 2, 48)).intersect(high)), z - STACK_TOP_STEP, z));
-      }
-      return pieces.length ? keep(created, runtime.Manifold.union(pieces)) : prism(high, lowZ, highZ);
-    };
+    const slope = (low: CrossSection, lowZ: number, high: CrossSection, highZ: number) => keep(created, profileSlope(runtime,low,lowZ,high,highZ));
     // A stacking top's foot: `area` from `bottom` (`depth` below the rim unless given) up to the rim, with a small chamfer at
     // the bottom against the first layer's spreading.
     const stackFoot = (area: CrossSection, bottom = top - options.depth) => {
@@ -4675,7 +4685,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       // Below the lid's lowest edge on the outside: the plate's, lying on the rim, or a rim's that goes over the wall.
       const edge = options.type === "cap" || options.type === "both" ? top - options.depth : top;
       if (edge - NOTCH_RADIUS < box.min[2] + NOTCH_SKIN) return { error: { code: "handleNotchNoRoom" } };
-      const cut = fingerNotch(runtime, keep(created, outline.rotate(handleTurn)), hasOpening ? keep(created, opening.rotate(handleTurn)) : null, edge, edge >= top, created);
+      const cut = fingerNotch(runtime, keep(created, outline.rotate(handleTurn)), hasOpening ? keep(created, opening.rotate(handleTurn)) : null, edge, edge >= top, created, options.handlePosition);
       if ("error" in cut) return { error: cut.error };
       notch = { solid: handleUnturned(cut.solid), area: handleTurn ? keep(created, cut.area.rotate(-handleTurn)) : cut.area, low: edge - NOTCH_RADIUS, high: edge };
     }
@@ -4715,7 +4725,7 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
       const besideNotch = notch ? middle - dimpleReach < notch.high && middle + dimpleReach > notch.low : false;
       const centres: Point[] = [];
       for (const face of faces) {
-        for (const { point, outward } of clickBumpPlaces(face.contour.toPolygons() as Point[][])) {
+        for (const { point, outward } of (options.clickBumpPositions?.length?options.clickBumpPositions.map(p=>perimeterSite(face.contour.toPolygons()[0],p)):clickBumpPlaces(face.contour.toPolygons() as Point[][]))) {
           // The lid turns on the hinge's side, so none goes there.
           if (options.hinge && outward[0] * hingeWay[0] + outward[1] * hingeWay[1] > Math.SQRT1_2) continue;
           const way = onLip ? outward : [-outward[0], -outward[1]];
@@ -4726,6 +4736,10 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
           if (clearOfNotch && besideNotch && keep(created, room.intersect(clearOfNotch)).area() > 1e-3) continue;
           centres.push(centre);
         }
+      }
+      if(!options.clickBumpPositions?.length && options.clickBumpCount && centres.length>options.clickBumpCount){
+        const selected=Array.from({length:options.clickBumpCount},(_,i)=>centres[Math.floor(i*centres.length/options.clickBumpCount!)]);
+        centres.splice(0,centres.length,...selected);
       }
       if (!centres.length) return { error: { code: "clickBumpsNoRoom" } };
       const balls = (radius: number) => unionOf(centres.map(([x, y]) => keep(created, keep(created, runtime.Manifold.sphere(radius, BUMP_SIDES)).translate([x, y, middle]))));
@@ -4776,9 +4790,9 @@ function lidForStandingSolid(runtime: ManifoldToplevel, body: ManifoldSolid, giv
     made = keep(created, made.simplify(LID_SLIVER_TOLERANCE));
     // Turned over about the x axis (y and z change sign, nothing is mirrored), then laid beside the body on its bottom.
     // A stacking top prints upright, as it closes: its foot on the plate.
-    const turned = stackTop ? made : keep(created, made.transform(TURNED_OVER));
+    const turned = placement === "assembly" || stackTop ? made : keep(created, made.transform(TURNED_OVER));
     const lidBox = turned.boundingBox();
-    const shift: [number, number, number] = [
+    const shift: [number, number, number] = placement === "assembly" ? [0,0,0] : [
       box.max[0] + LID_SPACING - lidBox.min[0],
       (box.min[1] + box.max[1]) / 2 - (lidBox.min[1] + lidBox.max[1]) / 2,
       box.min[2] - lidBox.min[2],

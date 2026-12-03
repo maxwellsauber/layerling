@@ -1,3 +1,5 @@
+import {defaultShadowboxTexture} from '@/lib/shadowbox/textureSettings';
+import {defaultShadowbox} from '@/lib/shadowbox/model';
 import { linkedMirrorSketchSelection } from "@/lib/sketchLinkedMirror";
 import { updateSketchOffsets } from "@/lib/sketchOffsets";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -1091,4 +1093,31 @@ describe("a design read back shares what its history states share", () => {
     expect(brepDecodes).toBe(1);
     expect(pictureEncodes).toBe(1);
   });
+});
+
+it('round-trips native SVG Shadowbox settings and copied outline',async()=>{
+ const state={...defaultShadowbox(),profile:{name:'Triangle',points:[{x:0,z:.5},{x:-.5,z:-.5},{x:.5,z:-.5}]},layers:[10]};
+ const restored=await importLylProject(await exportLylProject(input([shape('box','shadowbox',{shadowbox:state})])));
+ expect(restored.shapes[0].shadowbox).toEqual(state);
+});
+
+it('round-trips independent shadowbox exterior texture recipes',async()=>{
+ const state={...defaultShadowbox(),wallTexture:{...defaultShadowboxTexture(),enabled:true,pattern:'honeycomb' as const},rearTexture:{...defaultShadowboxTexture(),enabled:true,pattern:'bumps' as const,spacing:8}};
+ const restored=await importLylProject(await exportLylProject(input([shape('box','textured-shadowbox',{shadowbox:state})])));
+ expect(restored.shapes[0].shadowbox).toEqual(state);
+});
+
+it('round-trips shadowbox seating, placements, mounts, stand, inserts and manual regeneration',async()=>{
+ const state={...defaultShadowbox(),autoUpdate:false,frontSeating:'flush' as const,topLip:1.3,front:{...defaultShadowbox().front,positions:[10,35,60,85]},notchPosition:30,hangerPlacement:'manual' as const,hangerX:12,hangerY:20,stand:true,standAngle:32,standX:3,standY:20,mounts:[{id:'mount',x:0,y:0,offset:0,diameter:12,screwDiameter:6,pitch:1.5}],rearInsert:{mode:'solid' as const,acrylicBehind:false,thickness:2,border:4,pattern:'honeycomb' as const,spacing:8,web:1.6}};
+ const restored=await importLylProject(await exportLylProject(input([shape('box','shadowbox-options',{shadowbox:state})])));
+ expect(restored.shapes[0].shadowbox).toEqual(state);
+});
+it('round-trips a selected shadowbox mounting object and its relative placement',async()=>{
+ const {copyMountObject}=await import('@/lib/shadowbox/mountObject');const source=copyMountObject(shape('box','holder',{width:30,depth:30,height:12}));
+ const state={...defaultShadowbox(),mountObject:{source,x:3,y:7,rotation:20,mode:'both' as const,pocketDepth:.6,pocketClearance:.2,engagement:5},mounts:[{id:'one',x:0,y:0,offset:0,diameter:12,screwDiameter:6,pitch:1.5}]};
+ const restored=await importLylProject(await exportLylProject(input([shape('box','shadowbox-object',{shadowbox:state})])));expect(restored.shapes[0].shadowbox).toEqual(state);
+});
+it('round-trips mixed acrylic and Patties layer recipes including an imported motif',async()=>{
+ const state={...defaultShadowbox(),depth:45,layers:[10,16],layerOptions:[null,{mode:'patties' as const,thickness:2,patties:{pattern:'motif' as const,motif:'custom' as const,motifLoops:[[-.6,-.5,.6,-.5,0,.6]],count:7,gap:1.6}}]};
+ const restored=await importLylProject(await exportLylProject(input([shape('box','mixed-patties',{shadowbox:state})])));expect(restored.shapes[0].shadowbox).toEqual(state);
 });

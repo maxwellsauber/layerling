@@ -1,3 +1,4 @@
+import { validateShadowbox } from "@/lib/shadowbox/model";
 import { validateDisplayFrame, compactDisplayFrameState } from "@/lib/displayFrame/model";
 import { validateTerrain } from "@/lib/terrain/model";
 import { validateSketchReferences } from "@/lib/sketchReferences";
@@ -1556,6 +1557,7 @@ function validateSketchProfile(value: unknown, label: string) {
       const miterLimit = finiteNumber(offset.miterLimit, `${offsetLabel}.miterLimit`);
       if (Math.abs(distance) < 1e-6 || Math.abs(distance) > 1e6 || miterLimit < 1 || miterLimit > 100 ||
         !["miter", "round", "bevel"].includes(String(offset.join))) throw new Error("Invalid offset parameters");
+      if(offset.mode!==undefined&&!["curves","outline","auto"].includes(String(offset.mode)))throw Error("Invalid offset method");
       if (offset.name !== undefined && typeof offset.name !== "string") throw new Error("Offset name must be text");
       if (offset.hidden !== undefined && typeof offset.hidden !== "boolean") throw new Error("Offset visibility must be boolean");
     });
@@ -1733,6 +1735,7 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if(count>6_000_000)throw new Error("Geographic preview has too many segments");
   }
   if(definition.terrain!==undefined)validateTerrain(definition.terrain);
+  if(definition.shadowbox!==undefined)validateShadowbox(definition.shadowbox as import("@/lib/shadowbox/model").ShadowboxState);
   if(definition.displayFrame!==undefined)validateDisplayFrame(definition.displayFrame as import("@/lib/displayFrame/model").DisplayFrameState);
   if(definition.positionRelationships!==undefined)validatePositionRelationships(definition.positionRelationships);
   if(definition.elevationRelationship!==undefined)validateElevationRelationship(definition.elevationRelationship);
@@ -2533,6 +2536,13 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
   }
   if (document.states.length === 0 || document.states.length > LYL_LIMITS.states) throw new Error("Project contains an invalid number of states");
   validateFonts(document.fonts);
+
+  // These offsets regenerate synchronously during validation and later constraint solves.
+  // Initialize their existing kernel before validating saved associative geometry.
+  if(document.states.some(state=>Array.isArray(state?.nodes)&&state.nodes.some(node=>{
+    const offsets=(node?.definition as {sketchProfile?:{offsets?:unknown}}|undefined)?.sketchProfile?.offsets;
+    return Array.isArray(offsets)&&offsets.some(o=>o&&typeof o==='object'&&('mode'in o)&&(o.mode==='outline'||o.mode==='auto'));
+  }))){const {loadedManifoldRuntime}=await import('@/lib/manifoldHandle');if(!loadedManifoldRuntime()){const {getManifoldRuntime}=await import('@/lib/editorMeshCore');await getManifoldRuntime();}}
 
   const assetById = new Map<string, LylAssetRecordV1>();
   const assetPaths = new Set<string>();

@@ -1,3 +1,5 @@
+import { buildShadowbox } from "@/lib/shadowbox/geometry";
+import type { ShadowboxState } from "@/lib/shadowbox/model";
 /// <reference lib="webworker" />
 
 import { manufacture } from "@/lib/terrain/manufacturing";
@@ -46,7 +48,9 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
     let result: unknown;
-    if (request.task === "terrain") {
+    if (request.task === "shadowbox") {
+      const {state,parentId}=args as {state:ShadowboxState;parentId:string};result=buildShadowbox(state,parentId,await getManifoldRuntime());
+    } else if (request.task === "terrain") {
       const { state, parentId } = args as { state: TerrainState; parentId: string };
       if (state.settings.features.labels.enabled || state.settings.layerNumbers) { const { loadTextFonts } = await import("@/lib/textFonts"); await loadTextFonts(); }
       result = manufacture(state, parentId, await getManifoldRuntime());

@@ -1,4 +1,5 @@
 "use client";
+import {ShadowboxInspectorBody} from './ShadowboxControls';
 import type { ReactNode } from "react";
 import { DisplayFrameInspectorBody } from "./DisplayFrameControls";
 import { terrainParameterPatch, TERRAIN_PARAMETERS } from "@/lib/terrain/model";
@@ -5941,7 +5942,7 @@ export function ShapeInspector({
     : [];
   const isSketchRevolve = shape.sketchOperation === "revolve" || Boolean(shape.sketchRevolve);
   // Docked at the right edge until its title bar is dragged; then it floats where it was dropped.
-  const movable = useMovablePanel<HTMLElement>((shape.terrain||shape.displayFrame)?"layerling.editor.terrainPanelPosition":"layerling.editor.inspectorPosition",(shape.terrain||shape.displayFrame)?TERRAIN_INSPECTOR_PANEL:INSPECTOR_PANEL);
+  const movable = useMovablePanel<HTMLElement>((shape.terrain||shape.displayFrame||shape.shadowbox)?"layerling.editor.terrainPanelPosition":"layerling.editor.inspectorPosition",(shape.terrain||shape.displayFrame||shape.shadowbox)?TERRAIN_INSPECTOR_PANEL:INSPECTOR_PANEL);
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
   const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
@@ -6019,9 +6020,9 @@ export function ShapeInspector({
   return (
     <ProjectVariablesContext.Provider value={{...variableContext,shape,allowPosition:!positionAtEdge}}>
     <SliderSnapContext.Provider value={snapGridStep(snap)}>
-    <InspectorFrame terrain={!!(shape.terrain||shape.displayFrame)}
+    <InspectorFrame terrain={!!(shape.terrain||shape.displayFrame||shape.shadowbox)}
       panelRef={inspectorRef}
-      className={`${(shape.terrain||shape.displayFrame) ? "terrain-inspector" : "shape-inspector"} ${isSketchRevolve ? "sketch-revolve-inspector" : ""} ${shape.kind === "gear" ? "gear-inspector" : ""} ${minimized ? "minimized" : ""} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+      className={`${(shape.terrain||shape.displayFrame||shape.shadowbox) ? "terrain-inspector" : "shape-inspector"} ${isSketchRevolve ? "sketch-revolve-inspector" : ""} ${shape.kind === "gear" ? "gear-inspector" : ""} ${minimized ? "minimized" : ""} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
       style={movable.style}
       aria-label={t("inspector.settingsFor", { name: displayShapeName(shape) })}
       onPointerDown={(event) => event.stopPropagation()}
@@ -6083,6 +6084,7 @@ export function ShapeInspector({
 
       {!minimized ? (
         <>
+      <ShadowboxInspectorBody shape={shape} onUpdate={onUpdate} disabled={frozen} sketchSources={sketchSources}>
       <DisplayFrameInspectorBody shape={shape} onUpdate={onUpdate} disabled={frozen}>
       <TerrainInspectorBody key={`terrain-body-${shape.id}`} shape={shape} onUpdate={onUpdate} disabled={frozen}>
       {/* A name tag (#215): its card first and open; for a plain text the way there first. */}
@@ -6992,6 +6994,7 @@ export function ShapeInspector({
       ) : null}
       </TerrainInspectorBody>
       </DisplayFrameInspectorBody>
+      </ShadowboxInspectorBody>
       {!movable.moved ? (
         <div className="inspector-snap-dock">
           <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} />

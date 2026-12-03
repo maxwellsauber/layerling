@@ -261,9 +261,9 @@ describe("finding the name tag (#215)", () => {
     // The name tag, the icon tag, the QR code (#553), the SBC board (#1098), the fan (Discussion #1962) and the plant
     // pot and the lampshade after the vase are the library's seven entries beyond the kinds, plus the thread insert and
     // magnet pocket tools and the roof (#1931). The double countersink is not listed on its own (#621): one entry less.
-    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 11);
-    // Playground adds the terrain and display frame generators as two more library entries.
-    expect(ids).toContain("topographicTerrain");expect(ids).toContain("displayFrame");
+    expect(libraryShapeAssets).toHaveLength(toolbarShapeAssets.length + 12);
+    // Playground adds terrain, display frame and SVG shadowbox generators.
+    expect(ids).toContain("svgShadowbox");expect(ids).toContain("topographicTerrain");expect(ids).toContain("displayFrame");
     // The catalogue of kinds keeps one tile per kind.
     expect(toolbarShapeAssets.some((asset) => asset.id === "nameTag")).toBe(false);
     expect(parseDroppedShapeAsset(JSON.stringify(nameTagAsset))).toMatchObject({ id: "nameTag", kind: "text" });

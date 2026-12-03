@@ -1,5 +1,7 @@
 "use client";
 
+import {getManifoldRuntime} from "@/lib/editorMeshCore";
+import {TerrainHelp} from "@/components/workplane/TerrainFields";
 import { localizedError } from "@/lib/userErrors";
 import { t } from "@/lib/i18n";
 import { useLanguage } from "@/lib/useLanguage";
@@ -32,6 +34,9 @@ export function SketchOffsetPanel({ profile, selectedSegmentIds, featureId, accu
   const [nameText, setNameText] = useState(feature?.name ?? "");
   const createRef = useRef<HTMLLIElement>(null);
   const [distanceText, setDistanceText] = useState(formatLengthMm(feature?.distance ?? 2, accuracy));
+  const [mode,setMode]=useState<NonNullable<SketchOffset["mode"]>>(feature?.mode??(feature?"curves":"auto"));
+  const [engineRevision,setEngineRevision]=useState(0);
+  useEffect(()=>{if(feature)setMode(feature.mode??"curves");},[feature?.id,feature?.mode]);
   const [join, setJoin] = useState<SketchOffset["join"]>(feature?.join ?? "miter");
   const [limitText, setLimitText] = useState(String(feature?.miterLimit ?? 4));
   const [wholePath, setWholePath] = useState(true);
@@ -55,7 +60,7 @@ export function SketchOffsetPanel({ profile, selectedSegmentIds, featureId, accu
   // Formatting a saved value for display must not count as an edit or round it on another change.
   const displayedSavedDistance = feature ? parseLengthMm(formatLengthMm(feature.distance, accuracy)) : undefined;
   const distanceChanged = Boolean(feature && distance !== feature.distance && distance !== displayedSavedDistance);
-  const hasChanges = !feature || distanceChanged || join !== feature.join || miterLimit !== feature.miterLimit;
+  const hasChanges = !feature || distanceChanged || join !== feature.join || miterLimit !== feature.miterLimit || mode!==(feature.mode??"curves");
   const selectionKey = selectedSegmentIds.join("|");
   const preview = useMemo(() => {
     try {
@@ -65,22 +70,26 @@ export function SketchOffsetPanel({ profile, selectedSegmentIds, featureId, accu
         if (path) source = path.steps.map((step) => step.segment.id);
       }
       const path = sketchOffsetSource(profile, source);
-      const geometry = sketchOffsetGeometry(profile, source, distance, join, miterLimit);
-      const draft: SketchOffset = { id: "offset-preview", sourceSegmentIds: source, pointIds: [], segmentIds: [], distance, join, miterLimit };
+      const geometry = sketchOffsetGeometry(profile, source, distance, join, miterLimit, mode);
+      const draft: SketchOffset = { id: "offset-preview", sourceSegmentIds: source, pointIds: [], segmentIds: [], distance, join, miterLimit, mode };
       const generated = offsetGeometryProfile(draft, geometry);
       let second: SketchProfile | null = null;
       if (!feature && bothSides && !path.closed) {
         const otherDistance = independent ? -Math.sign(distance) * Math.abs(parseLengthMm(secondText)) : -distance;
         second = offsetGeometryProfile({ ...draft, id: "offset-preview-other" },
-          sketchOffsetGeometry(profile, source, otherDistance, join, miterLimit));
+          sketchOffsetGeometry(profile, source, otherDistance, join, miterLimit, mode));
       }
-      return { ok: true as const, source, closed: path.closed, approximate: geometry.approximate, profile: {
+      return { ok: true as const, source, closed: path.closed, approximate: geometry.approximate, outline:geometry.outline, profile: {
         points: [...generated.points, ...(second?.points ?? [])], segments: [...generated.segments, ...(second?.segments ?? [])],
       } };
     } catch (failure) {
       return { ok: false as const, message: failure instanceof Error ? failure.message : t("sketchUi.theOffsetPreviewCouldNotBeCalculated") };
     }
-  }, [profile, feature, selectionKey, distance, join, miterLimit, wholePath, bothSides, independent, secondText]);
+  }, [profile, feature, selectionKey, distance, join, miterLimit, wholePath, bothSides, independent, secondText, mode, engineRevision]);
+  useEffect(()=>{
+    if(preview.ok||preview.message!=='Loading the outline offset engine…')return;
+    let active=true;void getManifoldRuntime().then(()=>{if(active)setEngineRevision(v=>v+1);}).catch(e=>{if(active)setError(String(e));});return()=>{active=false;};
+  },[preview]);
   const sliderLimit = sketchOffsetSliderLimit(profile, feature?.sourceSegmentIds ?? (preview.ok ? preview.source : selectedSegmentIds));
   useEffect(() => {
     if (!feature) createRef.current?.scrollIntoView?.({ block: "nearest" });
@@ -91,9 +100,9 @@ export function SketchOffsetPanel({ profile, selectedSegmentIds, featureId, accu
   const apply = () => {
     if (!preview.ok || !hasChanges) return;
     const add = (id: string, value: number): SketchOffset => ({
-      id, name: nameText.trim() || undefined, sourceSegmentIds: preview.source, pointIds: [], segmentIds: [], distance: value, join, miterLimit,
+      id, name: nameText.trim() || undefined, sourceSegmentIds: preview.source, pointIds: [], segmentIds: [], distance: value, join, miterLimit, mode,
     });
-    const primary = feature ? { ...feature, name: nameText.trim() || undefined, distance: distanceChanged ? distance : feature.distance, join, miterLimit } : add(createLocalId("sketch-offset"), distance);
+    const primary = feature ? { ...feature, name: nameText.trim() || undefined, distance: distanceChanged ? distance : feature.distance, join, miterLimit, mode } : add(createLocalId("sketch-offset"), distance);
     let offsets = feature ? profile.offsets!.map((offset) => offset.id === feature.id ? primary : offset) : [...profile.offsets ?? [], primary];
     if (!feature && bothSides && !preview.closed) {
       offsets = [...offsets, add(createLocalId("sketch-offset"),
@@ -154,6 +163,10 @@ export function SketchOffsetPanel({ profile, selectedSegmentIds, featureId, accu
           <span className="outliner-shape-kind">{t("sketchUi.offsetSliderHelp", { limit: formatLengthMm(sliderLimit, accuracy), unit: currentLengthUnitLabel() })}</span>
           <span className="outliner-shape-kind">{preview.ok && !preview.closed
             ? t("sketchUi.positiveIsLeftOfStartEndNegativeIsRight") : t("sketchUi.positiveIsOutsetNegativeIsInset")}</span>
+          <label className="sketch-image-position-field"><span>Offset method<TerrainHelp label="Offset method" text="Auto preserves editable curves when possible, then uses a sampled filled outline if tight corners fold or details merge. Outline mode can produce multiple closed contours. Existing curve offsets keep their original method."/></span>
+            <select aria-label="Offset method" value={mode} onChange={e=>setMode(e.target.value as NonNullable<SketchOffset['mode']>)}><option value="auto">Auto</option><option value="curves">Preserve curves</option><option value="outline">Outline</option></select>
+          </label>
+          {preview.ok&&preview.outline?<span className="outliner-shape-kind">Outline offset: tight gaps may merge and narrow details may disappear.</span>:null}
           {preview.ok && preview.approximate && <span className="outliner-shape-kind">{t("sketchUi.curveApproximationTarget001Mm")}</span>}
           <button type="button" className="inspector-action-button" onClick={() => setDistanceText(formatLengthMm(-distance, accuracy))}>{t("sketchUi.flipDirection")}</button>
           <label className="sketch-image-position-field"><span>{t("sketchUi.cornerStyle")}</span>

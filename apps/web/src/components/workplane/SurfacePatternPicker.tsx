@@ -14,7 +14,8 @@ export const surfacePatternThumbnail = (pattern: SurfaceTexturePattern) => `asse
  * the chosen one; opened, a grid of all of them with a search above. Arrow keys move through the grid, Enter takes one,
  * Escape closes it. It stands in the card where the plain select of names stood.
  */
-export function SurfacePatternPicker({ value, disabled = false, onChange }: {
+export function SurfacePatternPicker({ value, disabled = false, onChange, patterns = SURFACE_TEXTURE_PATTERNS }: {
+  patterns?: readonly SurfaceTexturePattern[];
   value: SurfaceTexturePattern;
   disabled?: boolean;
   onChange: (value: SurfaceTexturePattern) => void;
@@ -30,7 +31,7 @@ export function SurfacePatternPicker({ value, disabled = false, onChange }: {
   const listId = `${id}-list`;
   const label = (pattern: SurfaceTexturePattern) => t(SURFACE_TEXTURE_LABELS.pattern[pattern]);
   const words = query.trim().toLocaleLowerCase();
-  const shown = SURFACE_TEXTURE_PATTERNS.filter((pattern) => !words || label(pattern).toLocaleLowerCase().includes(words) || pattern.includes(words));
+  const shown = patterns.filter((pattern) => !words || label(pattern).toLocaleLowerCase().includes(words) || pattern.includes(words));
 
   useEffect(() => {
     if (!open) return undefined;

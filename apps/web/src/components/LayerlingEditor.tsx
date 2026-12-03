@@ -7548,6 +7548,19 @@ export function LayerlingEditor({
         setQrCodePanelOpen(true);
         return;
       }
+      if(asset.id==='svgShadowbox'){
+        const start=shapesRef.current;
+        setNotice('Building SVG Shadowbox…',true);
+        void(async()=>{
+          const {shadowboxOffThread}=await import('@/lib/geometryWorker');
+          const created=makeShapeFromAsset(asset),result=await shadowboxOffThread(created.shadowbox!,created.id);
+          if(shapesRef.current!==start)throw Error('The scene changed while building the shadowbox. Please add it again.');
+          const workplane=onFace??placementWorkplane;
+          const placed={...result.shape,...placementPatchForNewShape(result.shape,workplane,point??buildPlates.newShapeOrigin(workplane),sunk&&onFace!==undefined,libraryAssetTurnX(asset))};
+          commitShapes([...start,placed],placed.id,'SVG Shadowbox added');
+        })().catch(e=>setNotice(e instanceof Error?e.message:String(e)));
+        return;
+      }
       if(asset.id==='displayFrame'){
         const start=shapesRef.current,ids=selectedIdsRef.current,contents=start.filter(s=>ids.includes(s.id)&&!s.hidden);
         if(contents.some(s=>s.locked||s.hole)){setNotice('Unlock the contents and select solid objects before framing.');return;}

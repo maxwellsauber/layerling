@@ -13,7 +13,7 @@ import type { SketchProfile } from "@/types/layerling";
  */
 
 /** The outline a sketch layer fills - its silhouette, its "Wider" line, its key ring ear and hole - as straight lines; null when nothing is left. */
-function filledOutline(runtime: ManifoldToplevel, profile: SketchProfile): SketchProfile | null {
+export function filledOutline(runtime: ManifoldToplevel, profile: SketchProfile): SketchProfile | null {
   if (profile.keyring) return keyringSketchProfile(runtime, profile);
   let outline: SketchProfile = profile.silhouette ? silhouetteSketchProfile(profile) : profile;
   if (profile.stroke) {

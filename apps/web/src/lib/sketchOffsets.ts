@@ -1,3 +1,6 @@
+import {loadedManifoldRuntime} from '@/lib/manifoldHandle';
+import {offsetOutlinePoints} from '@/lib/outlineOffset';
+import {sampledPath} from '@/lib/sketchStroke';
 import { curveOffsetGeometry, offsetPathCrosses as crossing } from "@/lib/sketchCurveOffsets";
 import { orderedSketchPaths } from "@/lib/sketchSmoothHandles";
 import { sketchCircleGeometry } from "@/lib/sketchConstraints";
@@ -7,7 +10,7 @@ import type { SketchOffset, SketchPoint, SketchProfile, SketchSegment } from "@/
 const EPS = 1e-6;
 type Vec = { x: number; z: number };
 type Node = Vec & { handleIn?: Vec; handleOut?: Vec; incoming?: "line" | "bezier" };
-export type OffsetGeometry = { points: Node[]; closed: boolean; kinds: Array<"line" | "bezier">; approximate?: boolean };
+export type OffsetGeometry = { points: Node[]; closed: boolean; kinds: Array<"line" | "bezier">; approximate?: boolean; loops?: Node[][]; outline?: boolean };
 const cross = (a: Vec, b: Vec) => a.x * b.z - a.z * b.x;
 const sub = (a: Vec, b: Vec): Vec => ({ x: a.x - b.x, z: a.z - b.z });
 const shifted = (p: Vec, v: Vec, d: number): Vec => ({ x: p.x - v.z * d, z: p.z + v.x * d });
@@ -35,7 +38,7 @@ export function sketchOffsetSource(profile: SketchProfile, segmentIds: readonly 
 }
 
 /** Lightweight analytic offset calculation, also used for the live preview. */
-export function sketchOffsetGeometry(profile: SketchProfile, segmentIds: readonly string[], distance: number,
+function curvePreservingOffsetGeometry(profile: SketchProfile, segmentIds: readonly string[], distance: number,
   join: SketchOffset["join"] = "miter", miterLimit = 4): OffsetGeometry {
   if (!Number.isFinite(distance) || Math.abs(distance) < EPS || Math.abs(distance) > 1e6) throw Error("Enter a nonzero offset distance within ±1,000,000 mm.");
   if (!Number.isFinite(miterLimit) || miterLimit < 1 || miterLimit > 100) throw Error("Miter limit must be between 1 and 100.");
@@ -114,6 +117,27 @@ export function sketchOffsetGeometry(profile: SketchProfile, segmentIds: readonl
   return { points, closed: path.closed, kinds: points.slice(0, path.closed ? undefined : -1).map((_, i) => points[(i + 1) % points.length].incoming ?? "line") };
 }
 
+/** Existing saved offsets retain analytic curves; new Auto offsets can resolve
+ * topology changes with the same filled-outline kernel as Make Layers. */
+export function sketchOffsetGeometry(profile:SketchProfile,segmentIds:readonly string[],distance:number,join:SketchOffset['join']='miter',miterLimit=4,mode:SketchOffset['mode']='curves'):OffsetGeometry{
+ if(mode!=='outline'){
+  try{return curvePreservingOffsetGeometry(profile,segmentIds,distance,join,miterLimit);}
+  catch(error){if(mode!=='auto'||!sketchOffsetSource(profile,segmentIds).closed)throw error;}
+ }
+ if(!Number.isFinite(distance)||Math.abs(distance)<EPS||Math.abs(distance)>1e6)throw Error('Enter a nonzero offset distance within ±1,000,000 mm.');
+ if(!Number.isFinite(miterLimit)||miterLimit<1||miterLimit>100)throw Error('Miter limit must be between 1 and 100.');
+ const path=sketchOffsetSource(profile,segmentIds);
+ if(!path.closed)throw Error('Outline offsets need a closed path. Use Preserve curves for an open path.');
+ const samples=sampledPath({...path,id:"offset-source"});
+ if(crossing(samples,true))throw Error('The source outline intersects itself. Repair the source before offsetting.');
+ const runtime=loadedManifoldRuntime();
+ if(!runtime)throw Error('Loading the outline offset engine…');
+ const loops=offsetOutlinePoints(runtime,samples,distance,join,miterLimit);
+ const points=loops.flat();
+ if(points.length>20000)throw Error('The outline offset is too complex. Simplify the source.');
+ return {points,closed:true,kinds:points.map(()=>'line'),approximate:true,loops,outline:true};
+}
+
 export function offsetGeometryProfile(feature: SketchOffset, geometry: OffsetGeometry): SketchProfile {
   const points: SketchPoint[] = geometry.points.map((point, i) => ({
     id: `${feature.id}-point-${i}`, x: point.x, z: point.z,
@@ -121,8 +145,10 @@ export function offsetGeometryProfile(feature: SketchOffset, geometry: OffsetGeo
     ...(point.handleIn ? { handleIn: { ...point.handleIn } } : {}),
     ...(point.handleOut ? { handleOut: { ...point.handleOut } } : {}),
   }));
+  const ends=new Map<number,number>();let start=0;
+  for(const loop of geometry.loops??[]){ends.set(start+loop.length-1,start);start+=loop.length;}
   const segments: SketchSegment[] = geometry.kinds.map((kind, i) => ({
-    id: `${feature.id}-segment-${i}`, kind, startId: points[i].id, endId: points[(i + 1) % points.length].id,
+    id: `${feature.id}-segment-${i}`, kind, startId: points[i].id, endId: points[ends.get(i)??((i + 1) % points.length)].id,
   }));
   return { points, segments };
 }
@@ -180,7 +206,7 @@ export function updateSketchOffsets(profile: SketchProfile, moved: ReadonlySet<s
       return fail("Linked offset geometry cannot be deleted in parts. Use Delete offset in its settings, or detach it first.");
     }
     try {
-      const geometry = sketchOffsetGeometry(result, feature.sourceSegmentIds, feature.distance, feature.join, feature.miterLimit);
+      const geometry = sketchOffsetGeometry(result, feature.sourceSegmentIds, feature.distance, feature.join, feature.miterLimit, feature.mode);
       const generated = offsetGeometryProfile(feature, geometry);
       const existing = new Map(profile.points.map((point) => [point.id, point]));
       const points = generated.points.map((point) => ({ ...point, shapeName: feature.name ?? existing.get(point.id)?.shapeName ?? "Offset" }));

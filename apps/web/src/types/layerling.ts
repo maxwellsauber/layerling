@@ -870,6 +870,8 @@ export type SketchConstraint = SketchConstraintInput & { id: string; name?: stri
 
 /** A derived path. Positive distance is outward for loops and left of an open path. */
 export type SketchOffset = {
+  /** Undefined preserves legacy curve offsets. Auto falls back for closed outlines. */
+  mode?: "curves" | "outline" | "auto";
   id: string;
   name?: string;
   sourceSegmentIds: string[];
@@ -1220,6 +1222,7 @@ export type WorkplaneShape = {
   /** Geographic source data and manufacturing parameters, independent from generated children. */
   terrain?: import("@/lib/terrain/model").TerrainState;
   /** Standalone parametric frame with native content and backing. */
+  shadowbox?: import("@/lib/shadowbox/model").ShadowboxState;
   displayFrame?: import("@/lib/displayFrame/model").DisplayFrameState;
   displayFramePreviewLayout?: import("@/lib/displayFrame/preview").DisplayFramePreviewLayout;
   id: string;

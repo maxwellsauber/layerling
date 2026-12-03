@@ -1,3 +1,4 @@
+import { defaultShadowbox } from "@/lib/shadowbox/model";
 import { defaultDisplayFrame } from "@/lib/displayFrame/model";
 import { defaultTerrain } from "@/lib/terrain/model";
 import { canonicalizeShape } from "@/lib/workplaneShapes";
@@ -499,7 +500,9 @@ export const terrainAsset: ToolbarShapeAsset = { id: "topographicTerrain", name:
 
 export const displayFrameAsset: ToolbarShapeAsset = {id:"displayFrame",name:"Display Frame",kind:"box",color:"#76543a",src:"assets/editor/shape-icons-gray/display-frame.svg",menuIcon:"assets/editor/shape-icons-gray/display-frame.svg"};
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const shadowboxAsset: ToolbarShapeAsset = {id:"svgShadowbox",name:"SVG Shadowbox",kind:"box",color:"#76543a",src:"assets/editor/shape-icons-gray/svg-shadowbox.svg",menuIcon:"assets/editor/shape-icons-gray/svg-shadowbox.svg"};
+
+export const libraryShapeAssets: ToolbarShapeAsset[] = [shadowboxAsset, terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1195,6 +1198,7 @@ export function makeShapeFromAsset(
   point?: { x: number; z: number; elevation?: number },
   customization: ShapeCustomization = {},
 ): WorkplaneShape {
+  if(asset.id==="svgShadowbox"){const state=defaultShadowbox();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.height,height:state.depth,size:state.width,rotation:0,shadowbox:state};}
   if(asset.id==="displayFrame"){const state=defaultDisplayFrame();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.depth,height:state.boardThickness,size:state.depth,rotation:0,displayFrame:state};}
   if (asset.id === "topographicTerrain") {
     const terrain = defaultTerrain();

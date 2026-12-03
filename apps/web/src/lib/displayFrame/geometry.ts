@@ -1,3 +1,4 @@
+import {attachFrameEasel} from './easel';
 import { displayFramePreview } from './preview';
 import { frameFastener } from './fasteners';
 import { restoreGroupedChildren } from '@/lib/editorBooleans';
@@ -25,49 +26,8 @@ export function buildDisplayFrame(state:DisplayFrameState,id:string,runtime:Mani
   const boardY=kit.dimensions.mapElevation,{width:boardWidth,depth:boardDepth}=backingDimensions(state);
   const footprint=keep(new runtime.CrossSection([backingOutline(boardWidth,boardDepth,state.backingCornerRadius??2)],'EvenOdd'));
   let board=keep(keep(keep(footprint.extrude(state.boardThickness)).rotate([-90,0,0])).translate([0,boardY,0]));
-  const standParts:WorkplaneShape[]=[],standPrint:WorkplaneShape[]=[];
-  if(state.stand){
-   // Axis runs along X. A continuous D-shaped collar wraps around each
-   // moving barrel. Its broad rear shoulder meets the fixed collar; the
-   // clearance window permits folding without a separate fragile stop tab.
-   const axisY=-2,axisZ=-state.depth*.28,length=(kit.dimensions.outerDepth/2-axisZ)*.94,legWidth=Math.min(70,state.width*.65),centers=[-legWidth/2+11,legWidth/2-11];
-   const legThickness=4.5,legFace=.1+legThickness;
-   let leg=box(legWidth,legThickness,length-6,0,axisY+.1,axisZ+(length+6)/2);
-   const axle=(len:number,r:number,x:number)=>keep(keep(keep(runtime.Manifold.cylinder(len,r,r,48)).rotate([0,90,0])).translate([x-len/2,axisY,axisZ]));
-   // Octagonal exteriors use broad 45-degree chamfers instead of a
-   // finely tessellated cylinder. Bores remain round for free rotation.
-   const housing=(len:number,r:number,x:number)=>{
-    const t=r*(Math.SQRT2-1),points:[number,number][]=[[r,t],[t,r],[-t,r],[-r,t],[-r,-t],[-t,-r],[t,-r],[r,-t]];
-    return keep(keep(keep(keep(new runtime.CrossSection([points],'EvenOdd')).extrude(len)).rotate([0,90,0])).translate([x-len/2,axisY,axisZ]));
-   };
-   const sector=(inner:number,outer:number,start:number,end:number,width:number,x:number)=>{
-    const angles=[start,...Array.from({length:Math.ceil((end-start)/45)+2},(_,i)=>Math.floor((start-22.5)/45)*45+22.5+i*45).filter(a=>a>start&&a<end),end];
-    const points:[number,number][]=[];for(const degrees of angles){const a=degrees*Math.PI/180,normal=Math.round(degrees/45)*45*Math.PI/180,r=outer/Math.cos(a-normal);points.push([r*Math.cos(a),r*Math.sin(a)]);}for(let i=24;i>=0;i--){const a=(start+(end-start)*i/24)*Math.PI/180;points.push([inner*Math.cos(a),inner*Math.sin(a)]);}
-    const cs=keep(new runtime.CrossSection([points],'EvenOdd'));return keep(keep(keep(keep(cs.extrude(width)).rotate([0,90,0])).rotate([180,0,0])).translate([x-width/2,axisY,axisZ]));
-   };
-   for(const [i,x]of centers.entries()){
-    let fixed=keep(runtime.Manifold.union([housing(5,4.5,x-8.5),housing(5,4.5,x+8.5),box(5,boardY+1-axisY,8,x-8.5,axisY,axisZ),box(5,boardY+1-axisY,8,x+8.5,axisY,axisZ),sector(4.75,8,180+state.standAngle,210+state.standAngle,22,x),sector(3.9,8,180+state.standAngle,210+state.standAngle,5,x-8.5),sector(3.9,8,180+state.standAngle,210+state.standAngle,5,x+8.5)]));
-    fixed=keep(fixed.subtract(axle(24,2.7,x)));board=keep(board.add(fixed));
-    // More than a half-circle of continuous material transfers stop load
-    // around the axle. The flat front is coplanar with the thicker leg's print face,
-    // so reinforcement does not lift the plate off the print bed.
-    const collar=keep(sector(3.9,7.6,210+state.standAngle+.8,540,11,x).intersect(box(13,20,16,x,axisY+legFace-20,axisZ)));
-    // Full plate thickness continues through each 11 mm-wide reinforced neck, with
-    // positive overlap into the barrel and 5.5 mm into the leg plate.
-    const moving=keep(runtime.Manifold.union([housing(11,4.2,x),box(11,legThickness,8.2,x,axisY+.1,axisZ+5.9),collar]));
-    leg=keep(leg.add(moving));leg=keep(leg.subtract(axle(13,2.7,x)));
-    // 5 mm shaft (formerly 3 mm), substantial chamfered head, and a
-    // long split tip with a tapered lead-in instead of a blunt snap ring.
-    const tip=keep(keep(keep(runtime.Manifold.cylinder(1.4,2.9,2.25,48)).rotate([0,90,0])).translate([x+11.1,axisY,axisZ]));
-    let pin=keep(runtime.Manifold.union([axle(23,2.5,x),housing(2,3.6,x-12.3),tip]));
-    pin=keep(pin.subtract(box(8.2,.9,8,x+8.5,axisY-.45,axisZ)));
-    standParts.push(shape(pin,`${id}-hinge-pin-${i}`,`Easel hinge pin ${i+1}`,'#555555'));
-    const printed=shape(keep(pin.rotate([0,0,90])),`${id}-print-hinge-pin-${i}`,`Easel hinge pin ${i+1}`,'#555555');standPrint.push({...printed,x:0,z:0,elevation:0});
-   }
-   const posed=state.standOpen?keep(keep(keep(leg.translate([0,-axisY,-axisZ])).rotate([state.standAngle,0,0])).translate([0,axisY,axisZ])):leg;
-   standParts.unshift(shape(posed,`${id}-easel`,'Folding easel leg','#76543a'));
-   const flatLeg=shape(keep(leg.rotate([180,0,0])),`${id}-print-easel`,'Folding easel leg','#76543a');standPrint.unshift({...flatLeg,x:0,z:0,elevation:0});
-  }
+  const easel=state.stand?attachFrameEasel(runtime,board,boardY,state,kit.dimensions.outerDepth,id,keep,shape):{board,standParts:[] as WorkplaneShape[],standPrint:[] as WorkplaneShape[]};
+  board=easel.board;const {standParts,standPrint}=easel;
   const boardTop=boardY+state.boardThickness,mountParts:WorkplaneShape[]=[],mountPrint:WorkplaneShape[]=[],mountHoles:[number,number][]=[],screws:WorkplaneShape[]=[];
   if(mounting.mode==='pocket'){
    const depth=mounting.pocketDepth??.6,clearance=mounting.pocketClearance??.25;

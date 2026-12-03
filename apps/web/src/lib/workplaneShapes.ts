@@ -1080,6 +1080,7 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
     a.terrainVectors === b.terrainVectors &&
     a.terrain === b.terrain &&
+    a.shadowbox === b.shadowbox &&
     a.displayFrame === b.displayFrame &&
     a.importedMesh === b.importedMesh &&
     a.imagePlate === b.imagePlate &&
