@@ -35,6 +35,7 @@ export type ShapeKind =
   | "hinge"
   | "knurl"
   | "dovetail"
+  | "skadis"
   | "counterbore"
   | "countersink"
   | "doubleCountersink"
@@ -339,7 +340,7 @@ export type ShapeCustomization = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -475,6 +476,8 @@ export type ShapeCustomization = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
+  /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
+  skadisClearance?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -541,6 +544,8 @@ export type ShapeCustomization = {
    * countersink take it while they are holes. The height still counts to the shoulder, the tip lies below it.
    */
   drillPointAngle?: number;
+  /** Box set as a hole: corner relief (Discussion #2296), the diameter of the round hole on each corner, as on the shape. */
+  cornerRelief?: number;
   /** Counterbore, countersink and double countersink: a slotted hole (Discussion #1531), as on the shape. */
   screwHoleSlot?: boolean;
   /** Countersink and double countersink: how far in mm the head sits below the face (Discussion #1531), as on the shape. */
@@ -792,7 +797,7 @@ export type SketchStrokeCap = "flat" | "square" | "round";
  * a capital's height in mm, at the most (text that does not fit is made smaller, `fitted`); `font` the letters' typeface (the name tag's own, else the usual one). With `fill`, a part
  * in that colour fills the letters flush with the underside. Kept on the bottom layer, the fill part flagged as such.
  */
-export type TagBack = { text: string; size: number; depth: number; font?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
+export type TagBack = { text: string; size: number; depth: number; font?: string; /** The font picked for the back itself; without it a name tag's back takes the tag's own font. */ ownFont?: string; fill?: string; /** Set by the build: some letters reached past the bottom layer's outline and were cut off. */ clipped?: boolean; /** Set by the build: the smaller letter height the text was made at to fit. */ fitted?: number };
 
 export type FlushLayer = {
   depth: number;
@@ -924,6 +929,8 @@ export type SketchProfile = {
   inset?: SketchInset;
   /** Which edge of a swept cross-section runs along the path: "center" (the default, left out) or "left"/"right" as seen along the path. */
   sweepAnchor?: SweepAnchor;
+  /** How large a swept cross-section is at the end of its path, in percent of its start: 100 (the default, left out) keeps its size. */
+  sweepEndSize?: number;
   /** The sketch body's notes, only while the sketch is open, so that undo takes them along; a body never keeps them here. */
   notes?: SketchNote[];
 };
@@ -961,13 +968,17 @@ export type GridfinityCompartmentLabel = {
 /**
  * One compartment of a Gridfinity bin with dividers split further (#1799): column 0 is the left, row 0 the back, as for
  * a label. `x` is how many parts it is split into across and `z` how many deep, each a whole number from 1 (missing is
- * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them.
+ * 1); the parts are evenly spaced, with dividers as thick and as high as the bin's between them, unless their walls were
+ * moved: `positionsX` and `positionsZ` are then each wall's middle in mm from the compartment's left or back face, as
+ * `gridfinityDividerPositionsX` and `Z` are the bin's dividers'.
  */
 export type GridfinityCompartmentSplit = {
   column: number;
   row: number;
   x?: number;
   z?: number;
+  positionsX?: number[];
+  positionsZ?: number[];
 };
 
 /**
@@ -1065,7 +1076,7 @@ export type EdgeTreatmentFeature = {
   /** Only for "shell" with the top open: a Gridfinity baseplate in the floor with at most `cells` cells; with `fit` the walls are thickened to the cells. */
   shellGrid?: { cells: number; fit?: boolean; magnets?: boolean; screws?: boolean };
   /** Only for "shell" with the top open: this many dividers across (x) and along (z) the inside, evenly spaced. */
-  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number };
+  shellDividers?: { x: number; z: number; height?: number; thickness?: number; manual?: boolean; walls?: { dir: "x" | "z"; at: number; from: number; to: number; slant?: number }[]; angle?: number; scoops?: { x: number; z: number; side: "front" | "back" | "left" | "right" }[]; scoopRadius?: number; pockets?: { points: { x: number; z: number }[]; depth: number }[]; pocketFill?: number; insert?: boolean; insertPlay?: number; insertKnob?: "knob" | "bar"; insertKnobSize?: number };
   /** Only for "shell" with the top open (#1663): the width in mm of a ledge round the inside of the wall for a plate to rest on; missing means none. */
   shellShelf?: number;
   /** Only with `shellShelf`: how high in mm the top of the ledge lies above the inside of the floor. */
@@ -1489,7 +1500,7 @@ export type WorkplaneShape = {
   gridfinityHalfGrid?: boolean;
   /** Gridfinity baseplate: up to 12 units across and deep instead of 6, for print beds over 256 mm (#1061); missing means 6. */
   gridfinityLargePlate?: boolean;
-  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding (#1061); missing means off. */
+  /** Gridfinity baseplate: Swallowtail, on a 2.4 mm floor with a pocket for a key under each side without padding or whose half cells reach it (#1061, Discussion #2236); missing means off. */
   gridfinitySwallowtail?: boolean;
   /** Gridfinity baseplate: notches in its sides for ostat's wall clips, which join plates printed in pieces. */
   gridfinityClipNotches?: boolean;
@@ -1621,7 +1632,7 @@ export type WorkplaneShape = {
   gridfinityDividerPositionsZ?: number[];
   /** Gridfinity bin with dividers: the compartments' labels, one for each compartment that has one. */
   gridfinityCompartmentLabels?: GridfinityCompartmentLabel[];
-  /** Gridfinity bin with dividers: the compartments split further into evenly spaced parts (#1799), one entry for each split compartment. */
+  /** Gridfinity bin with dividers: the compartments split further into parts (#1799), one entry for each split compartment. */
   gridfinityCompartmentSplits?: GridfinityCompartmentSplit[];
   /** Gridfinity bin: how far each side switched open is opened (#455), one entry a side; missing is the whole side. */
   gridfinityOpenings?: GridfinityOpening[];
@@ -1645,6 +1656,8 @@ export type WorkplaneShape = {
   dovetailNeckWidth?: number;
   /** Dovetail: gap in mm added on every side when the dovetail is a cut-out (its socket). */
   dovetailClearance?: number;
+  /** Skådis hook: room in mm per side between its tabs and the pegboard's slots; the board's thickness gets twice it. */
+  skadisClearance?: number;
   /**
    * A lid made by the Lid tool: the body it closes (its id; the group, where the lid's parts were grouped with the body),
    * the settings it was made with (lidTool.ts LidOptions), the loose parts lying beside it (a pin, clips, end plugs) and,
@@ -1719,6 +1732,12 @@ export type WorkplaneShape = {
    * countersink take it while they are holes. The height still counts to the shoulder, the tip lies below it.
    */
   drillPointAngle?: number;
+  /**
+   * Corner relief (Discussion #2296): the diameter in mm of a small round hole on each corner of a box set as a
+   * hole, so a part with sharp corners fits although the nozzle rounds the hole's corners. Missing or 0 means none;
+   * a solid box keeps it and builds sharp (cornerRelief.ts).
+   */
+  cornerRelief?: number;
   /**
    * Counterbore, countersink and double countersink: a slotted hole (Discussion #1531). The head and the shaft run
    * along a slot instead of standing round, so the part can still be moved a little before the screw is tightened.
@@ -1864,6 +1883,11 @@ export type WorkplaneShape = {
    * the properties panel can make it again. On the group that holds the fan's body and parts.
    */
   fan?: FanSettings;
+  /**
+   * A folding handle (Discussion #1897): its mount and measures, so the properties panel can make it
+   * again. On the group that holds the handle, its lugs and pins, and for a recessed one its tray.
+   */
+  foldingHandle?: FoldingHandleSettings;
   /**
    * Set on a body made by wrapping around a cylinder (#106): its box is
    * centred on the cylinder's axis, and aligning, snapping and centring use
@@ -2038,6 +2062,11 @@ export type WorkplaneShape = {
   hidden?: boolean;
   /** Drawn see-through in its own colour, like the usual "Transparent". Display only - a solid stays a solid. */
   transparent?: boolean;
+  /**
+   * A material look in the 3D view (Discussion #1529): matte, glossy, metal, brushed metal, wood or stone. Display only,
+   * like `transparent` - the body and every export stay as they are. Left out, the body is drawn as it always was.
+   */
+  finish?: import("@/lib/shapeFinish").ShapeFinish;
 };
 
 /**
@@ -2087,7 +2116,7 @@ export type SbcBoardType = "pi5" | "pi4" | "pi3bPlus" | "zero2w" | "bttPi12" | "
 
 export type PattiesPattern = "warp" | "dots" | "petals" | "scales" | "waves" | "cells" | "bricks" | "triangles" | "diamonds" | "weave" | "herringbone" | "rays" | "pegboard" | "motif";
 /** The figure the motif pattern repeats: one of the ready ones, or one's own, read from a drawing or a picture. */
-export type PattiesMotif = "heart" | "drop" | "moon" | "cross" | "leaf" | "paw" | "custom";
+export type PattiesMotif = "heart" | "drop" | "moon" | "cross" | "leaf" | "paw" | "hexagon" | "star" | "custom";
 export type PattiesOutline = "rectangle" | "round" | "polygon" | "star" | "fan";
 export type PattiesLayout = "straight" | "polar";
 export type PattiesMode = "stencil" | "raised" | "sunk" | "pieces";
@@ -2148,7 +2177,7 @@ export type PattiesSettings = {
    * tall a diamond is, how thick a herringbone bar is, how large the open middle of the rays is.
    */
   amount: number;
-  /** Cells: which of the endless random arrangements. */
+  /** Cells, and the shake of any pattern: which of the endless random arrangements. */
   seed: number;
   /** A solid border round the pattern in mm. */
   frame: number;
@@ -2182,6 +2211,16 @@ export type PattiesSettings = {
    */
   chamfer: number;
   /**
+   * Shake (Discussion #1975): every figure is moved, turned and resized by its own chance, so the pattern looks less
+   * regular. shakeMove is how far a figure may wander, 0 to 100 percent of half its own size; shakeTurn how far it
+   * may turn either way, 0 to 180 degrees; shakeSize how much it may shrink or grow, 0 to 100 (100: half to one and
+   * a half times its size). The seed picks the chances. A figure that would come closer than the bar to another or
+   * to the edge shakes less, or stays where it was. 0 for none; the pegboard keeps its measures.
+   */
+  shakeMove: number;
+  shakeTurn: number;
+  shakeSize: number;
+  /**
    * Motif "custom": the figure's outlines, each a closed line as x, y, x, y, ... inside a circle of radius 1 round
    * the origin, y up. Read from an SVG or traced from a picture (lib/pattiesMotif.ts); holes are left out.
    */
@@ -2212,6 +2251,28 @@ export type SbcBoardSettings = {
 export type FanType =
   | "blower5015" | "blower5015wide" | "blower5020" | "blower4020" | "blower4010"
   | "axial2510" | "axial3010" | "axial4010" | "axial4020" | "axial5015" | "axial5020" | "axial6015" | "axial6025" | "axial8025" | "axial9225" | "axial12025";
+
+/** Where a folding handle sits (Discussion #1897): its lugs on the face, or in a tray its folded top is flush with. */
+export type FoldingHandleMount = "external" | "recessed";
+
+/** A folding handle's measures in mm (foldingHandle.ts). */
+export type FoldingHandleSettings = {
+  mount: FoldingHandleMount;
+  /** The room between the arms, which the hand takes. */
+  span: number;
+  /** From the pins' axis to the bar's far side. */
+  reach: number;
+  /** The bar, along the reach. */
+  grip: number;
+  /** Each arm, across. */
+  armWidth: number;
+  /** Bar, arms and eyes, up; the eyes are round to it. */
+  thickness: number;
+  /** The pins' diameter. */
+  pin: number;
+  /** The gap round each pin, beside each eye and under the folded handle. */
+  play: number;
+};
 
 export type FanSettings = {
   fan: FanType;

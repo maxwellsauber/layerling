@@ -26,6 +26,7 @@ import {
   splitConnectorDefaults,
   splitPlaneFrame,
   tongueOutlines,
+  uprightTongueAngle,
   type SectionRing,
   type SplitTongue,
 } from "@/lib/splitConnectors";
@@ -86,6 +87,14 @@ describe("the dovetail's settings", () => {
     expect(dovetailGrooveDepth(dovetail)).toBeCloseTo(4 + CONNECTOR_END_PLAY, 9);
     expect(dovetailChamfer(dovetail)).toBeCloseTo(0.8, 9);
     expect(dovetailChamfer({ dovetailWidth: 3, dovetailDepth: 1.5 })).toBeCloseTo(0.3, 9);
+  });
+
+  it("chamfer the tongue's ends to begin with, and leave them square when switched off (Discussion #2258)", () => {
+    expect(SPLIT_CONNECTOR_DEFAULTS.dovetailChamfers).toBe(true);
+    expect(normalizeSplitConnectorOptions({ dovetailChamfers: false }).dovetailChamfers).toBe(false);
+    expect(normalizeSplitConnectorOptions({ dovetailChamfers: "no" }).dovetailChamfers).toBe(true);
+    expect(dovetailChamfer({ ...dovetail, dovetailChamfers: true })).toBeCloseTo(0.8, 9);
+    expect(dovetailChamfer({ ...dovetail, dovetailChamfers: false })).toBe(0);
   });
 
   it("give a cut face one tongue for every six widths across it, at least one and at most four", () => {
@@ -309,5 +318,40 @@ describe("a tongue through a thin plate (Discussion #1986)", () => {
     // Only where no stretch is as long as the tongue is wide does a shorter one do.
     expect(placeDovetailsOnPiece([rectangle(60, 3)], { ...dovetail, count: 1 }, 90)[0].segments).toEqual([[-1.5, 1.5]]);
     expect(placeDovetailsOnPiece([rectangle(60, 1.9)], { ...dovetail, count: 1 }, 90)).toEqual([]);
+  });
+});
+
+describe("tongues up a standing cut face, so they print without supports (Discussion #2129)", () => {
+  it("knows the way up of a standing face and has none for a lying or leaning one", () => {
+    // A cut across X: the face stands, its frame's u is the world's y, so up is 0.
+    expect(uprightTongueAngle(splitPlaneFrame([1, 0, 0]))).toBe(0);
+    const acrossZ = splitPlaneFrame([0, 0, 1]);
+    const up = uprightTongueAngle(acrossZ);
+    expect(up).not.toBeNull();
+    const [a, b] = fromTongues(up!, 1, 0);
+    expect(Math.abs(a * acrossZ.u[1] + b * acrossZ.v[1])).toBeCloseTo(1, 9);
+    expect(uprightTongueAngle(splitPlaneFrame([0, 1, 0]))).toBeNull();
+    expect(uprightTongueAngle(splitPlaneFrame([0, 1, 0.5]))).toBeNull();
+    expect(uprightTongueAngle(splitPlaneFrame([1, 0.3, 0]))).not.toBeNull();
+  });
+
+  it("runs the tongues up a narrow standing face, made smaller, where they would turn across before", () => {
+    // A 10 mm wall standing 60 mm tall, cut across: its face is 60 long (up, the frame's u) and 10 across.
+    const wall = [[rectangle(60, 10)]];
+    expect(placeSplitDovetails(wall, dovetail)).toMatchObject({ angle: 90, turned: true, upright: false });
+    const upright = placeSplitDovetails(wall, dovetail, 0);
+    expect(upright).toMatchObject({ angle: 0, turned: false, upright: true, tooSmall: 0 });
+    expect(upright.dovetailWidth).toBeLessThan(6);
+  });
+
+  it("runs them up a wide, low standing face too, across its long way", () => {
+    // 80 mm wide and 30 mm tall, up being the frame's v: lengthwise would lie flat and stand out sideways.
+    expect(placeSplitDovetails([[rectangle(80, 30)]], dovetail, 90)).toMatchObject({ angle: 90, upright: true, tooSmall: 0, dovetailWidth: 6 });
+  });
+
+  it("turns across when not even the smallest fits upright, and leaves a direction asked for alone", () => {
+    const smallest = { ...dovetail, count: 1, dovetailWidth: 3, dovetailDepth: 2 };
+    expect(placeSplitDovetails([[rectangle(60, 9)]], smallest, 0)).toMatchObject({ angle: 90, turned: true, upright: false, tooSmall: 0 });
+    expect(placeSplitDovetails([[rectangle(80, 30)]], { ...dovetail, dovetailTurn: 0, dovetailAutoTurn: false }, 90)).toMatchObject({ angle: 0, upright: false });
   });
 });

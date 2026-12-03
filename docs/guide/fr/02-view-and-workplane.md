@@ -35,7 +35,39 @@ Faites glisser le cube pour inverser la vue, tout comme en le faisant glisser av
 
 ### La barre de vue
 
-Sur le bord gauche se trouve une barre étroite. Du haut :
+Sur le bord gauche se trouve une barre étroite. Tous ses boutons, de haut en bas, d'un coup d'œil ; le bouton au-dessus du tableau imprime le tableau sur une feuille à garder près de l'ordinateur, ou l'enregistre en PDF :
+
+{{print-table}}
+
+| | Bouton | Ce qu'il fait | Touche |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toute la scène dans la vue | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoome sur la sélection ; sans sélection, toute la scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoome d'un cran | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Dézoome d'un cran | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un doigt tourne la vue, même sur une forme (écrans tactiles seulement) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Les poignées qu'un doigt atteint : toutes, déplacer, taille, tourner ou aucune (écrans tactiles seulement) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vue plate sans perspective, ou retour | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Une deuxième vue dans sa propre fenêtre |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Des barres de défilement qui font glisser la vue |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Masque le plateau et sa grille, pour regarder par-dessous |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ce qui est dessiné autour du modèle : notes, cotes, grille et plus | [[V]] maintenue montre tout |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Pose le plan de travail sur une face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Une esquisse du contour d'une face cliquée |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Une esquisse du contour de la sélection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Tourne la vue droit sur le plan de travail | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Masque le plan de travail posé sur une face (seulement s'il est sur une face) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Remet le plan de travail sur le plateau (seulement s'il est sur une face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Ouvre la vue en coupe pour regarder à l'intérieur |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mesure entre des points et des arêtes |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Pose une équerre graduée contre un coin |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mesure un angle entre des points ou des faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Place une note sur le modèle | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Affiche ou masque les notes et les points de référence | [[Shift]]+[[N]] |
+
+Certains boutons n'apparaissent que là où ils servent : les deux pour les doigts sur un écran tactile, la deuxième vue sur un ordinateur, et l'œil et la flèche du plan de travail tant qu'il est posé sur une face. Avec {{ui:workspace.measureBar}} activé, le mètre ruban, l'équerre, le rapporteur et la vue en coupe sont dans une barre à part.
+
+Plus en détail :
 
 - {{ui:camera.home}} ramène toute la scène en vue. La touche est [[Home]] ; [[F]] le fait aussi quand rien n'est sélectionné.
 - {{ui:camera.focusSelection}} effectue un zoom sur la sélection ([[F]] ou [[Shift]]+[[F]]).
@@ -157,6 +189,8 @@ Ce que vous retirez ne manque que dans le ruban : la recherche de commandes ([[C
 
 {{ui:workspace.ribbonFold}}, sous {{ui:workspace.ribbonGroupShown}} dans la liste d'un groupe, dit ce que fait le groupe quand la fenêtre manque de place pour tous. {{ui:workspace.ribbonFoldAuto}} est le réglage d'origine : les groupes les moins utilisés se replient d'abord. {{ui:workspace.ribbonFoldAlways}} garde le groupe replié en un seul bouton, même dans une fenêtre large : il prend peu de place et reste à portée de main. {{ui:workspace.ribbonFoldKeep}} ne le replie qu'après tous les autres. {{ui:workspace.ribbonResetOrder}} rétablit aussi ce choix. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} et {{ui:editor.section.surface}} sont quatre groupes à part entière : chacun se déplace, se replie et se retire séparément.
 
+{{ui:favorites.title}} rassemble au même endroit les outils que vous utilisez le plus, de n'importe quel groupe. Faites un clic droit sur un bouton du ruban ou une forme de la bibliothèque et choisissez {{ui:favorites.add}} ; sur une tablette, maintenez-le plutôt appuyé un instant. L'étoile à côté d'un bouton dans la liste ci-dessus fait de même. Les favoris forment un groupe à part à côté de {{ui:editor.group.file}}. Faites glisser son nom vers la vue, et ils flottent au-dessus de la vue dans une barre comme la barre de mesure : son premier bouton la replie, le faire glisser la déplace, et relâchée au-dessus du ruban elle y retourne. La poignée en bas à droite fixe combien de boutons se suivent côte à côte, d'une colonne à une seule ligne. Faites glisser un favori sur un autre pour changer l'ordre (sur une tablette, maintenez-le appuyé un instant, puis déplacez-le), ou faites un clic droit dessus. Un favori reste même si vous retirez son bouton de son propre groupe. Tout est gardé dans ce navigateur et va dans le fichier de {{ui:workspace.exportSettings}}.
+
 ### Apparence : mode rapide
 
 {{ui:workspace.fastMode}} est fait pour les ordinateurs plus lents. Il désactive les ombres, les lignes de bord sur tous les corps et l'inertie de la caméra, et ne dessine la vue qu'à la résolution de l'écran. Vos propres réglages sont gardés pour plus tard, et les commutateurs qu'il remplace indiquent {{ui:workspace.offInFastMode}} tant qu'il est actif. Ce qui aide d'autre sur un ordinateur lent figure plus bas sous « Quand layerling semble lent ».
@@ -255,7 +289,7 @@ Si la grille a disparu, par exemple parce qu'une couleur a été réglée sur ce
 
 ### Valeurs par défaut des formes
 
-Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa largeur, sa longueur et sa hauteur. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
+Sous {{ui:workspace.shapeDefaults}}, vous choisissez une forme avec {{ui:workspace.shape}} et réglez comment elle commence quand vous l'ajoutez : sa couleur, sa largeur, sa longueur et sa hauteur. La couleur est celle que {{ui:inspector.saveDefaults}} enregistre dans les propriétés de la forme. {{ui:workspace.useAppDefaults}} ramène la forme à ce avec quoi l'application la fait commencer. Les formes qui ont leurs propres réglages les montrent sous {{ui:workspace.shapeDetails}}. Les valeurs s'appliquent aux nouvelles formes, pas à celles déjà sur le plateau. {{ui:workspace.customLimit}} fixe un plafond à vous pour la taille que les poignées et les propriétés peuvent donner à cette forme ; laissé vide, les limites habituelles restent.
 
 ### Historique enregistré
 

@@ -26,6 +26,12 @@ Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files
 
 Mais informações: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 
+### Como faço uma cópia de segurança para uma pasta no iPhone ou iPad?
+
+No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o ficheiro ZIP ao menu de partilha. Escolhe "Guardar em Ficheiros" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se fechares o menu sem guardar, a mensagem oferece {{ui:status.saveAsDownload}}. Como transferência, o Safari pergunta se queres transferir o ficheiro "em layerling.com"; quer dizer: de layerling.com.
+
+Mais informações: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### Que ZIPs de cópia de segurança preciso de guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contém todos os designs deste navegador nesse momento, com as suas pastas e as suas formas próprias, por isso o mais recente sozinho recupera tudo. Os ZIPs mais antigos só são precisos para um design que entretanto apagou ou para um estado anterior de um design. Guardar os últimos e um por mês é mais do que suficiente.
@@ -34,7 +40,7 @@ Mais informações: [Backing up and passing on](chapter:files-and-saving#backing
 
 ### Como levo um projeto para outro computador ou navegador?
 
-Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes.
+Guarda-o como ficheiro .lyl a partir da janela de exportação e abre esse ficheiro no outro computador a partir da página inicial. Para todos os projetos de uma vez, usa {{ui:dashboard.backupAll}} aqui e {{ui:dashboard.restoreBackup}} lá; os projetos que já existam não são adicionados duas vezes. Se a cópia tem uma versão mais recente de um projeto que já existe, é-lhe perguntado: {{ui:backupDiffers.replace}} ou {{ui:backupDiffers.copy}}. Assim dois computadores mantêm-se iguais: {{ui:dashboard.backupAll}} num, {{ui:dashboard.restoreBackup}} no outro.
 
 Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -93,6 +99,18 @@ Mais informações: [Dedos e caneta](chapter:tablet-and-touch#fingers-and-a-styl
 Porque a vista 3D não é suficientemente alta para uma só coluna; em duas, nenhum botão fica abaixo do limite inferior. Controlos maiores ({{ui:workspace.toolbarSize}}) precisam de mais altura: numa coluna, a barra pede uma janela do navegador com cerca de 1030 px de altura com controlos médios e cerca de 1430 px com grandes. Com {{ui:workspace.measureBar}} ativado, a barra tem menos três botões e fica numa coluna logo a partir de cerca de 920 px (médios) ou 1270 px (grandes).
 
 Mais informações: [A barra de vistas](chapter:view-and-workplane#the-view-bar)
+
+### O meu rato 3D não é reconhecido ou roda ao contrário. O que posso fazer?
+
+No Chrome ou no Edge, abre as definições, clica em {{ui:workspace.spaceMouseConnect}} em {{ui:workspace.controls}} e escolhe o dispositivo; só é necessário fazê-lo uma vez. Alguns ratos 3D também são reconhecidos pelo navegador como comandos de jogo: nesse caso, o layerling passa a usar o rato assim que moves o manípulo, sem esse clique. Uma direção invertida assinala-se por baixo do botão; cada uma das duas formas guarda as suas marcações à parte. Os botões adicionais do rato não são usados.
+
+Mais informações: [Navegar pela cena](chapter:view-and-workplane#moving-around)
+
+### Um clique em Cima no cubo de vista faz rodar todo o meu projeto. Porquê?
+
+Cima roda sempre a vista para que a frente da base fique em baixo. Se estava a olhar de trás ou de lado, o projeto dá a volta para lá chegar. Para manter a vista rodada como está, abra as definições e em {{ui:workspace.appearance}} ative {{ui:workspace.viewCubeKeepsTurn}}: Cima e Baixo, e as teclas [[5]] e [[6]], passam a olhar a direito para baixo ou para cima e mantêm a rotação, arredondada ao quarto de volta mais próximo.
+
+Mais informações: [Aspeto: a vista](chapter:view-and-workplane#appearance-the-view)
 
 ## IA
 
@@ -164,6 +182,12 @@ Então o armazenamento do navegador para layerling.com está danificado: recusa 
 
 Mais informações: [Os teus projetos, a tua cópia de segurança](chapter:files-and-saving#your-designs-your-backup)
 
+### Qual o tamanho máximo de um projeto?
+
+Não há um único número; depende de onde o projeto fica. No navegador, quem define o limite é o navegador, não o layerling: o Chrome e o Edge deixam um site usar até 60 % do disco, normalmente muitos gigabytes para todos os teus projetos juntos. Um projeto, como .lyl ou guardado numa só peça, pode ter até 512 MB comprimido e 1 GB descomprimido, e uma malha importada até cerca de 3,3 milhões de triângulos. Com armazenamento no teu próprio servidor, também 512 MB por projeto. O que mais aumenta um projeto costuma ser o histórico, porque cada passo guarda as suas malhas.
+
+Mais informações: [Fazer cópias de segurança e partilhar](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### O meu projeto é demasiado grande para ser guardado. E agora?
 
 O histórico e as malhas dele ocupam em conjunto demasiado espaço. Antes de te avisar, o layerling já tentou com menos passos de histórico. Elimina o histórico na vista do histórico, simplifica as malhas importadas mais pesadas ou guarda um .lyl apenas com o estado atual. O aviso vermelho no editor tem o botão {{ui:historyView.delete}}, por isso não é preciso abrir a vista do histórico para isso. Se a mensagem diz que um objeto é demasiado grande, uma única malha ou um ficheiro importado ultrapassa o que um ficheiro de projeto comporta: aí não é o histórico que atrapalha, e só ajuda simplificar essa malha ou retirar o objeto.
@@ -216,15 +240,29 @@ Mais informações: [Verificar a impressão](chapter:printing#checking-the-print
 
 ### Como importo corretamente um SVG?
 
-Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente.
+Um SVG entra como um sólido de esboço, com 4 mm de altura, e os seus pontos podem ser alterados no modo de esboço. Escreve a largura em milímetros na janela de importação antes de importar; sem um número, mantém o seu próprio tamanho. Os contornos que se cruzam consigo próprios não podem tornar-se um sólido; ficam de fora e são contados: junta as partes sobrepostas e fecha os contornos no programa de desenho e importa novamente. Se os contornos não formam um corpo exato, o SVG entra como malha, e o editor avisa: uma malha não tem definições de preenchimento nem {{ui:nameTag.makeLayers}}.
+
+Mais informações: [Importar](chapter:files-and-saving#importing)
+
+### Como obtenho o contorno ou a silhueta de um SVG com várias cores?
+
+Um SVG com várias cores entra como um corpo por cor, por isso o preenchimento não pode ser definido para todos de uma vez. Selecione todas as partes e clique em {{ui:camera.sketchFromOutline}} na barra de visualização: o contorno conjunto visto de cima passa a ser um novo esboço, e {{ui:sketch.finishSketch}} transforma-o num corpo. Nas propriedades, {{ui:prop.sketchSilhouette}} deixa os furos de fora e {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} transforma-o numa linha exterior. As partes coloridas ficam como estão.
 
 Mais informações: [Importar](chapter:files-and-saving#importing)
 
 ## Arredondamentos e chanfros
 
+### Como arredondo os cantos de uma caixa ou placa?
+
+Para uma peça nova, usa {{ui:shape.roundedBox}} de {{ui:library.section.basic}} em vez de {{ui:shape.box}}. {{ui:prop.cornerFillet}} nas propriedades, ou o ponto no modelo, define o raio dos quatro cantos verticais, e estes continuam redondos quando mudas o tamanho. {{ui:prop.topBottomFillet}} arredonda também as arestas de cima e de baixo; deixa-o em 0 para uma placa plana. Num corpo que já existe, seleciona-o, clica em {{ui:editor.tool.fillet}}, depois em {{ui:edge.verticalEdges}}, define o tamanho e clica em {{ui:edge.apply}}.
+
+Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### Porque não é possível aplicar um arredondamento?
 
 Na maioria dos casos é demasiado grande para o local: entraria nas faces vizinhas, ou a aresta curva mais apertado do que o raio. Muitas vezes bastam um ou dois milímetros a menos, e em ângulos agudos um arredondamento precisa de mais espaço do que o raio faz supor. Se não for possível arredondar as arestas em conjunto, escolhe menos de cada vez; a aresta que está a impedir é desenhada a vermelho. {{ui:edge.findLargest}} procura a medida por ti.
+
+Para as arestas exteriores também há uma forma de contornar o problema: crie uma forma simples com o mesmo contorno e as mesmas medidas, como uma caixa ou uma cápsula, faça nela o chanfro ou o arredondamento, coloque-a exatamente sobre a sua peça, selecione as duas e clique em {{ui:editor.tool.intersect}}. Fica apenas o que as duas têm em comum, e assim a sua peça recebe as mesmas arestas. Deste modo só é possível retirar material.
 
 Mais informações: [Chanfrar e arredondar arestas](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -248,9 +286,21 @@ Um grupo redimensionado estica tudo o que contém, como se estivesse desenhado e
 
 Mais informações: [Redimensionar um grupo: manter furos e peças pequenas](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### Porque é que o meu cilindro continua redondo quando puxo um lado?
+
+Um cilindro tem um só diâmetro, por isso cada pega muda os dois lados ao mesmo tempo, com {{ui:inspector.keepProportions}} ligado ou não. Para um oval, seleciona o cilindro e clica em {{ui:inspector.makeEllipse}} nas propriedades: passa a ser uma {{ui:shape.ellipse}}, o mesmo corpo, cujo comprimento e largura ajustas depois em separado. Um cilindro com chanfro, arredondamento ou parede, ou rodado ou agrupado, não pode ser mudado assim; nesses casos, usa a {{ui:shape.ellipse}} desde o início.
+
+Mais informações: [As definições da forma](chapter:shapes#the-shape-s-settings)
+
 ### Porque é que o agrupamento falha, ou porque é que o resultado tem falhas?
 
 Ou uma peça não está fechada, e a mensagem diz qual, ou duas peças quase se encontram sem se tocarem realmente. Desagrupa, alinha as peças com exatidão ou altera um pouco um tamanho ou uma posição, e volta a agrupar. As malhas muito densas acima do limite para cortar malhas importadas não são unidas de todo.
+
+Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
+
+### Porque desapareceu uma peça quando agrupei?
+
+Num grupo, os furos cortam todos os sólidos do grupo em que tocam. Uma peça que vai dentro de um furo, como um casquilho numa furação, também é cortada se agrupares tudo de uma vez. Desfaz o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupa primeiro o corpo com os seus furos, depois seleciona esse grupo juntamente com a peça e agrupa de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
 
 Mais informações: [Agrupar](chapter:solids-and-holes#grouping)
 
@@ -272,6 +322,30 @@ Mais informações: [Olhar para trás: a vista do histórico](chapter:select-and
 
 Mais informações: [Formas](chapter:shapes#adding-a-shape)
 
+### Que altura tem um corpo feito a partir de um esboço, e como a altero?
+
+Não há um passo à parte para puxar o contorno para cima. {{ui:sketch.extrude}} define apenas em que se transforma o contorno, e {{ui:sketch.finishSketch}} cria então o corpo com 10 mm de altura. Selecione-o e altere {{ui:prop.height}} nas propriedades, como em qualquer outra forma.
+
+Mais informações: [Esboços](chapter:sketches#making-a-body-from-it)
+
+### Como faço um rebordo à volta de um nome, como um desvio no LightBurn?
+
+Selecione o texto e clique em {{ui:nameTag.makeLayers}} no topo das definições: as letras ficam por cima e por baixo ficam camadas mais largas, cada uma com a sua cor. Defina quanto cada camada ultrapassa as letras, retire camadas com **–**, assinale {{ui:nameTag.noHoles}} para uma base sem aberturas e acrescente {{ui:nameTag.keyring}} se precisar. Noutros sólidos, {{ui:editor.tool.offset}} com {{ui:offset.sideways}} assinalado aumenta apenas o contorno e mantém a altura.
+
+Mais informações: [Layers and name tags](chapter:text#layers-and-name-tags)
+
+### Como deixo o mesmo espaço entre as minhas peças?
+
+Seleciona três ou mais peças, prime [[L]] ({{ui:editor.tool.align}}) e clica no ponto mais largo com um traço de cada lado, junto ao ponto central de uma linha. O espaço entre arestas vizinhas fica igual em todo o lado, mesmo que as peças tenham tamanhos diferentes; a primeira e a última ficam onde estão. Se a caixa plana em que assentam também estiver selecionada e for mais comprida do que todas nessa direção, a distância até às bordas dela também fica igual. Para repetir uma peça com um espaçamento escrito por ti, usa {{ui:editor.tool.array}}.
+
+Mais informações: [Equal gaps](chapter:select-and-arrange#equal-gaps)
+
+### Como faço o fundo de um corpo esvaziado ficar mais grosso do que as suas paredes?
+
+{{ui:editor.tool.hollow}} dá às paredes e ao fundo a mesma espessura. Esvazie primeiro o corpo, depois selecione-o e abra {{ui:faceTool.title}} no grupo {{ui:editor.section.mirrorPattern}}, clique no lado de dentro do fundo, escolha {{ui:faceTool.direction.out}}, deixe {{ui:faceTool.inset}} em 0 e defina {{ui:faceTool.depth}} como a espessura extra, por exemplo 2 mm para um fundo de 4 mm sob paredes de 2 mm. Depois clique em {{ui:faceTool.apply}}. O tamanho exterior mantém-se como está.
+
+Mais informações: [Pushing a face out or in](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## Impressão e exportação
 
 ### STL, 3MF, OBJ ou STEP: qual escolho?
@@ -282,8 +356,10 @@ Mais informações: [Exportar](chapter:files-and-saving#exporting)
 
 ### Como passam as minhas cores para o fatiador?
 
-Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
+Exporta em 3MF. Cada sólido mantém a sua cor, e um sólido pintado com várias cores leva a pintura nas faces. Ao abrir, o Bambu Studio e o OrcaSlicer perguntam como as cores correspondem aos teus filamentos. Cada sólido chega com o filamento da sua cor, que podes alterar no laminador; um sólido de várias cores tem também as faces pintadas com os seus filamentos, pelo que o OrcaSlicer e os laminadores baseados nele também assumem essas cores. A janela de exportação mostra as cores em {{ui:export.colors.title}}, numeradas pela ordem em que o laminador as transforma nos filamentos 1, 2, 3 …: se as cores saírem trocadas na impressão, vê que filamento recebeu cada número. Duas cores quase iguais continuam a dar dois filamentos; {{ui:export.colors.merge}} junta-as numa só.
 Outras duas cores quaisquer juntam-se em {{ui:export.colors.combine}}: escolhe a cor que sai e a cor em que se torna. Assim desaparece também uma cor que pintaste por cima quase em todo o lado e cujos últimos restos ainda davam um filamento próprio.
+
+Se o seu fatiador, por exemplo o Creality Print, não aproveitar as cores de corpos separados, selecione todas as peças, clique em {{ui:editor.tool.group}}, ative {{ui:inspector.multicolor}} ([[Shift+M]]) e exporte novamente em 3MF.
 
 Mais informações: [Pintar com várias cores](chapter:shapes#painting-in-several-colours)
 
@@ -298,6 +374,12 @@ Mais informações: [A folga da tua impressora: o teste de encaixe](chapter:prin
 A peça ultrapassa a borda da base de impressão ou é mais alta do que a impressora escolhida consegue construir. É apenas um aviso e pode ser fechado. Escolhe a tua impressora nas definições, ou corta uma peça demasiado grande com {{ui:editor.tool.split}}.
 
 Mais informações: [Quando algo não cabe](chapter:printing#when-something-does-not-fit)
+
+### Por que os furos na lateral de uma impressão cedem em cima?
+
+Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um furo com ponta em cima evita isso, porque cada camada se apoia na de baixo. Para um único furo, adicione a forma {{ui:shape.teardrop}}, transforme-a em furo e agrupe com a peça. Para muitos furos, abra {{ui:holePattern.title}} e escolha {{ui:holePattern.form.teardrop}} em {{ui:holePattern.form}}.
+
+Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Sobre o layerling
 

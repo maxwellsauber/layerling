@@ -106,6 +106,8 @@ import type { BentTubeProfile, CustomSnapGrid, GearProfile, GearType, GridSize, 
 import { DEFAULT_LOFT } from "@/lib/loftGeometry";
 import { DEFAULT_GRIDFINITY_TRAY_SIZE, normalizeGridfinityType } from "@/lib/gridfinityGeometry";
 import { selectWholeValue } from "@/lib/numberField";
+import { normalizeHexColor } from "@/lib/coloredImport";
+import { SOLID_COLORS } from "@/lib/solidColors";
 import { capturePointer } from "@/lib/pointerCapture";
 import { DEFAULT_PULLEY_BELT_WIDTH, DEFAULT_PULLEY_BORE, DEFAULT_PULLEY_FLANGE, DEFAULT_PULLEY_FLANGE_RISE, DEFAULT_PULLEY_HUB_DIAMETER, DEFAULT_PULLEY_HUB_HEIGHT, DEFAULT_PULLEY_TEETH, MAX_PULLEY_BELT_WIDTH, MAX_PULLEY_FLANGE, MAX_PULLEY_FLANGE_RISE, MAX_PULLEY_HUB_HEIGHT, MAX_PULLEY_TEETH, MIN_PULLEY_BELT_WIDTH, MIN_PULLEY_FLANGE_RISE, MIN_PULLEY_TEETH } from "@/lib/pulleyGeometry";
 import { MAX_TEXT_LENGTH } from "@/lib/textLength";
@@ -239,7 +241,7 @@ const BENT_TUBE_PROFILE_OPTIONS: Array<{ value: BentTubeProfile; label: MessageK
   { value: "octagon", label: "bentTube.profileOctagon" },
 ];
 
-type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
+type ShapeSpecialNumberKey = "steps" | "sides" | "bevel" | "segments" | "topRadius" | "baseRadius" | "teeth" | "toothSize" | "toothWidth" | "centerHoleSize" | "helixAngle" | "helixQuality" | "gearPressureAngle" | "gearBacklash" | "gearRim" | "threadDiameter" | "threadPitch" | "threadClearance" | "threadBoltClearance" | "threadAxialClearance" | "threadQuality" | "threadChamfer" | "threadHeadChamfer" | "springTurns" | "springWire" | "springInner" | "springQuality" | "topWidth" | "topDepth" | "starPoints" | "starInnerSize" | "starOuterFillet" | "starInnerFillet" | "starQuality" | "heartTipFillet" | "heartQuality" | "crescentThickness" | "crescentTipFillet" | "crescentQuality" | "honeycombCellSize" | "honeycombWallThickness" | "honeycombFrameWidth" | "dovetailNeckWidth" | "dovetailClearance" | "skadisClearance" | "hingeKnuckles" | "hingePinDiameter" | "hingeLeafThickness" | "hingeClearance" | "screwHoleShaft" | "screwHoleHeadDepth" | "screwHoleAngle" | "cornerFillet" | "topBottomFillet" | "roundedBoxQuality" | "bentTubeSize" | "bentTubeWall" | "bentTubeQuality" | "knurlCount" | "knurlDepth" | "knurlAngle" | "knurlChamfer"
   | "loftBottomWidth" | "loftBottomDepth" | "loftTopWidth" | "loftTopDepth" | "loftWall"
   | "pulleyBeltWidth" | "pulleyFlange" | "pulleyFlangeRise" | "pulleyHubHeight" | "pulleyHubDiameter";
 type ShapeSpecialField =
@@ -382,8 +384,8 @@ function specialFieldsForShape(
     const toothSize = customization.toothSize ?? defaults.toothSize ?? 2.5;
     const toothPitch = gearToothPitch(dimensions.width, dimensions.depth, teeth);
     const gearProfile = customization.gearProfile ?? defaults.gearProfile ?? "involute";
-    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile });
     const gearType = customization.gearType ?? defaults.gearType ?? "spur";
+    const centerHoleLimits = gearCenterHoleLimits(dimensions.width, dimensions.depth, toothSize, { teeth, gearProfile, gearType });
     const fields: ShapeSpecialField[] = [
       { type: "select", key: "gearType", label: t("inspector.gearType"), defaultValue: defaults.gearType ?? "spur", options: GEAR_TYPE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
       { type: "select", key: "gearProfile", label: t("prop.gearProfile"), defaultValue: defaults.gearProfile ?? "involute", options: GEAR_PROFILE_OPTIONS.map((option) => ({ value: option.value, label: t(option.label) })) },
@@ -484,6 +486,11 @@ function specialFieldsForShape(
     return [
       { type: "number", key: "dovetailNeckWidth", label: t("prop.dovetailNeckWidth"), defaultValue: defaults.dovetailNeckWidth ?? dimensions.width / 2, min: 0.1, max: maxDovetailNeckWidth(dimensions.width), unit: "mm" },
       { type: "number", key: "dovetailClearance", label: t("prop.dovetailClearance"), defaultValue: defaults.dovetailClearance ?? 0.2, min: 0, max: 2, step: 0.05, unit: "mm" },
+    ];
+  }
+  if (kind === "skadis") {
+    return [
+      { type: "number", key: "skadisClearance", label: t("prop.skadisClearance"), defaultValue: defaults.skadisClearance ?? 0.2, min: 0, max: 1, step: 0.05, unit: "mm" },
     ];
   }
   if (kind === "heart") {
@@ -713,6 +720,14 @@ export function WorkspaceSettingsModal({
     patchShapeCustomization(selectedShapeKind, field.key === "baseRadius" && selectedShapeKind === "cone"
       ? { baseRadius: nextValue, width: nextValue * 2 }
       : { [field.key]: nextValue });
+  };
+  // The app's own colour is not stored, so the kind goes on following it (as with "Save as default").
+  const setShapeDefaultColor = (rawColor: string) => {
+    const nextColor = normalizeHexColor(rawColor);
+    if (!nextColor) return;
+    patchShapeCustomization(selectedShapeKind, {
+      color: nextColor === normalizeHexColor(selectedShapeAsset.color) ? undefined : nextColor,
+    });
   };
   const setShapeSpecialText = (field: Extract<ShapeSpecialField, { type: "text" }>, rawValue: string) => {
     const nextValue = rawValue.slice(0, field.maxLength);
@@ -1739,6 +1754,15 @@ export function WorkspaceSettingsModal({
                         <span>{t("workspace.useAppDefaults")}</span>
                       </button>
                     </div>
+                    {/* The colour a new shape of this kind starts with: the same value "Save as default" keeps (#2280). */}
+                    <ColorSettingControl
+                      key={`${selectedShapeKind}-color`}
+                      label={t("inspector.color")}
+                      color={selectedShapeCustomization.color ?? selectedShapeAsset.color}
+                      defaultColor={selectedShapeAsset.color}
+                      presets={SOLID_COLORS}
+                      onChange={setShapeDefaultColor}
+                    />
                     <div className="workspace-shape-dimensions">
                       {selectedShapeDimensionKeys.map((key) => (
                         <label data-help={t("workspace.shapeDefaults")} key={`${selectedShapeKind}-${key}`}>

@@ -37,7 +37,39 @@ Sleep aan de kubus om de weergave te draaien, net als slepen met de rechtermuisk
 
 ### De weergavebalk
 
-Aan de linkerrand staat een smalle balk. Van boven naar beneden:
+Aan de linkerrand staat een smalle balk. Alle knoppen, van boven naar beneden, in één oogopslag; de knop boven de tabel drukt de tabel af op één vel om naast de computer te leggen, of slaat hem op als pdf:
+
+{{print-table}}
+
+| | Knop | Wat hij doet | Toets |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | De hele scène in beeld | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomt in op de selectie; zonder selectie de hele scène | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomt een stap in | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomt een stap uit | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Eén vinger draait het beeld, ook op een vorm (alleen touchscreens) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Welke grepen een vinger bereikt: alle, verplaatsen, grootte, draaien of geen (alleen touchscreens) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vlak beeld zonder perspectief, of terug | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Een tweede weergave in een eigen venster |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Schuifbalken die het beeld verschuiven |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Verbergt de plaat met zijn raster, om van onderen te kijken |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hoeveel er rond het model wordt getekend: notities, maten, raster en meer | [[V]] ingedrukt toont alles |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Legt het werkvlak op een vlak | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Een schets uit de omtrek van een aangeklikt vlak |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Een schets uit de omtrek van de selectie |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Draait het beeld recht op het werkvlak | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Verbergt het werkvlak op een vlak (alleen zolang het op een vlak ligt) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Legt het werkvlak terug op de basisplaat (alleen zolang het op een vlak ligt) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Snijdt het beeld open om naar binnen te kijken |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meet tussen punten en randen |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Legt een winkelhaak met schaal tegen een hoek |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meet een hoek tussen punten of vlakken |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Zet een notitie bij het ontwerp | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Toont of verbergt de notities en referentiepunten | [[Shift]]+[[N]] |
+
+Sommige knoppen staan er alleen waar ze werken: de twee voor vingers op een touchscreen, de tweede weergave op een computer, en het oog en de pijl van het werkvlak zolang het op een vlak ligt. Met {{ui:workspace.measureBar}} aan staan het meetlint, de winkelhaak, de gradenboog en de doorsnede in een eigen balk.
+
+Uitgebreider:
 
 - {{ui:camera.home}} brengt de hele scène weer in beeld. De toets is [[Home]]; [[F]] doet het ook als er niets is geselecteerd.
 - {{ui:camera.focusSelection}} zoomt in op de selectie ([[F]] of [[Shift]]+[[F]]).
@@ -159,6 +191,8 @@ Wat je weghaalt, ontbreekt alleen in het lint: het zoeken naar opdrachten ([[Ctr
 
 {{ui:workspace.ribbonFold}}, onder {{ui:workspace.ribbonGroupShown}} in de lijst van een groep, bepaalt wat de groep doet als het venster geen ruimte heeft voor allemaal. {{ui:workspace.ribbonFoldAuto}} is de standaard: de minst gebruikte groepen klappen eerst in. {{ui:workspace.ribbonFoldAlways}} houdt de groep ingeklapt tot één knop, ook in een breed venster, zodat hij weinig ruimte inneemt en toch bij de hand is. {{ui:workspace.ribbonFoldKeep}} laat hem pas na alle andere inklappen. {{ui:workspace.ribbonResetOrder}} zet ook deze keuze terug. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} en {{ui:editor.section.surface}} zijn vier eigen groepen: elke groep kun je apart verplaatsen, inklappen en weghalen.
 
+{{ui:favorites.title}} zet het gereedschap dat je het meest gebruikt, uit elke groep, op één plek. Klik met rechts op een knop van het lint of een vorm in de bibliotheek en kies {{ui:favorites.add}}; op een tablet houd je hem in plaats daarvan even ingedrukt. De ster naast een knop in de lijst hierboven doet hetzelfde. De favorieten staan als eigen groep naast {{ui:editor.group.file}}. Sleep de naam omlaag in de weergave, en ze zweven als balk boven de weergave, net als de meetbalk: de eerste knop klapt hem in, slepen aan die knop verplaatst hem, en losgelaten boven het lint gaat hij daar terug. De greep rechtsonder bepaalt hoeveel knoppen naast elkaar staan, van één kolom tot één rij. Sleep een favoriet op een andere om de volgorde te wijzigen (op een tablet houd je hem even ingedrukt en verplaats je hem dan), of klik er met rechts op. Een favoriet blijft, ook als je zijn knop uit zijn eigen groep haalt. Alles blijft in deze browser en gaat mee in het bestand van {{ui:workspace.exportSettings}}.
+
 ### Weergave: snelle modus
 
 {{ui:workspace.fastMode}} is voor tragere computers. Het zet schaduwen, randlijnen op alle lichamen en de naloop van de camera uit en tekent de weergave alleen op schermresolutie. Je eigen instellingen blijven bewaard voor later, en de schakelaars die het overneemt, zeggen {{ui:workspace.offInFastMode}} zolang het aan staat. Wat verder helpt op een trage computer, staat hieronder bij "Als layerling traag aanvoelt".
@@ -257,7 +291,7 @@ Is het raster verdwenen, bijvoorbeeld omdat een kleur op die van de plaat gezet 
 
 ### Standaardwaarden van vormen
 
-Onder {{ui:workspace.shapeDefaults}} kies je met {{ui:workspace.shape}} een vorm en stel je in hoe hij begint als je hem toevoegt: zijn breedte, lengte en hoogte. {{ui:workspace.useAppDefaults}} zet de vorm terug naar waarmee de app hem laat beginnen. Vormen met eigen instellingen tonen die onder {{ui:workspace.shapeDetails}}. De waarden gelden voor nieuwe vormen, niet voor die al op de plaat staan. {{ui:workspace.customLimit}} zet een eigen bovengrens voor hoe groot de grepen en de eigenschappen die vorm mogen maken; leeg gelaten blijven de gewone grenzen.
+Onder {{ui:workspace.shapeDefaults}} kies je met {{ui:workspace.shape}} een vorm en stel je in hoe hij begint als je hem toevoegt: zijn kleur, breedte, lengte en hoogte. De kleur is dezelfde die {{ui:inspector.saveDefaults}} in de eigenschappen van de vorm bewaart. {{ui:workspace.useAppDefaults}} zet de vorm terug naar waarmee de app hem laat beginnen. Vormen met eigen instellingen tonen die onder {{ui:workspace.shapeDetails}}. De waarden gelden voor nieuwe vormen, niet voor die al op de plaat staan. {{ui:workspace.customLimit}} zet een eigen bovengrens voor hoe groot de grepen en de eigenschappen die vorm mogen maken; leeg gelaten blijven de gewone grenzen.
 
 ### Bewaarde geschiedenis
 

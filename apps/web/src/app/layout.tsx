@@ -22,6 +22,7 @@ import "./timeMachineTheme.css";
 import "./loftSvg.css";
 import "./featureGallery.css";
 import "./projectVariables.css";
+import "./drawingDimensions.css";
 import { DiagnoseStrip } from "@/components/DiagnoseStrip";
 import { HtmlSettingsRestore } from "@/components/HtmlSettingsRestore";
 import { PointerKind } from "@/components/PointerKind";

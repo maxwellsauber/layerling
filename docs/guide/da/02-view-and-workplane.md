@@ -41,7 +41,39 @@ Træk i kuben for at dreje visningen rundt, ligesom at trække med højre musekn
 
 ### Visningsbjælken
 
-Ved venstre kant er en smal bjælke. Fra toppen:
+Ved venstre kant sidder en smal bjælke. Alle dens knapper oppefra og ned på én gang; knappen over tabellen udskriver tabellen på ét ark til at have ved computeren, eller gemmer den som PDF:
+
+{{print-table}}
+
+| | Knap | Hvad den gør | Tast |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Hele scenen i visningen | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zoomer til markeringen; uden markering hele scenen | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zoomer et trin ind | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zoomer et trin ud | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Én finger drejer visningen, også på en figur (kun berøringsskærme) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Hvilke håndtag en finger når: alle, flytning, størrelse, drejning eller ingen (kun berøringsskærme) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flad visning uden perspektiv, eller tilbage | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | En anden visning i sit eget vindue |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Rullepaneler, der skubber visningen |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skjuler pladen med gitteret for at se nedefra |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Hvor meget der tegnes omkring modellen: noter, mål, gitter og mere | [[V]] holdt nede viser alt |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Lægger arbejdsplanet på en flade | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | En skitse fra omridset af en flade, du klikker på |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | En skitse fra omridset af markeringen |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Drejer visningen lige ind på arbejdsplanet | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skjuler arbejdsplanet på en flade (kun mens det ligger på en) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Lægger arbejdsplanet tilbage på grundpladen (kun mens det ligger på en flade) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Skærer visningen op for at se ind |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Måler mellem punkter og kanter |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lægger en vinkel med skala mod et hjørne |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Måler en vinkel mellem punkter eller flader |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Sætter en note på designet | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Viser eller skjuler noterne og referencepunkterne | [[Shift]]+[[N]] |
+
+Nogle knapper står kun der, hvor de kan bruges: de to til fingre på en berøringsskærm, den anden visning på en computer, og øjet og pilen for arbejdsplanet, mens det ligger på en flade. Med {{ui:workspace.measureBar}} slået til står målebånd, vinkel, vinkelmåler og snitvisning i en bjælke for sig.
+
+Mere udførligt:
 
 - {{ui:camera.home}} bringer hele scenen tilbage i visningen. Tasten er [[Home]]; [[F]] gør det også, når intet er markeret.
 - {{ui:camera.focusSelection}} zoomer til markeringen ([[F]] eller [[Shift]]+[[F]]); med intet markeret bringer den hele scenen i visningen, som [[F]] gør.
@@ -161,6 +193,8 @@ Det, du tager ud, mangler kun i båndet: kommandosøgningen ([[Ctrl]]+[[K]]) fin
 
 {{ui:workspace.ribbonFold}}, under {{ui:workspace.ribbonGroupShown}} i en gruppes liste, bestemmer, hvad gruppen gør, når vinduet ikke har plads til dem alle. {{ui:workspace.ribbonFoldAuto}} er standard: de mindst brugte grupper foldes sammen først. {{ui:workspace.ribbonFoldAlways}} holder gruppen foldet sammen i sin ene knap, også i et bredt vindue, så den fylder lidt og stadig er lige ved hånden. {{ui:workspace.ribbonFoldKeep}} lader den først folde sammen efter alle de andre. {{ui:workspace.ribbonResetOrder}} nulstiller også dette valg. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} og {{ui:editor.section.surface}} er fire selvstændige grupper: hver kan flyttes, foldes sammen og tages ud for sig.
 
+{{ui:favorites.title}} samler de værktøjer, du bruger mest, fra alle grupper ét sted. Højreklik på en knap i båndet eller en form i biblioteket og vælg {{ui:favorites.add}}; på en tablet holder du den i stedet nede et øjeblik. Stjernen ved en knap i listen ovenfor gør det samme. Favoritterne står som deres egen gruppe ved siden af {{ui:editor.group.file}}. Træk navnet ned i visningen, så svæver de over visningen som en bjælke ligesom målebjælken: den første knap folder den sammen, træk i den knap flytter den, og slippes den over båndet, vender den tilbage dertil. Grebet nederst til højre bestemmer, hvor mange knapper der står ved siden af hinanden, fra én kolonne til én række. Træk en favorit hen på en anden for at ændre rækkefølgen (på en tablet holder du den nede et øjeblik og flytter den så), eller højreklik på den. En favorit bliver, selv når du tager dens knap ud af dens egen gruppe. Alt gemmes i denne browser og kommer med i filen fra {{ui:workspace.exportSettings}}.
+
 ### Udseende: hurtig tilstand
 
 {{ui:workspace.fastMode}} er til langsommere computere. Den slår skygger, kantlinjer på alle former og kameraets inerti fra og tegner kun visningen i skærmopløsning. Dine egne indstillinger gemmes til senere, og de kontakter den overskriver siger {{ui:workspace.offInFastMode}}, mens den er slået til. Mere om hvad der hjælper på en langsom computer står under "Når layerling føles langsom" nedenfor.
@@ -259,7 +293,7 @@ Er gitteret forsvundet, for eksempel fordi en farve blev sat til pladens farve, 
 
 ### Formstandarder
 
-Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens bredde, længde og højde. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
+Under {{ui:workspace.shapeDefaults}} vælger du en form med {{ui:workspace.shape}} og sætter, hvordan den starter, når du tilføjer den: dens farve, bredde, længde og højde. Farven er den samme, som {{ui:inspector.saveDefaults}} gemmer i formens egenskaber. {{ui:workspace.useAppDefaults}} fører formen tilbage til den, appen starter den med. Former med egne indstillinger viser dem under {{ui:workspace.shapeDetails}}. Værdierne gælder nye former, ikke dem der allerede er på pladen. {{ui:workspace.customLimit}} sætter en grænse af din egen for, hvor store håndtagene og egenskaberne må gøre den form; står feltet tomt, bliver de sædvanlige grænser ved.
 
 ### Gemt historik
 

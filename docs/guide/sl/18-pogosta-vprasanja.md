@@ -26,6 +26,12 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 Več: [Prejšnje različice](chapter:datoteke-in-shranjevanje#prejsnje-razlicice)
 
+### Kako na iPhonu ali iPadu shranim varnostno kopijo v mapo?
+
+Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje. Tam izberite »Shrani v Datoteke« in mapo, na primer na iPadu ali v iCloud Drive. Če pakiranje traja dlje, meni odpre šele dotik gumba {{ui:status.backupShareNow}} v sporočilu, ker Safari za to zahteva svež dotik. Če meni zaprete brez shranjevanja, sporočilo ponudi {{ui:status.saveAsDownload}}. Pri prenosu Safari vpraša, ali naj datoteko prenese »na layerling.com«; mišljeno je: z layerling.com.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
+
 ### Katere varnostne datoteke ZIP moram obdržati?
 
 Vsak ZIP iz {{ui:dashboard.backupAll}} vsebuje vse načrte tega brskalnika v tistem trenutku, z njihovimi mapami in vašimi lastnimi oblikami, zato najnovejši sam povrne vse. Starejše datoteke ZIP potrebujete le za načrt, ki ste ga medtem izbrisali, ali za starejše stanje načrta. Obdržati zadnjih nekaj in eno na mesec je povsem dovolj.
@@ -34,7 +40,7 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 
 ### Kako prenesem načrt na drug računalnik ali v drug brskalnik?
 
-V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat.
+V oknu za izvoz ga shrani kot datoteko .lyl in to datoteko na drugem računalniku odpri z začetne strani. Za vse načrte naenkrat uporabi tukaj {{ui:dashboard.backupAll}} in tam {{ui:dashboard.restoreBackup}}; načrti, ki so že tam, se ne dodajo še enkrat. Če ima kopija novejšo različico zasnove, ki je že tu, boste vprašani: {{ui:backupDiffers.replace}} ali {{ui:backupDiffers.copy}}. Tako ostaneta dva računalnika usklajena: na enem {{ui:dashboard.backupAll}}, na drugem {{ui:dashboard.restoreBackup}}.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
@@ -94,6 +100,18 @@ Ker 3D-pogled ni dovolj visok za en stolpec; v dveh noben gumb ne zdrsne pod spo
 
 Več: [Vrstica pogleda](chapter:pogled-in-delovna-ravnina#vrstica-pogleda)
 
+### Moja 3D-miška ni zaznana ali vrti v napačno smer. Kaj lahko naredim?
+
+V Chromu ali Edgeu odpri nastavitve, pod {{ui:workspace.controls}} klikni {{ui:workspace.spaceMouseConnect}} in izberi napravo; to je treba narediti le enkrat. Nekatere 3D-miške brskalnik najde tudi kot igralni krmilnik: layerling jo potem prevzame, takoj ko premakneš pokrovček, brez tega klika. Narobe obrnjeno smer obkljukaj pod gumbom; oba načina si kljukice zapomnita ločeno. Dodatnih gumbov miške program ne uporablja.
+
+Več: [Premikanje](chapter:pogled-in-delovna-ravnina#premikanje)
+
+### Klik na Zgoraj na kocki pogleda zavrti ves moj načrt. Zakaj?
+
+Zgoraj pogled vedno zavrti tako, da je sprednja stran plošče spodaj. Če si prej gledal od zadaj ali od strani, se načrt zato zavrti naokrog. Če želiš, da pogled ostane zavrten, kot je, odpri nastavitve in pod {{ui:workspace.appearance}} vklopi {{ui:workspace.viewCubeKeepsTurn}}: Zgoraj in Spodaj ter tipki [[5]] in [[6]] potem pogledajo naravnost navzdol ali navzgor in obdržijo zasuk, zaokrožen na najbližjo četrtino obrata.
+
+Več: [Videz: pogled](chapter:pogled-in-delovna-ravnina#videz-pogled)
+
 ## Umetna inteligenca
 
 ### Kako najlažje nastavim umetno inteligenco?
@@ -128,7 +146,7 @@ Več: [Antigravity](chapter:ai-z-mcp#antigravity)
 
 ### Kako dobi moja lastna kopija posodobitve?
 
-Če jo zaženeš z bližnjico »Start layerling«, ob vsakem zagonu prenese najnovejšo različico, skupaj s strežnikom MCP. Če jo je zagnalo kaj drugega, na primer umetna inteligenca z `npm run dev`, ostane takšna, kot je: od takrat jo zaganjaj z bližnjico ali prosi umetno inteligenco, naj layerling posodobi (`git pull` in `npm install`) in ga znova zažene. Nato znova zaženi tudi odjemalca umetne inteligence, da vidi nova orodja. Dokler layerling še teče, ga bližnjica le znova odpre: najprej zapri okno »layerling server«. Okno, ki ga odpre bližnjica, pove, ali je posodobil ali zakaj je posodobitev preskočil, na primer ker so se datoteke v mapi spremenile. Datoteke zip iz opomb ob izdaji ne potrebuješ.
+Če jo zaženeš z bližnjico »Start layerling«, ob vsakem zagonu prenese najnovejšo različico, skupaj s strežnikom MCP. Če jo je zagnalo kaj drugega, na primer umetna inteligenca z `npm run dev`, ostane takšna, kot je: od takrat jo zaganjaj z bližnjico ali prosi umetno inteligenco, naj layerling posodobi (`git pull` in `npm install`) in ga znova zažene. Nato znova zaženi tudi odjemalca umetne inteligence, da vidi nova orodja. Dokler layerling še teče, ga bližnjica le znova odpre: najprej zapri okno »layerling server«. Okno, ki ga odpre bližnjica, pove, ali je posodobil ali zakaj je posodobitev preskočil, na primer ker so se datoteke v mapi spremenile. Če želiš obdržati različico in ne posodabljati, ustvari v mapi layerling prazno datoteko z imenom no-update.txt; izbriši jo, da se posodobitve vrnejo. Datoteke zip iz opomb ob izdaji ne potrebuješ.
 
 Več: [Nastavitev](chapter:ai-z-mcp#nastavitev)
 
@@ -163,6 +181,12 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
+
+### Kako velik je lahko načrt?
+
+Ene same številke ni; odvisno je od tega, kje je načrt shranjen. V brskalniku mejo določa brskalnik, ne layerling: Chrome in Edge spletnemu mestu dovolita do 60 % diska, običajno veliko gigabajtov za vse načrte skupaj. En načrt, kot .lyl ali shranjen v enem kosu, je lahko stisnjen do 512 MB in razširjen do 1 GB, ena uvožena mreža pa do približno 3,3 milijona trikotnikov. S strežniško shrambo na lastnem strežniku prav tako 512 MB na načrt. Načrt največkrat poveča zgodovina, saj vsak korak obdrži svoje mreže.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
 ### Moj načrt je prevelik za shranjevanje. Kaj zdaj?
 
@@ -216,15 +240,29 @@ Več: [Preverjanje tiska](chapter:tiskanje#preverjanje-tiska)
 
 ### Kako pravilno uvozim SVG?
 
-SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova.
+SVG pride v načrt kot telo iz skice, visoko 4 mm, njegove točke pa lahko spreminjaš v skicirnem načinu. Pred uvozom v oknu za uvoz vpiši širino v milimetrih; brez številke ohrani svojo velikost. Obrisi, ki se križajo sami s seboj, ne morejo postati telo, zato so izpuščeni in prešteti: v risarskem programu združi prekrivajoče se kose, zapri obrise in uvozi znova. Če se obrisi ne dajo zgraditi v natančno telo, pride SVG kot mreža, in urejevalnik to pove: mreža nima nastavitev polnila in ne {{ui:nameTag.makeLayers}}.
+
+Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
+
+### Kako dobim obris ali silhueto večbarvnega SVG?
+
+Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogoče nastaviti vsem hkrati. Izberite vse njegove dele in kliknite {{ui:camera.sketchFromOutline}} v vrstici pogleda: njihov skupni obris, gledan od zgoraj, postane nova skica, {{ui:sketch.finishSketch}} pa iz nje naredi telo. V njegovih lastnostih {{ui:prop.sketchSilhouette}} izpusti luknje, {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} pa iz njega naredi zunanjo črto. Barvni deli ostanejo, kot so.
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
 ## Zaokrožitve in posnetja
 
+### Kako zaokrožim vogale kvadra ali plošče?
+
+Za nov del vzemi {{ui:shape.roundedBox}} iz {{ui:library.section.basic}} namesto {{ui:shape.box}}. {{ui:prop.cornerFillet}} v lastnostih ali pika na modelu nastavi polmer štirih navpičnih vogalov, ki ostanejo okrogli, ko spremeniš velikost. {{ui:prop.topBottomFillet}} zaokroži tudi zgornje in spodnje robove; za ravno ploščo ga pusti na 0. Pri telesu, ki že obstaja, ga izberi, klikni {{ui:editor.tool.fillet}}, nato {{ui:edge.verticalEdges}}, nastavi velikost in klikni {{ui:edge.apply}}.
+
+Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
+
 ### Zakaj zaokrožitve ni mogoče uporabiti?
 
 Večinoma je za to mesto prevelika: segla bi v sosednje ploskve ali pa se rob krivi tesneje, kot je polmer. Pogosto zadošča milimeter ali dva manj, pri ostrih kotih pa zaokrožitev potrebuje več prostora, kot bi sklepal po polmeru. Če robov ni mogoče zaokrožiti skupaj, jih vzemi manj naenkrat; rob, ki je v napoto, je narisan rdeče. {{ui:edge.findLargest}} poišče velikost namesto tebe.
+
+Za zunanje robove obstaja tudi obvoz: izdelajte preprosto obliko z enakim obrisom in merami, na primer škatlo ali kapsulo, ji posnemite ali zaoblite robove, jo položite natančno čez svoj del, izberite oba in kliknite {{ui:editor.tool.intersect}}. Ostane le tisto, kar imata skupnega, zato vaš del dobi enake robove. Na ta način je mogoče material le odvzemati.
 
 Več: [Posnetje in zaokrožitev robov](chapter:robovi-in-izdolbljenje#posnetje-in-zaokrozitev-robov)
 
@@ -248,9 +286,21 @@ Skupina, ki ji spremeniš velikost, raztegne vse v sebi, kot bi bilo narisano na
 
 Več: [Spreminjanje velikosti skupine: luknje in majhni deli ostanejo](chapter:telesa-in-luknje#spreminjanje-velikosti-skupine-luknje-in-majhni-deli-ostanejo)
 
+### Zakaj moj valj ostane okrogel, ko vlečem eno stran?
+
+Valj ima en sam premer, zato vsaka ročica spremeni obe strani hkrati, ne glede na to, ali je {{ui:inspector.keepProportions}} vklopljeno. Za oval izberi valj in v njegovih lastnostih klikni {{ui:inspector.makeEllipse}}: postane {{ui:shape.ellipse}}, isto telo, ki mu nato dolžino in širino nastaviš posebej. Valja s posnetjem, zaokrožitvijo ali steno ali zasukanega ali združenega v skupino ni mogoče tako spremeniti; zanje že na začetku vzemi {{ui:shape.ellipse}}.
+
+Več: [Nastavitve oblike](chapter:oblike#nastavitve-oblike)
+
 ### Zakaj združevanje v skupino ne uspe ali zakaj ima rezultat vrzeli?
 
 Bodisi kateri od delov ni zaprt, kar sporočilo imenuje, bodisi se dva dela skoraj srečata, a se v resnici ne dotikata. Razdruži skupino, dele natančno poravnaj ali nekoliko spremeni velikost ali položaj in jih znova združi. Zelo goste mreže nad mejo za rezanje uvoženih mrež se sploh ne spojijo.
+
+Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
+
+### Zakaj je pri združevanju v skupino izginil del?
+
+V skupini luknje izrežejo vsako polno telo v njej, ki se ga dotikajo. Del, ki sodi v luknjo, na primer puša v izvrtino, se prav tako izreže, če vse združiš v enem koraku. Skupino znova razdruži s [[Ctrl]]+[[Shift]]+[[G]], najprej združi telo z njegovimi luknjami, nato izberi to skupino skupaj z delom in združi še enkrat. Luknje prve skupine potem režejo samo to, kar je v njej.
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
@@ -272,6 +322,30 @@ Več: [Pogled nazaj: pogled zgodovine](chapter:izbiranje-in-razporejanje#pogled-
 
 Več: [Postavljanje in nastavljanje oblik](chapter:oblike#dodaj-obliko)
 
+### Kako visoko je telo iz skice in kako to spremenim?
+
+Posebnega koraka za vlečenje obrisa navzgor ni. {{ui:sketch.extrude}} določi le, kaj bo nastalo iz obrisa, {{ui:sketch.finishSketch}} pa nato naredi 10 mm visoko telo. Izberi ga in v lastnostih spremeni {{ui:prop.height}}, kot pri vsaki drugi obliki.
+
+Več: [Iz tega narediti telo](chapter:skice#iz-tega-narediti-telo)
+
+### Kako naredim rob okoli imena, kot zamik v LightBurnu?
+
+Izberite besedilo in na vrhu njegovih nastavitev kliknite {{ui:nameTag.makeLayers}}: črke ostanejo zgoraj, pod njimi pa so širše plasti v svojih barvah. Nastavite, koliko vsaka plast sega čez črke, plasti odstranite z **–**, za podlago brez odprtin označite {{ui:nameTag.noHoles}} in po potrebi dodajte {{ui:nameTag.keyring}}. Pri drugih telesih {{ui:editor.tool.offset}} z označeno možnostjo {{ui:offset.sideways}} poveča samo obris, višina pa ostane.
+
+Več: [Plasti in napisi z imenom](chapter:besedilo#plasti-in-napisi-z-imenom)
+
+### Kako dobim enake razmike med deli?
+
+Izberi tri ali več delov, pritisni [[L]] ({{ui:editor.tool.align}}) in ob srednji piki na eni od črt klikni širšo piko s črtico na vsaki strani. Razmik med sosednjimi robovi je potem povsod enak, tudi če so deli različno veliki; prvi in zadnji ostaneta na mestu. Če je izbran tudi ploski kvader, na katerem stojijo, in je v tej smeri daljši od vseh, je enak tudi odmik od njegovih robov. Če želiš en del ponoviti z razmikom, ki ga vtipkaš, uporabi {{ui:editor.tool.array}}.
+
+Več: [Enaki razmiki](chapter:izbiranje-in-razporejanje#enaki-razmiki)
+
+### Kako naredim dno izdolbenega telesa debelejše od njegovih sten?
+
+{{ui:editor.tool.hollow}} da stenam in dnu enako debelino. Telo najprej izdolbi, nato ga izberi in odpri {{ui:faceTool.title}} v skupini {{ui:editor.section.mirrorPattern}}, klikni na notranjo stran dna, izberi {{ui:faceTool.direction.out}}, pusti {{ui:faceTool.inset}} pri 0 in nastavi {{ui:faceTool.depth}} na dodatno debelino, na primer 2 mm za 4 mm debelo dno pod 2 mm debelimi stenami. Nato klikni {{ui:faceTool.apply}}. Zunanje mere ostanejo take, kot so.
+
+Več: [Vlečenje ploskve navzven ali navznoter](chapter:izbiranje-in-razporejanje#vlecenje-ploskve-navzven-ali-navznoter)
+
 ## Tiskanje in izvoz
 
 ### STL, 3MF, OBJ ali STEP: kaj izbrati?
@@ -282,8 +356,10 @@ Več: [Izvoz](chapter:datoteke-in-shranjevanje#izvoz)
 
 ### Kako spravim svoje barve v rezalnik?
 
-Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
+Izvozi 3MF. Vsako telo ohrani svojo barvo, telo, pobarvano z več barvami, pa ima barve na svojih ploskvah. Bambu Studio in OrcaSlicer ob odpiranju vprašata, kako se barve ujemajo s tvojimi filamenti. Vsako telo pride s filamentom svoje barve, ki ga lahko v rezalniku spremeniš; telo z več barvami ima ploskve pobarvane še z njihovimi filamenti, tako da te barve prevzamejo tudi OrcaSlicer in rezalniki, zgrajeni na njem. Okno za izvoz pokaže barve pod {{ui:export.colors.title}}, oštevilčene v vrstnem redu, v katerem jih rezalnik spremeni v filamente 1, 2, 3 …: če pridejo barve v tisku zamenjane, poglej, kateri filament je dobila katera številka. Dve skoraj enaki barvi sta kljub temu dva filamenta; {{ui:export.colors.merge}} ju združi v eno.
 Kateri koli drugi dve barvi združiš pod {{ui:export.colors.combine}}: izberi barvo, ki izgine, in tisto, v katero se spremeni. Tako izgine tudi barva, ki si jo skoraj povsod prebarval, a so njeni zadnji ostanki še vedno postali svoj filament.
+
+Če vaš rezalnik, na primer Creality Print, ne prevzame barv ločenih teles, izberite vse dele, kliknite {{ui:editor.tool.group}}, vklopite {{ui:inspector.multicolor}} ([[Shift+M]]) in znova izvozite v 3MF.
 
 Več: [Barvanje v več barvah](chapter:oblike#barvanje-v-vec-barvah)
 
@@ -298,6 +374,12 @@ Več: [Zračnost tvojega tiskalnika: preizkus ujemanja](chapter:tiskanje#zracnos
 Del sega čez rob plošče ali je višji, kot lahko natisne izbrani tiskalnik. To je samo namig in ga lahko zapreš. V nastavitvah izberi svoj tiskalnik ali prevelik del razreži z orodjem {{ui:editor.tool.split}}.
 
 Več: [Kadar kaj ne ustreza](chapter:tiskanje#kadar-kaj-ne-ustreza)
+
+### Zakaj se luknje na boku natisa zgoraj povesijo?
+
+Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s konico zgoraj se temu izogne, ker vsaka plast leži na tisti pod njo. Za eno luknjo dodaj obliko {{ui:shape.teardrop}}, jo spremeni v luknjo in združi z delom. Za veliko lukenj odpri {{ui:holePattern.title}} in pri {{ui:holePattern.form}} izberi {{ui:holePattern.form.teardrop}}.
+
+Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
 
 ## O programu layerling
 

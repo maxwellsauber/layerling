@@ -39,7 +39,39 @@ A kockát húzva forgathatod a nézetet, pont mint a jobb egérgombos húzással
 
 ### A nézetsáv
 
-A bal szélen egy keskeny sáv van. Felülről lefelé:
+A bal szélen egy keskeny sáv van. Minden gombja fentről lefelé egy pillantással; a táblázat feletti gomb egy lapra nyomtatja a táblázatot, hogy a gép mellett legyen, vagy PDF-be menti:
+
+{{print-table}}
+
+| | Gomb | Mit csinál | Billentyű |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Az egész jelenet a képen | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | A kijelölésre nagyít; kijelölés nélkül az egész jelenetre | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Egy lépéssel nagyít | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Egy lépéssel kicsinyít | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Egy ujj forgatja a nézetet, alakzaton is (csak érintőképernyőn) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Mely fogantyúkat éri el az ujj: mindet, mozgatást, méretet, forgatást vagy egyiket sem (csak érintőképernyőn) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Lapos nézet perspektíva nélkül, vagy vissza | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Második nézet saját ablakban |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Görgetősávok, amelyek tolják a nézetet |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Elrejti a lapot a rácsával, hogy alulról nézhess |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Mennyi rajzolódik a modell köré: jegyzetek, méretek, rács és más | [[V]] nyomva tartva mindent mutat |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | A munkasíkot egy lapra teszi | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Vázlat egy rákattintott lap körvonalából |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Vázlat a kijelölés körvonalából |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | A nézetet egyenesen a munkasíkra fordítja | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Elrejti a lapon lévő munkasíkot (csak amíg lapon van) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | A munkasíkot visszateszi az alaplapra (csak amíg lapon van) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Felvágja a nézetet, hogy belenézhess |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Pontok és élek között mér |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Skálás derékszöget illeszt egy sarokhoz |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Szöget mér pontok vagy lapok között |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Jegyzetet tesz a tervre | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Megjeleníti vagy elrejti a jegyzeteket és a referenciapontokat | [[Shift]]+[[N]] |
+
+Néhány gomb csak ott látszik, ahol használható: a két ujjas gomb érintőképernyőn, a második nézet számítógépen, a munkasík szeme és nyila pedig, amíg lapon fekszik. Bekapcsolt {{ui:workspace.measureBar}} mellett a mérőszalag, a derékszög, a szögmérő és a metszeti nézet külön sávban áll.
+
+Részletesebben:
 
 - A {{ui:camera.home}} az egész jelenetet visszahozza a képbe. A billentyűje a [[Home]]; az [[F]] is ezt teszi, ha nincs semmi kijelölve.
 - A {{ui:camera.focusSelection}} a kijelölésre nagyít ([[F]] vagy [[Shift]]+[[F]]).
@@ -159,6 +191,8 @@ Amit kiveszel, az csak a szalagról hiányzik: a parancskereső ([[Ctrl]]+[[K]])
 
 A(z) {{ui:workspace.ribbonFold}} egy csoport listájában, a(z) {{ui:workspace.ribbonGroupShown}} alatt azt adja meg, mit tegyen a csoport, ha az ablakban nincs hely mindegyiknek. A(z) {{ui:workspace.ribbonFoldAuto}} az alapbeállítás: a legritkábban használt csoportok csukódnak össze először. A(z) {{ui:workspace.ribbonFoldAlways}} széles ablakban is egyetlen gombbá csukva tartja a csoportot, így kevés helyet foglal, mégis kéznél van. A(z) {{ui:workspace.ribbonFoldKeep}} csak az összes többi után csukja össze. A(z) {{ui:workspace.ribbonResetOrder}} ezt a választást is visszaállítja. A(z) {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} és {{ui:editor.section.surface}} négy önálló csoport: mindegyik külön mozgatható, összecsukható és kivehető.
 
+A {{ui:favorites.title}} egy helyre gyűjti a leggyakrabban használt eszközöket bármelyik csoportból. Kattints jobb gombbal a szalag egy gombjára vagy a könyvtár egy alakzatára, és válaszd a {{ui:favorites.add}} pontot; táblagépen ehelyett tartsd rajta egy pillanatig az ujjad. A fenti listában a gomb melletti csillag ugyanezt teszi. A kedvencek saját csoportként állnak a {{ui:editor.group.file}} mellett. Húzd le a nevét a nézetbe, és sávként lebegnek a nézet fölött, mint a mérősáv: az első gombja összecsukja, a gombot húzva mozgatod, és a szalag fölött elengedve visszakerül oda. A jobb alsó fogantyú adja meg, hány gomb áll egymás mellett, egy oszloptól egy sorig. A sorrendet úgy módosítod, hogy egy kedvencet egy másikra húzol (táblagépen egy pillanatig tartsd rajta az ujjad, majd mozgasd), vagy jobb gombbal kattintasz rá. Egy kedvenc akkor is megmarad, ha a gombját kiveszed a saját csoportjából. Minden ebben a böngészőben marad, és a {{ui:workspace.exportSettings}} fájljába is bekerül.
+
 ### Megjelenés: gyors mód
 
 A(z) {{ui:workspace.fastMode}} lassabb számítógépekhez való. Kikapcsolja az árnyékokat, az élvonalakat minden testen és a kamera tehetetlenségét, és a nézetet csak a képernyő felbontásában rajzolja. A saját beállításaid későbbre elmentve maradnak, az általa átvett kapcsolók pedig a(z) {{ui:workspace.offInFastMode}} feliratot mutatják, amíg be van kapcsolva. Hogy mi segít még egy lassú gépen, azt lent, „Ha a layerling lassúnak tűnik” alatt találod.
@@ -257,7 +291,7 @@ Ha a rács eltűnt, például mert a színe a tárgyasztal színére lett állí
 
 ### Alakzatok alapértékei
 
-A(z) {{ui:workspace.shapeDefaults}} alatt kiválasztasz egy alakzatot a(z) {{ui:workspace.shape}} mezőben, és beállítod, mivel indul, amikor hozzáadod: a szélességét, hosszát és magasságát. A(z) {{ui:workspace.useAppDefaults}} visszaállítja az alakzatot azokra az értékekre, amelyekkel az alkalmazás indítja. A saját beállításokkal rendelkező alakzatok ezeket a(z) {{ui:workspace.shapeDetails}} alatt mutatják. Az értékek az új alakzatokra érvényesek, nem a tárgyasztalon már állókra. A(z) {{ui:workspace.customLimit}} saját felső határt szab annak, mekkorára tehetik ezt az alakzatot a fogantyúk és a tulajdonságok; üresen a szokásos határok érvényesek.
+A(z) {{ui:workspace.shapeDefaults}} alatt kiválasztasz egy alakzatot a(z) {{ui:workspace.shape}} mezőben, és beállítod, mivel indul, amikor hozzáadod: a színét, szélességét, hosszát és magasságát. A szín ugyanaz, amelyet a(z) {{ui:inspector.saveDefaults}} ment el az alakzat tulajdonságaiban. A(z) {{ui:workspace.useAppDefaults}} visszaállítja az alakzatot azokra az értékekre, amelyekkel az alkalmazás indítja. A saját beállításokkal rendelkező alakzatok ezeket a(z) {{ui:workspace.shapeDetails}} alatt mutatják. Az értékek az új alakzatokra érvényesek, nem a tárgyasztalon már állókra. A(z) {{ui:workspace.customLimit}} saját felső határt szab annak, mekkorára tehetik ezt az alakzatot a fogantyúk és a tulajdonságok; üresen a szokásos határok érvényesek.
 
 ### Mentett előzmények
 

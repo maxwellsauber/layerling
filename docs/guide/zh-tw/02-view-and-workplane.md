@@ -39,7 +39,39 @@ summary: 在場景中移動、正對著觀察，以及把新形狀放到任何�
 
 ### 檢視列
 
-左側邊緣有一條窄列。由上而下：
+左邊緣有一條窄欄。下面一眼列出它從上到下的全部按鈕；表格上方的按鈕可把表格列印在一張紙上放在電腦旁，或儲存為 PDF：
+
+{{print-table}}
+
+| | 按鈕 | 作用 | 按鍵 |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | 整個場景進入畫面 | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | 縮放到選取的物件；未選取時為整個場景 | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | 放大一步 | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | 縮小一步 | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | 單指旋轉視圖，在形狀上也可以（僅觸控螢幕） |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | 手指能觸及哪些控點：全部、移動、尺寸、旋轉或無（僅觸控螢幕） |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | 無透視的平面視圖，或切回 | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | 在獨立視窗中開啟第二個視圖 |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | 用於平移視圖的捲軸 |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | 隱藏底板及其網格，以便從下方查看 |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | 模型周圍繪製多少內容：註解、尺寸、網格等 | [[V]] 按住顯示全部 |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | 把工作平面放到一個面上 | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | 從點擊的面的輪廓產生草圖 |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | 從選取物件的輪廓產生草圖 |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | 把視圖正對工作平面 | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | 隱藏面上的工作平面（僅當它位於面上時） |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | 把工作平面放回底板（僅當它位於面上時） | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | 剖開視圖查看內部 |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | 測量點和邊之間的距離 |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | 在角上放置帶刻度的直角尺 |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | 測量點或面之間的角度 |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | 在設計上放置註解 | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | 顯示或隱藏註解和參考點 | [[Shift]]+[[N]] |
+
+有些按鈕只在能用的地方出現：觸控螢幕上那兩個手指按鈕、電腦上的第二視圖，以及工作平面位於面上時它的眼睛和箭頭。開啟 {{ui:workspace.measureBar}} 後，捲尺、直角尺、量角器和剖面視圖會放在獨立的一欄中。
+
+詳細說明：
 
 - {{ui:camera.home}} 將整個場景重新帶回畫面。快速鍵是 [[Home]]；沒有選取任何東西時，[[F]] 也可以。
 - {{ui:camera.focusSelection}} 縮放至選取項目（[[F]] 或 [[Shift]]+[[F]]）。
@@ -159,6 +191,8 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 群組清單中 {{ui:workspace.ribbonGroupShown}} 下方的 {{ui:workspace.ribbonFold}} 決定視窗放不下所有群組時這個群組怎麼做。{{ui:workspace.ribbonFoldAuto}} 是預設設定：最少用到的群組先摺疊。{{ui:workspace.ribbonFoldAlways}} 讓這個群組即使在寬視窗中也摺疊成一個按鈕，佔用空間很少，又隨手可用。{{ui:workspace.ribbonFoldKeep}} 讓它在其他所有群組之後才摺疊。{{ui:workspace.ribbonResetOrder}} 也會恢復這項選擇。{{ui:editor.section.mirrorPattern}}、{{ui:editor.section.splitShape}}、{{ui:editor.section.edgesWalls}} 與 {{ui:editor.section.surface}} 是四個獨立的群組：每個都可以單獨移動、摺疊和移除。
 
+{{ui:favorites.title}} 把你最常用的工具從各個分組集中到一處。右鍵點擊功能區的按鈕或形狀庫中的形狀，選擇 {{ui:favorites.add}}；在平板上則改為按住它片刻。上面清單中按鈕旁的星號也能做到同樣的事。收藏作為單獨的分組位於 {{ui:editor.group.file}} 旁邊。把它的名稱向下拖入視圖，收藏就會像測量列一樣作為工具列浮動在視圖上：第一個按鈕將其摺疊，拖動該按鈕可移動它，在功能區上方放開則回到功能區。右下角的把手決定並排放幾個按鈕，從一欄到一列。把一個收藏拖到另一個上即可改變順序（在平板上先按住它片刻，再移動它），也可以右鍵點擊它。即使把按鈕從它原來的分組中移除，收藏仍然保留。所有內容都保存在此瀏覽器中，並寫入 {{ui:workspace.exportSettings}} 的檔案。
+
 ### 外觀：快速模式
 
 {{ui:workspace.fastMode}} 適用於較慢的電腦。它會關閉陰影、所有實體的邊線與相機慣性，並且只以螢幕解析度繪製檢視。你自己的設定會保留供日後使用，開啟期間被它覆寫的開關會顯示 {{ui:workspace.offInFastMode}}。更多有助於慢速電腦的說明，請見下文「layerling 感覺很慢的時候」。
@@ -257,7 +291,7 @@ X 與 [[Esc]] 會關閉視窗；若正在量測，[[Esc]] 會先結束量測。�
 
 ### 形狀預設值
 
-在 {{ui:workspace.shapeDefaults}} 下，你可以用 {{ui:workspace.shape}} 選擇形狀，並設定新增它時的初始狀態：寬度、長度與高度。{{ui:workspace.useAppDefaults}} 會將該形狀還原為應用程式的初始值。有各自設定的形狀會在 {{ui:workspace.shapeDetails}} 下顯示這些設定。這些數值只套用於新形狀，不套用於已經在平台上的形狀。{{ui:workspace.customLimit}} 可為控制點與屬性允許將該形狀做多大設定你自己的上限；留空則維持一般限制。
+在 {{ui:workspace.shapeDefaults}} 下，你可以用 {{ui:workspace.shape}} 選擇形狀，並設定新增它時的初始狀態：顏色、寬度、長度與高度。顏色與形狀屬性中 {{ui:inspector.saveDefaults}} 儲存的相同。{{ui:workspace.useAppDefaults}} 會將該形狀還原為應用程式的初始值。有各自設定的形狀會在 {{ui:workspace.shapeDetails}} 下顯示這些設定。這些數值只套用於新形狀，不套用於已經在平台上的形狀。{{ui:workspace.customLimit}} 可為控制點與屬性允許將該形狀做多大設定你自己的上限；留空則維持一般限制。
 
 ### 儲存的歷史記錄
 

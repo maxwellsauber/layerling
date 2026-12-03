@@ -39,7 +39,39 @@ Si arrastras el cubo, giras la vista, igual que al arrastrar con el botón derec
 
 ### La barra de vista
 
-En el borde izquierdo hay una barra estrecha. De arriba abajo:
+En el borde izquierdo hay una barra estrecha. Todos sus botones, de arriba abajo, de un vistazo; el botón sobre la tabla la imprime en una hoja para tenerla junto al ordenador, o la guarda como PDF:
+
+{{print-table}}
+
+| | Botón | Qué hace | Tecla |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Toda la escena a la vista | [[Inicio]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Acerca a la selección; sin selección, toda la escena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Acerca un paso | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Aleja un paso | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Un dedo gira la vista, también sobre una forma (solo pantallas táctiles) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Qué tiradores alcanza un dedo: todos, mover, tamaño, girar o ninguno (solo pantallas táctiles) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Vista plana sin perspectiva, o de vuelta | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Una segunda vista en su propia ventana |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Barras de desplazamiento que deslizan la vista |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Oculta la placa y su cuadrícula, para mirar desde abajo |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Cuánto se dibuja alrededor del modelo: notas, cotas, cuadrícula y más | [[V]] mantenida lo muestra todo |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Pone el plano de trabajo sobre una cara | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Un boceto del contorno de una cara en la que haces clic |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Un boceto del contorno de la selección |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Gira la vista de frente al plano de trabajo | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Oculta el plano de trabajo sobre una cara (solo mientras está en una) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Devuelve el plano de trabajo a la placa base (solo mientras está en una cara) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Abre la vista en corte para mirar dentro |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mide entre puntos y aristas |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Coloca una escuadra con escala en una esquina |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mide un ángulo entre puntos o caras |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Coloca una nota en el diseño | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Muestra u oculta las notas y los puntos de referencia | [[Mayús]]+[[N]] |
+
+Algunos botones solo aparecen donde se pueden usar: los dos para dedos en una pantalla táctil, la segunda vista en un ordenador, y el ojo y la flecha del plano de trabajo mientras está sobre una cara. Con {{ui:workspace.measureBar}} activado, la cinta métrica, la escuadra, el transportador y la vista en corte están en una barra propia.
+
+Con más detalle:
 
 - {{ui:camera.home}} vuelve a encuadrar toda la escena. La tecla es [[Inicio]]; [[F]] hace lo mismo si no hay nada seleccionado.
 - {{ui:camera.focusSelection}} hace zoom a la selección ([[F]] o [[Mayús]]+[[F]]); si no hay nada seleccionado, encuadra toda la escena, igual que [[F]].
@@ -159,6 +191,8 @@ Lo que quitas solo falta en la cinta: la búsqueda de comandos ([[Ctrl]]+[[K]]) 
 
 {{ui:workspace.ribbonFold}}, bajo {{ui:workspace.ribbonGroupShown}} en la lista de un grupo, decide qué hace el grupo cuando la ventana no tiene sitio para todos. {{ui:workspace.ribbonFoldAuto}} es lo de serie: los grupos menos usados se pliegan primero. {{ui:workspace.ribbonFoldAlways}} mantiene el grupo plegado en su único botón incluso en una ventana ancha, así ocupa poco y sigue a mano. {{ui:workspace.ribbonFoldKeep}} hace que se pliegue solo después de todos los demás. {{ui:workspace.ribbonResetOrder}} restablece también esta elección. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} y {{ui:editor.section.surface}} son cuatro grupos propios: cada uno se mueve, se pliega y se quita por separado.
 
+{{ui:favorites.title}} reúne en un solo sitio las herramientas que más usas, de cualquier grupo. Haz clic derecho en un botón de la cinta o en una forma de la biblioteca y elige {{ui:favorites.add}}; en una tableta, mantenlo pulsado un momento. La estrella junto a un botón en la lista de arriba hace lo mismo. Los favoritos forman un grupo propio junto a {{ui:editor.group.file}}. Arrastra su nombre hacia la vista y flotarán sobre la vista como una barra, igual que la barra de medidas: su primer botón la pliega, arrastrar ese botón la mueve y, soltada sobre la cinta, vuelve a ella. El tirador de la esquina inferior derecha fija cuántos botones van en fila, de una columna a una sola fila. Arrastra un favorito sobre otro para cambiar el orden (en una tableta, mantenlo pulsado un momento y luego muévelo), o haz clic derecho en él. Un favorito se queda aunque quites su botón de su propio grupo. Todo se guarda en este navegador y va en el archivo de {{ui:workspace.exportSettings}}.
+
 ### Aspecto: modo rápido
 
 {{ui:workspace.fastMode}} es para ordenadores más lentos. Desactiva las sombras, las líneas de arista en todos los cuerpos y la inercia de la cámara, y dibuja la vista solo a la resolución de la pantalla. Tus propios ajustes se guardan para más adelante, y mientras está activado, los interruptores que anula indican {{ui:workspace.offInFastMode}}. Más cosas que ayudan en un ordenador lento, en «Cuando layerling va lento», más abajo.
@@ -257,7 +291,7 @@ Si la cuadrícula ha desaparecido, por ejemplo porque se le ha puesto el mismo c
 
 ### Valores iniciales de las formas
 
-En {{ui:workspace.shapeDefaults}} eliges una forma con {{ui:workspace.shape}} y fijas cómo empieza al añadirla: su anchura, su longitud y su altura. {{ui:workspace.useAppDefaults}} devuelve la forma a los valores con los que la crea la aplicación. Las formas con ajustes propios los muestran en {{ui:workspace.shapeDetails}}. Los valores se aplican a las formas nuevas, no a las que ya están en la placa. {{ui:workspace.customLimit}} pone un tope propio a lo grande que pueden hacer esa forma los tiradores y el panel de propiedades; si lo dejas en blanco, se mantienen los límites habituales.
+En {{ui:workspace.shapeDefaults}} eliges una forma con {{ui:workspace.shape}} y fijas cómo empieza al añadirla: su color, su anchura, su longitud y su altura. El color es el mismo que guarda {{ui:inspector.saveDefaults}} en las propiedades de la forma. {{ui:workspace.useAppDefaults}} devuelve la forma a los valores con los que la crea la aplicación. Las formas con ajustes propios los muestran en {{ui:workspace.shapeDetails}}. Los valores se aplican a las formas nuevas, no a las que ya están en la placa. {{ui:workspace.customLimit}} pone un tope propio a lo grande que pueden hacer esa forma los tiradores y el panel de propiedades; si lo dejas en blanco, se mantienen los límites habituales.
 
 ### Historial guardado
 

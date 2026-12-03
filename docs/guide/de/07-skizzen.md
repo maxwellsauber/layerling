@@ -44,8 +44,10 @@ Einen dritten Punkt anklicken, durch den der Bogen laufen soll.
 Punkt anklicken und ziehen, und zwar in die Richtung, in der die Linie weiterlaufen soll, wie mit dem Zeichenstift in Illustrator oder Inkscape.
 => Je weiter du ziehst, desto stärker biegt sie sich.
 => Der Abschnitt zum neuen Punkt biegt sich schon während des Ziehens mit, so dass du siehst, was entsteht.
+=> Nach dem Loslassen biegt sich auch die gestrichelte Linie zum Mauszeiger: Sie zeigt den nächsten Abschnitt so, wie ein Klick ihn zeichnen würde.
 > Du kommst aus Tinkercad und willst nur Punkte anklicken? Nimm die {{ui:sketch.smooth}}.
 > Der erste Abschnitt biegt sich an seinem Anfang nur, wenn du auch am ersten Punkt ziehst. Nur angeklickt, verlässt ihn die Linie gerade; um ihn später zu biegen, wählst du den Punkt mit {{ui:sketch.select}} aus und ziehst an seinem Griff.
+> Ein nur angeklickter Punkt zieht nicht an der Linie: Zwischen zwei angeklickten Punkten bleibt sie gerade, wie in Tinkercad. Seine Griffe werden trotzdem angezeigt, du kannst sie also später biegen.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]
@@ -293,6 +295,8 @@ Du zeichnest zwei Dinge auf dasselbe Blatt:
 - **Der Pfad** als {{ui:sketch.construction}}: Schalte sie ein und zeichne Linien oder Kurven, eine einzige Kette, offen oder geschlossen (eine geschlossene Kette ergibt einen Ring). Der Pfad liegt flach in der Skizzenebene.
 
 Zeichne den Querschnitt an das Ende des Pfades, wo er beginnen soll; der Pfad beginnt an dem Ende, das ihm am nächsten liegt. Klicke dann auf {{ui:sketch.finishSweep}}. Eine Ecke aus geraden Stücken wird eine Gehrung, eine Kurve bleibt glatt, und der Querschnitt bleibt auf der ganzen Strecke aufrecht. Der Körper ist exakt wie ein hochgezogener: Verrundung, Fase und STEP-Export gehen. Fehlt ein geschlossener Umriss oder ein Pfad, oder gibt es mehrere getrennte Pfade, sagt layerling es. Mit {{ui:inspector.editSketch}} gehst du zurück in die Skizze und änderst Querschnitt oder Pfad.
+
+**Ein Querschnitt, der seine Größe ändert: {{ui:sketch.sweepEndSize}}.** Das Feld oben neben dem Menü für die Kante auf dem Pfad sagt, wie groß der Querschnitt am Ende des Pfades ist, in Prozent vom Anfang. 30 läuft dünner aus, für ein Horn, einen Haken oder einen Ast; 150 wird weiter, für einen Trichter oder eine Düse; 100 behält die Größe. Der Querschnitt ändert sich gleichmäßig entlang des Pfades und um seine Mitte, ein rundes Rohr bleibt also mittig auf dem Pfad; liegt seine linke oder rechte Kante auf dem Pfad, bleibt diese Kante dort. Die Wand eines hohlen Querschnitts ändert sich im gleichen Verhältnis. Der Pfad muss offen sein und besteht entweder nur aus geraden Linien, deren Ecken zu Gehrungen werden, oder aus Linien und Kurven, die ohne scharfe Ecke ineinander übergehen. Auf einem Kreisbogen folgt die Größe genau der Länge; auf jeder anderen Kurve kann sie unterwegs etwas voraus- oder nachlaufen, am Ende stimmt sie wieder.
 
 ## Als Kontur bauen
 

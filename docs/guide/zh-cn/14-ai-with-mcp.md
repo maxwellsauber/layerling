@@ -99,7 +99,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_shape_settings` | 给出一种或多种形状的设置项及其单位和限制；AI 在设置之前先查询 |
 | `layerling_create_shape` | 创建形状：长方体、圆柱体、文字（也支持弯曲）、螺纹、齿轮、草图实体以及其他所有形状 |
 | `layerling_import_file` | 像导入窗口一样导入文件：彩色 OBJ 或 3MF 按颜色各成一个实体，含多个对象的 3MF 按对象各成一个实体 |
-| `layerling_add_font` | 为文字添加自己的字体，支持 TrueType、OpenType 或 WOFF 文件；字体保存在浏览器中，设计只保留用到的字母 |
+| `layerling_add_font` | 为文字添加自己的字体，支持 TrueType、OpenType 或 WOFF 文件；字体保存在浏览器中，设计只保留 A 到 Z、a 到 z 以及其他用到的字母 |
 | `layerling_list_fonts` | 列出内置字体和自己的字体，含 id 和名称 |
 | `layerling_import_mesh` | 把三角网格带入设计 |
 | `layerling_update_object` | 修改尺寸、位置、颜色、名称、实体或孔，以及构成形状的其他一切，包括文字的字母边缘 |
@@ -111,7 +111,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_thread_insert` | 在平面上或圆柱、圆管的外侧壁上做出热熔螺纹嵌件的孔（M2 至 M8、1/4-20 或自定义尺寸），事先检查孔旁的壁厚和孔后的深度是否足够；孔仍作为孔与实体分组在一起 |
 | `layerling_magnet_pocket` | 在平面或圆柱、圆管外壁上为圆形磁铁（2 × 1 到 12 × 3 毫米或自定义尺寸）挖槽，下方带较窄的胶槽，检查方式相同，并在此处贴合的零件上正对着挖同样的槽；每个槽都是与零件编组的孔 |
 | `layerling_sweep_sketch` | 沿一条由点构成的路径拉出矩形或圆形截面，成为一个精确实体；闭合路径会形成圆环 |
-| `layerling_push_face` | 把平面推出，或在其中挖出凹槽，可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体 |
+| `layerling_push_face` | 把平面推出，或在其中挖出凹槽，也可同时处理同一实体的多个面（`targetFaces`），可设置距边缘的内缩和圆角半径；新部分是一个与实体分组的草图实体 |
 | `layerling_paint` | 为多色打印给实体的部分表面上自己的颜色（上色）：把面填充到锐利边缘、圆斑，或在平面视图中画的套索；橡皮擦、全部清除；随实体保存，并在 3MF 中写成已上色的面 |
 | `layerling_support_rib` | 在以一条棱边倾斜打印的零件下表面下方立一条薄支撑肋，带一层高的连接桥（支撑肋） |
 | `layerling_stencil_bridges` | 用与板组合在一起、宽度和高度可设的连接桥固定文字穿透的板中会掉出的部分（模板连接桥） |
@@ -137,7 +137,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_apply_edge_treatment` | 对选定的边做倒角或圆角 |
 | `layerling_change_edge_treatment` | 给已有的倒角或圆角换一个尺寸；较新的会重新应用 |
 | `layerling_hollow_object` | 用均匀的壁抽壳实体 |
-| `layerling_cut_out` | 从一个实体中挖出另一个实体使两者配合：零件保留，按间隙放大的副本从另一个实体中减去 |
+| `layerling_cut_out` | 从一个实体中挖出另一个实体使两者配合：零件保留，按间隙放大的副本从另一个实体中减去；使用 `keepBoth` 时零件作为切割形状，实体在原位切成两部分 |
 | `layerling_punch` | 沿 x、y 或 z 把一个实体的轮廓笔直冲穿另一个实体；冲头保留，且不必接触它 |
 | `layerling_offset_object` | 移动实体的所有面以得到配合间隙：放大或缩小实体，或把放大的副本作为孔添加，或只移动侧面 |
 | `layerling_list_faces` | 列出精确实体的面 |
@@ -150,6 +150,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_create_qr_code` | 从文字或网址生成二维码，如同形状库中的 {{ui:shape.qrCode}}——可仅二维码、在底板上凸起或雕刻，可设置纠错级别、宽度、高度、静区，也可按需作为孔；模块小于 0.8 mm 时会发出警告 |
 | `layerling_create_sbc_board` | 放置按实际尺寸的 SBC 主板，如同形状库中的 {{ui:shape.sbcBoard}}——Raspberry Pi 5、4、3 B+、Zero 2 W 或 BIGTREETECH Pi，带孔和接口，可设置边缘接口的间隙和位置，也可作为孔来切割外壳 |
 | `layerling_create_fan` | 放置按实际尺寸的风扇，如同形状库中的 {{ui:shape.fan}}——5015 鼓风机或 30 x 10 轴流风扇；进风口、出风口和螺丝孔可以向外延伸以切穿墙壁 |
+| `layerling_create_folding_handle` | 放置一个折叠提手，如同形状库中的 {{ui:shape.foldingHandle}}：连同支座和销轴一次打印装配完成，可放在面上或嵌入自带的托槽 |
 | `layerling_reference_image` | 像 {{ui:import.referenceImage}} 一样从图片添加参考图片，或移动、旋转、校准（图片上的两个点及其实际距离）、淡化或锁定参考图片——这是一种永远不会被导出或打印的辅助参考；`trace` 将其暗部或亮部变为立在其上的草图实体 |
 | `layerling_measure_section` | 在吸附到轮廓的两点之间的剖切平面上测量——壁厚、间隙、配合 |
 | `layerling_show_overhangs` | 开启或关闭悬垂剖面线，设置角度，并报告每个实体需要支撑的面积 |
@@ -169,7 +170,7 @@ AI 使用与你相同的功能，走的是与你在编辑器中的操作相同�
 | `layerling_remove_notes` | 按 id 删除备注 |
 | `layerling_inspect_errors` | 显示最后一条消息和最后一个错误，以及本次会话的消息和错误 |
 | `layerling_wrap_around_cylinder` | 把平躺的实体（例如 SVG 或文字）包裹到圆柱上，可向外，也可向内作为雕刻 |
-| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0 |
+| `layerling_take_rotation_as_zero` | 把旋转后的网格的当前姿态设为零：实体保持原位，角度为 0；普通的组会在原位重新组合，各部件保留尺寸 |
 | `layerling_texture_surface` | 给实体加上表面纹理：凹槽、滚花、蜂窝或凸点，用于防滑或美观，之后还可以修改或去除 |
 | `layerling_simplify_mesh` | 减少导入网格的三角面数，可缩减到百分比比例或指定三角面数量 |
 | `layerling_make_exact` | 将导入网格转为精确的 CAD 实体：平面、圆柱面、圆锥面、球面和圆环面成为真正的面，边能干净地倒圆角，STEP 也会带上它们 |

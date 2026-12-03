@@ -25,7 +25,11 @@ function report(){
 function validate(){
  const remaining=markers();if(remaining.length)throw Error('Resolve source markers first:\n'+remaining.join('\n'));
  run('git',['diff','--check']);
- run('npm',['run','typecheck']);run('npm',['test']);run('npm',['run','build']);
+ // A full sync runs every CAD fixture. Keep concurrent WASM heaps bounded;
+ // ordinary npm test retains the repository's usual worker policy.
+ const workers=process.env.UPSTREAM_SYNC_TEST_WORKERS??'2';
+ if(!/^(?:[1-9]|[12][0-9]|3[0-2])$/.test(workers))throw Error('UPSTREAM_SYNC_TEST_WORKERS must be an integer from 1 to 32.');
+ run('npm',['run','typecheck']);run('npm',['test','--',`--maxWorkers=${workers}`]);run('npm',['run','build']);
 }
 try{
  if(mode==='report')report();
@@ -46,6 +50,7 @@ try{
   validate();
   run('git',['rerere']);run('git',['add','-A']);
   if(git('diff','--name-only','--diff-filter=U'))throw Error('Unmerged index paths remain.');
+  run('git',['diff','--cached','--check']);
   run('git',['commit','-m','Merge upstream Layerling and preserve Max’s Playground features']);
   console.log('Merge committed locally. Review git show --stat; push the integration branch explicitly.');
  }else throw Error('Usage: node scripts/upstream-sync.mjs [report|start|validate|finish] [upstream/main]');

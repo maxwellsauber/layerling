@@ -26,6 +26,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 Más información: [Versiones anteriores](chapter:files-and-saving#versiones-anteriores)
 
+### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
+
+En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### ¿Qué ZIP de copia de seguridad tengo que guardar?
 
 Cada ZIP de {{ui:dashboard.backupAll}} contiene todos los diseños de este navegador en ese momento, con sus carpetas y tus formas propias, así que el más reciente basta para recuperarlo todo. Los ZIP más antiguos solo hacen falta para un diseño que hayas borrado desde entonces o para un estado anterior de un diseño. Guardar los últimos y uno por mes es más que suficiente.
@@ -34,7 +40,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### ¿Cómo llevo un diseño a otro ordenador o navegador?
 
-Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces.
+Guárdalo como archivo .lyl desde la ventana de exportación y abre ese archivo en el otro ordenador desde la página de inicio. Para todos los diseños a la vez, usa {{ui:dashboard.backupAll}} aquí y {{ui:dashboard.restoreBackup}} allí; los diseños que ya estén no se añaden dos veces. Si la copia tiene una versión más reciente de un diseño que ya está, se te pregunta: {{ui:backupDiffers.replace}} o {{ui:backupDiffers.copy}}. Así dos ordenadores siguen iguales: {{ui:dashboard.backupAll}} en uno, {{ui:dashboard.restoreBackup}} en el otro.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
 
@@ -94,6 +100,18 @@ Porque la vista 3D no es lo bastante alta para una sola columna; en dos, ningún
 
 Más información: [La barra de vista](chapter:view-and-workplane#the-view-bar)
 
+### Mi ratón 3D no se detecta o gira al revés. ¿Qué puedo hacer?
+
+En Chrome o Edge, abre los ajustes, haz clic dentro de {{ui:workspace.controls}} en {{ui:workspace.spaceMouseConnect}} y elige el dispositivo; solo hace falta una vez. A algunos ratones 3D el navegador también los encuentra como un mando de juego: layerling usa entonces el ratón en cuanto mueves la tapa, sin ese clic. Una dirección que va al revés se marca debajo del botón; cada una de las dos formas guarda sus marcas por separado. Los botones adicionales del ratón no se usan.
+
+Más información: [Moverse por la escena](chapter:view-and-workplane#moving-around)
+
+### Al hacer clic en Superior en el cubo de vista, todo mi diseño gira. ¿Por qué?
+
+Superior siempre gira la vista para que el frente de la placa quede abajo. Si antes mirabas desde atrás o desde un lado, el diseño da la vuelta para llegar ahí. Para que la vista se quede girada como está, abre los ajustes y en {{ui:workspace.appearance}} activa {{ui:workspace.viewCubeKeepsTurn}}: Superior e Inferior, y las teclas [[5]] y [[6]], miran entonces recto hacia abajo o hacia arriba y mantienen el giro, redondeado al cuarto de vuelta más cercano.
+
+Más información: [Aspecto: la vista](chapter:view-and-workplane#appearance-the-view)
+
 ## IA
 
 ### ¿Cuál es la forma más fácil de configurar una IA?
@@ -128,7 +146,7 @@ Más información: [Antigravity](chapter:ai-with-mcp#antigravity)
 
 ### ¿Cómo se actualiza mi propia copia?
 
-Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. No necesitas el zip de las notas de la versión.
+Si la inicias con el acceso directo "Start layerling", descarga la versión más reciente cada vez que arranca, incluido el servidor MCP. Si se inició de otra forma, por ejemplo la IA con `npm run dev`, se queda como está: a partir de entonces inicíala con el acceso directo, o pide a la IA que actualice layerling (`git pull` y `npm install`) y lo vuelva a iniciar. Después reinicia también el cliente de IA para que vea las herramientas nuevas. Mientras layerling sigue en marcha, el acceso directo solo lo vuelve a abrir: cierra primero la ventana "layerling server". La ventana que abre el acceso directo dice si se actualizó o por qué se saltó la actualización, por ejemplo porque se cambiaron archivos de la carpeta. Si quieres conservar la versión y no actualizar, crea en la carpeta de layerling un archivo vacío llamado no-update.txt; bórralo para volver a recibir actualizaciones. No necesitas el zip de las notas de la versión.
 
 Más información: [Configuración](chapter:ai-with-mcp#configuracion)
 
@@ -163,6 +181,12 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
+
+### ¿Qué tamaño puede tener un diseño?
+
+No hay un único número; depende de dónde se guarde el diseño. En el navegador, el límite lo pone el navegador, no layerling: Chrome y Edge dejan a un sitio usar hasta el 60 % del disco, normalmente muchos gigabytes para todos tus diseños juntos. Un diseño, como .lyl o guardado de una pieza, puede ocupar hasta 512 MB comprimido y 1 GB descomprimido, y una malla importada hasta unos 3,3 millones de triángulos. Con almacenamiento en tu propio servidor, también 512 MB por diseño. Lo que más agranda un diseño suele ser su historial, porque cada paso guarda sus mallas.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#hacer-copias-de-seguridad-y-compartir)
 
 ### Mi diseño es demasiado grande para guardarlo. ¿Y ahora qué?
 
@@ -216,15 +240,29 @@ Más información: [Comprobar la impresión](chapter:printing#comprobar-la-impre
 
 ### ¿Cómo importo bien un SVG?
 
-Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar.
+Un SVG entra como cuerpo de boceto, de 4 mm de alto, y sus puntos se pueden cambiar en el modo de boceto. Escribe la anchura en milímetros en la ventana de importación antes de importar; sin un número, conserva su propio tamaño. Los contornos que se cruzan consigo mismos no pueden convertirse en un sólido: se dejan fuera y se cuentan. Une en el programa de dibujo las partes que se solapan, cierra los contornos y vuelve a importar. Si los contornos no se pueden construir como un cuerpo exacto, el SVG entra como malla y el editor lo dice: una malla no tiene ajustes de relleno ni {{ui:nameTag.makeLayers}}.
+
+Más información: [Importar](chapter:files-and-saving#importar)
+
+### ¿Cómo obtengo el contorno o la silueta de un SVG de varios colores?
+
+Un SVG de varios colores entra como un cuerpo por color, así que su relleno no se puede ajustar para todos a la vez. Selecciona todas sus partes y haz clic en {{ui:camera.sketchFromOutline}} en la barra de vista: su contorno conjunto visto desde arriba se convierte en un boceto nuevo, y {{ui:sketch.finishSketch}} lo convierte en un cuerpo. En sus propiedades, {{ui:prop.sketchSilhouette}} deja fuera los agujeros y {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} lo convierte en una línea exterior. Las partes de color se quedan como están.
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
 ## Redondeos y chaflanes
 
+### ¿Cómo redondeo las esquinas de una caja o una placa?
+
+Para una pieza nueva, toma {{ui:shape.roundedBox}} de {{ui:library.section.basic}} en lugar de {{ui:shape.box}}. {{ui:prop.cornerFillet}} en sus propiedades, o el punto sobre el modelo, fija el radio de las cuatro esquinas verticales, y siguen redondas cuando cambias el tamaño. {{ui:prop.topBottomFillet}} redondea también las aristas de arriba y de abajo; déjalo en 0 para una placa plana. En un cuerpo que ya existe, selecciónalo, haz clic en {{ui:editor.tool.fillet}}, luego en {{ui:edge.verticalEdges}}, ajusta el tamaño y haz clic en {{ui:edge.apply}}.
+
+Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
+
 ### ¿Por qué no se puede aplicar un redondeo?
 
 Casi siempre es demasiado grande para ese sitio: invadiría las caras vecinas, o la arista se curva más de lo que permite el radio. A menudo basta con uno o dos milímetros menos, y en los ángulos agudos un redondeo necesita más espacio del que su radio hace pensar. Si las aristas no se pueden redondear juntas, coge menos a la vez; la arista que estorba se dibuja en rojo. {{ui:edge.findLargest}} busca el tamaño por ti.
+
+Para las aristas exteriores hay además un rodeo: crea una forma sencilla con el mismo contorno y las mismas medidas, como una caja o una cápsula, achaflánala o redondéala, colócala exactamente sobre tu pieza, selecciona ambas y haz clic en {{ui:editor.tool.intersect}}. Solo queda lo que ambas comparten, así tu pieza recibe las mismas aristas. De este modo solo se puede quitar material.
 
 Más información: [Achaflanar y redondear aristas](chapter:edges-and-hollowing#achaflanar-y-redondear-aristas)
 
@@ -248,9 +286,21 @@ Un grupo al que se le cambia el tamaño estira todo lo que contiene, como si est
 
 Más información: [Cambiar el tamaño de un grupo: mantener orificios y piezas pequeñas](chapter:solids-and-holes#cambiar-el-tamano-de-un-grupo-mantener-orificios-y-piezas-pequenas)
 
+### ¿Por qué mi cilindro sigue redondo cuando tiro de un lado?
+
+Un cilindro tiene un solo diámetro, así que cada tirador cambia los dos lados a la vez, esté {{ui:inspector.keepProportions}} activado o no. Para un óvalo, selecciona el cilindro y haz clic en {{ui:inspector.makeEllipse}} en sus propiedades: se convierte en una {{ui:shape.ellipse}}, el mismo cuerpo, cuyo largo y ancho ajustas luego por separado. Un cilindro con chaflán, redondeo o pared, o uno girado o agrupado, no se puede cambiar así; para esos usa la {{ui:shape.ellipse}} desde el principio.
+
+Más información: [Los ajustes de la forma](chapter:shapes#los-ajustes-de-la-forma)
+
 ### ¿Por qué falla la agrupación, o por qué el resultado tiene huecos?
 
 O bien una pieza no está cerrada, y el mensaje dice cuál, o bien dos piezas casi se encuentran sin llegar a tocarse. Desagrupa, alinea las piezas con exactitud o cambia un poco un tamaño o una posición, y vuelve a agrupar. Las mallas muy densas que superan el límite para cortar mallas importadas no se unen en absoluto.
+
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
+
+### ¿Por qué ha desaparecido una pieza al agrupar?
+
+En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Shift]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
@@ -272,6 +322,30 @@ Más información: [Mirar atrás: la vista del historial](chapter:select-and-arr
 
 Más información: [Colocar y ajustar formas](chapter:shapes#anadir-una-forma)
 
+### ¿Qué altura tiene un cuerpo hecho a partir de un boceto y cómo la cambio?
+
+No hay un paso aparte para estirar el contorno hacia arriba. {{ui:sketch.extrude}} solo indica en qué se convertirá el contorno, y {{ui:sketch.finishSketch}} crea entonces el cuerpo con 10 mm de altura. Selecciónalo y cambia {{ui:prop.height}} en sus propiedades, como con cualquier otra forma.
+
+Más información: [Convertirlo en un cuerpo](chapter:sketches#convertirlo-en-un-cuerpo)
+
+### ¿Cómo pongo un borde alrededor de un nombre, como un desplazamiento en LightBurn?
+
+Selecciona el texto y haz clic en {{ui:nameTag.makeLayers}} en la parte superior de sus ajustes: las letras quedan arriba y debajo hay capas más anchas con colores propios. Ajusta cuánto sobresale cada capa de las letras, quita capas con **–**, marca {{ui:nameTag.noHoles}} para una base sin aberturas y añade {{ui:nameTag.keyring}} si lo necesitas. En otros cuerpos, {{ui:editor.tool.offset}} con {{ui:offset.sideways}} marcado solo agranda el contorno y mantiene la altura.
+
+Más información: [Capas y placas con nombre](chapter:text#capas-y-placas-con-nombre)
+
+### ¿Cómo consigo el mismo espacio entre mis piezas?
+
+Selecciona tres piezas o más, pulsa [[L]] ({{ui:editor.tool.align}}) y haz clic en el punto más ancho con una raya a cada lado, junto al punto central de una línea. El espacio entre bordes contiguos queda igual en todas partes, aunque las piezas tengan tamaños distintos; la primera y la última no se mueven. Si también está seleccionada la caja plana sobre la que se apoyan y es más larga que todas en esa dirección, la distancia a sus bordes es la misma. Para repetir una pieza con una separación que escribes tú, usa {{ui:editor.tool.array}}.
+
+Más información: [Espaciado igual](chapter:select-and-arrange#espaciado-igual)
+
+### ¿Cómo hago que el fondo de un cuerpo vaciado sea más grueso que sus paredes?
+
+{{ui:editor.tool.hollow}} da a las paredes y al fondo el mismo grosor. Primero vacía el cuerpo, luego selecciónalo y abre {{ui:faceTool.title}} en el grupo {{ui:editor.section.mirrorPattern}}, haz clic en el interior del fondo, elige {{ui:faceTool.direction.out}}, deja {{ui:faceTool.inset}} en 0 y pon {{ui:faceTool.depth}} en el grosor adicional, por ejemplo 2 mm para un fondo de 4 mm bajo paredes de 2 mm. Después haz clic en {{ui:faceTool.apply}}. El tamaño exterior se mantiene como estaba.
+
+Más información: [Empujar una cara hacia fuera o hacia dentro](chapter:select-and-arrange#empujar-una-cara-hacia-fuera-o-hacia-dentro)
+
 ## Impresión y exportación
 
 ### STL, 3MF, OBJ o STEP: ¿cuál elijo?
@@ -282,8 +356,10 @@ Más información: [Exportar](chapter:files-and-saving#exportar)
 
 ### ¿Cómo llegan mis colores al laminador?
 
-Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
+Exporta en 3MF. Cada cuerpo conserva su color, y un cuerpo pintado de varios colores lleva la pintura en sus caras. Al abrirlo, Bambu Studio y OrcaSlicer preguntan cómo se asignan los colores a tus filamentos. Cada cuerpo llega con el filamento de su color, que puedes cambiar en el laminador; un cuerpo de varios colores tiene además sus caras pintadas con sus filamentos, de modo que OrcaSlicer y los laminadores basados en él también toman esos colores. La ventana de exportación muestra los colores en {{ui:export.colors.title}}, numerados en el orden en que el laminador los convierte en los filamentos 1, 2, 3 …: si en la impresión salen colores cambiados, mira qué filamento recibió cada número. Dos colores casi iguales siguen siendo dos filamentos; {{ui:export.colors.merge}} los une en uno.
 Otros dos cualesquiera se unen en {{ui:export.colors.combine}}: elige el color que desaparece y el color en que se convierte. Así también desaparece un color que pintaste encima casi en todas partes y cuyos últimos restos seguían siendo un filamento propio.
+
+Si tu laminador, por ejemplo Creality Print, no toma los colores de cuerpos separados, selecciona todas las piezas, haz clic en {{ui:editor.tool.group}}, activa {{ui:inspector.multicolor}} ([[Shift+M]]) y vuelve a exportar en 3MF.
 
 Más información: [Pintar en varios colores](chapter:shapes#pintar-en-varios-colores)
 
@@ -298,6 +374,12 @@ Más información: [La holgura de tu impresora: la prueba de ajuste](chapter:pri
 La pieza sobresale del borde de la placa o es más alta de lo que puede construir la impresora que has elegido. Es solo un aviso y se puede cerrar. Elige tu impresora en los ajustes, o corta una pieza demasiado grande con {{ui:editor.tool.split}}.
 
 Más información: [Cuando algo no cabe](chapter:printing#cuando-algo-no-cabe)
+
+### ¿Por qué se descuelgan por arriba los agujeros laterales al imprimir?
+
+Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descuelga. Un agujero con punta arriba lo evita, porque cada capa se apoya en la de abajo. Para un solo agujero, añade la forma {{ui:shape.teardrop}}, conviértela en agujero y agrúpala con la pieza. Para muchos, abre {{ui:holePattern.title}} y elige {{ui:holePattern.form.teardrop}} en {{ui:holePattern.form}}.
+
+Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
 
 ## Sobre layerling
 

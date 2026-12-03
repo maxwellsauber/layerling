@@ -44,8 +44,10 @@ Click a third point the arc runs through.
 Click a point and drag in the direction the line should carry on, as with the pen tool in Illustrator or Inkscape.
 => The further you drag, the more it bends.
 => The stretch to the new point bends along while you drag, so you see what you get.
+=> After you let go, the dashed line to the pointer bends too: it shows the next stretch as a click would draw it.
 > Coming from Tinkercad and just want to click points? Take the {{ui:sketch.smooth}}.
 > The first stretch only bends at its start if you drag at the first point too. Just clicked, the line leaves that point straight; to bend it later, select the point with {{ui:sketch.select}} and drag its handle.
+> A point you only click pulls nothing: between two clicked points the line stays straight, as in Tinkercad. Its handles are still shown, so you can bend it later.
 :::
 
 ::: icon=smooth {{ui:sketch.smooth}} | [[3]]
@@ -293,6 +295,8 @@ You draw two things on the same sheet:
 - **The path** as a {{ui:sketch.construction}}: switch it on and draw lines or curves, one chain, open or closed (a closed chain gives a ring). The path lies flat in the sketch plane.
 
 Draw the section near the end of the path where it should start; the path starts at the end nearest to it. Then click {{ui:sketch.finishSweep}}. A corner of straight pieces becomes a mitre, a curve stays smooth, and the section stays upright all the way. The body is exact, like an extruded one: fillet, chamfer and the STEP export work on it. If a closed outline or a path is missing, or there are several separate paths, layerling says so. With {{ui:inspector.editSketch}} you can return to the sketch and change the section or the path.
+
+**A section that changes size: {{ui:sketch.sweepEndSize}}.** The field at the top, beside the menu for the edge on the path, says how large the section is at the end of the path, in percent of its start. 30 runs out thinner, for a horn, a hook or a branch; 150 widens, for a funnel or a nozzle; 100 keeps its size. The section changes evenly along the path and about its middle, so a round tube stays centred on its path; with its left or right edge on the path, that edge stays there. The wall of a hollow section changes in the same proportion. The path has to be open and is either made of straight lines only, whose corners become mitres, or of lines and curves that join without a sharp corner. Along an arc the size goes exactly by the length; along any other curve it can run slightly ahead or behind in between, and it is right again at the end.
 
 ## Building as a stroke
 

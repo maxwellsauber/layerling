@@ -1,6 +1,59 @@
 # Synchronizing Max's Playground with upstream Layerling
 
-## Current integration: 2026-11-29
+## Current integration: 2026-12-03
+
+- Integration branch: `integration/upstream-20261203T132727`.
+- Reviewed and pushed checkpoint: `7fd4bbd2eb4559201d423a3df7a83e3d92755e54`.
+- Pushed backup: `backup/pre-upstream-20261203-checkpoint` at that checkpoint.
+- Incoming upstream: `0d6c197418c0c135944398940aea9e778c5490b4` (1.191.0).
+- Merge base: `1a77182464239287f8854a2ebaba2929f2048c0e` (1.182.1).
+- Divergence before integration: 14 local and 346 incoming commits. The prior
+  integration's recorded ancestry avoided the earlier content-base repair.
+- The existing sync script created the integration branch and started the merge;
+  rerere remains enabled, with automatic staging disabled. There were 42
+  conflicted paths. Translation conflict blocks were combined only after
+  verifying their key sets were disjoint. An identical Brazilian Portuguese
+  duplicate introduced by an automatic merge was removed without losing text.
+- Max's Playground branding, custom styles, feature gallery and documentation
+  remain. Worker task types include both the custom terrain/shadowbox tasks and
+  the new mesh-offset, overhang and mold-analysis tasks.
+- Persistent sketch constraints, variable dimensions, associative mirror/offset
+  references and sketch text coexist with upstream's curve-handle repair,
+  dangling-line filtering, small-selection resize and swept-section end size.
+  The inspector retains variable bindings with new mixed-value/percent editing.
+- Custom SVG lofts retain their boundary-preserving cap triangulation; ordinary
+  sections use upstream's new closed-cap implementation. Native lids keep the
+  new sloped sliding-lid path and hinge work, with assembly placement preserved
+  for the shadowbox. These adapters keep the default native-tool behavior.
+- Project serialization retains custom validation, variables, references, frame
+  assets and shadowbox recipes, with upstream font repair and text/font coverage.
+- 3MF keeps custom registered assemblies and upstream per-colour materials and
+  paint ordering. Assembly IDs are allocated after all body/material resources.
+- All 38 recorded custom generator/inspector modules match the checkpoint
+  byte-for-byte. Existing clip, rail, corner-block, backing, stand and shadowbox
+  geometry settings were not retuned for the integration.
+- Dependencies now follow the incoming lockfile: brepjs 20.29.0 and occt-wasm
+  5.24.1. Installation used a writable temporary npm cache; no cache ownership or
+  global permission changes were made. Graphite CSS was regenerated from the
+  reconciled stylesheet; guide and runtime/font assets regenerate through build.
+- Incoming bit-exact hole-fill/vase fingerprint tests failed on this Mac under
+  both Node 22 and Node 26; the hole-fill failure was reproduced with untouched
+  upstream sources. Test-only fingerprints now canonicalize signed zero and
+  sub-nanometre coordinates. Golden values were independently regenerated using
+  the pre-optimization hole filler at 1.182.1 and vase implementation before
+  `3419d82c4`; all optimized answers agree. Counts, topology and triangle order
+  remain exact; production geometry was not changed to satisfy fingerprints.
+- The three custom catalogue entries now explicitly start unlocked and visible,
+  matching upstream's compact-shape contract. Registered 3MF assemblies have a
+  regression assertion for unique resource IDs with multiple colour groups.
+- Baseline before integration: typecheck, all 8,219 tests across 860 files and
+  production build passed. Post-integration validation is recorded below.
+- Source resolutions are complete; staging, rerere recording, merge commit and
+  push remain a final Terminal step because this session cannot write `.git`.
+
+## Previous integration: 2026-11-29
+
+Historical record: completed as merge commit `007ef8b1c65375c1604f76c7bad5b7eb73d62711`. The pending steps below describe that earlier session. Use the December 3 finalization block for the current merge.
 
 - Integration branch: `integration/upstream-nov29`.
 - Preserved checkpoint: `506a8dea81653e62ed15ede0d8f2f99577931253`.
@@ -100,7 +153,11 @@ node scripts/upstream-sync.mjs validate
 node scripts/upstream-sync.mjs finish
 ```
 
-`finish` validates again, records rerere, stages, and creates the merge commit.
+Full synchronization validation caps Vitest at two workers to bound concurrent
+CAD/WASM memory use; ordinary `npm test` is unchanged. Override when appropriate
+with `UPSTREAM_SYNC_TEST_WORKERS=1` (or another integer from 1 to 32).
+
+`finish` validates again, records rerere, stages, checks staged whitespace, and creates the merge commit.
 It deliberately stops on any failed check. It does not push or switch back to
 another branch. After reviewing the commit:
 
@@ -113,7 +170,7 @@ Keep feature files modular, keep generated changes separate from hand edits,
 and make actual merge commits instead of copying upstream trees into a local
 commit. These reduce both repeated conflicts and the context an agent needs.
 
-## Restricted sessions and this merge's last Terminal step
+## November 29 restricted-session steps (historical)
 
 Source editing is allowed in this session, but `.git` writes and one protected
 instruction directory (`.agents/`) are not. All source conflicts can be resolved
@@ -143,7 +200,7 @@ git status --short
 Then review and push the integration branch with the commands above. No reset,
 force push, rebase or upstream-branch modification is needed.
 
-## Validation record
+## November 29 validation record
 
 - Production build (`npm run build`): passed after the final plate-position adapter fix.
 - Typecheck (`npm run typecheck`): passed; production build also performed its type check.
@@ -167,3 +224,47 @@ force push, rebase or upstream-branch modification is needed.
   The user staged all resolutions; zero unmerged index paths remain. The merge
   commit is still pending. OCCT BREP fixtures retain their generated spacing
   through a `.gitattributes` whitespace exemption.
+
+
+## December 3 validation and finalization
+
+Validation completed successfully with `node scripts/upstream-sync.mjs validate`:
+
+- Typecheck: passed.
+- Full unit suite: **989 files, 9,279 tests passed**, with two workers.
+- Production build: passed, including runtime/font copies and **442 guide pages**.
+- Graphite stylesheet regeneration: passed.
+- Source whitespace and conflict-marker checks: clean.
+- Custom-source preservation: all 38 recorded modules match the pushed checkpoint.
+- The first full pass exposed the catalogue contract and platform-sensitive
+  fingerprint issues described above. After fixing them, a subsequent run had
+  three wall-clock timeouts; all 38 tests in those files passed on an isolated
+  rerun. The final complete two-worker validation had no failures or timeouts.
+- No temporary files or untracked build output remain in the repository.
+- The final Terminal run repeated validation successfully and recorded rerere.
+  Its staged-whitespace gate caught one upstream extra blank line at the end of
+  `tests/unit/ag7LayerCheck.test.ts`; the source EOF has been normalized. Restage
+  that file and this record, then recheck staged whitespace before committing.
+  No executable test content changed, so the validated results remain applicable.
+- Git still lists 42 unmerged index paths because this session cannot stage;
+  their source contents are resolved. The merge commit and integration-branch
+  push are pending the Terminal block below. Checkpoint and dated backup pushes
+  were verified on origin before resolving the merge.
+
+Run from the repository root:
+
+```sh
+(
+set -e
+cd /Users/max/Desktop/layerling-git
+node scripts/upstream-sync.mjs finish
+git --no-pager show --no-patch --oneline HEAD
+git push -u origin HEAD
+git status --short
+)
+```
+
+`finish` repeats the complete validation, records rerere, stages the resolved
+files and creates the actual merge commit. The source files can be resolved
+while the index still lists `UU`; that does not mean their content needs resolving
+again. This branch is not promoted to another branch automatically.

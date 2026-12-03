@@ -26,6 +26,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 
 Mehr dazu: [Frühere Fassungen](chapter:dateien-und-speichern#fruehere-fassungen)
 
+### Wie sichere ich auf iPhone oder iPad in einen Ordner?
+
+Auf iPhone und iPad gibt {{ui:dashboard.backupAll}} die ZIP-Datei an das Teilen-Menü. Wähle dort „In Dateien sichern“ und einen Ordner, etwa auf dem iPad oder in iCloud Drive. Dauert das Packen länger, öffnet erst ein Tipp auf {{ui:status.backupShareNow}} in der Meldung das Menü, denn Safari verlangt dafür einen frischen Tipp. Schließt du das Menü, ohne zu sichern, bietet die Meldung {{ui:status.saveAsDownload}} an. Als Download fragt Safari „… auf layerling.com laden?“; gemeint ist: von layerling.com herunterladen.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
+
 ### Welche Sicherungs-ZIPs muss ich aufheben?
 
 Jede ZIP aus {{ui:dashboard.backupAll}} enthält alle Entwürfe dieses Browsers zu diesem Zeitpunkt, mit ihren Ordnern und deinen eigenen Formen; die neueste allein holt also alles zurück. Ältere ZIPs braucht man nur für einen Entwurf, den du seitdem gelöscht hast, oder für einen älteren Stand eines Entwurfs. Die letzten paar und eine pro Monat aufzuheben, reicht reichlich.
@@ -34,7 +40,7 @@ Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-w
 
 ### Wie bekomme ich einen Entwurf auf einen anderen Rechner oder in einen anderen Browser?
 
-Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt.
+Speichere ihn im Exportfenster als .lyl-Datei und öffne diese Datei auf dem anderen Rechner von der Startseite aus. Für alle Entwürfe auf einmal: hier {{ui:dashboard.backupAll}}, dort {{ui:dashboard.restoreBackup}}; Entwürfe, die schon da sind, kommen nicht doppelt. Hat die Sicherung von einem schon vorhandenen Entwurf eine neuere Fassung, wirst du gefragt: {{ui:backupDiffers.replace}} oder {{ui:backupDiffers.copy}}. So bleiben zwei Rechner auf demselben Stand: auf dem einen {{ui:dashboard.backupAll}}, auf dem anderen {{ui:dashboard.restoreBackup}}.
 
 Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 
@@ -94,6 +100,18 @@ Weil die 3D-Ansicht für eine Spalte nicht hoch genug ist; in zwei Spalten rutsc
 
 Mehr dazu: [Die Ansichtsleiste](chapter:ansicht-und-arbeitsebene#die-ansichtsleiste)
 
+### Meine 3D-Maus wird nicht erkannt oder dreht falsch herum. Was kann ich tun?
+
+Klicke in Chrome oder Edge in den Einstellungen unter {{ui:workspace.controls}} auf {{ui:workspace.spaceMouseConnect}} und wähle das Gerät; das ist nur einmal nötig. Manche 3D-Mäuse findet der Browser auch als Spielcontroller: Dann nimmt layerling die Maus auf, sobald du die Kappe bewegst, ohne diesen Klick. Eine verkehrte Richtung hakst du unter dem Knopf an; beide Wege merken sich ihre Haken getrennt. Die Zusatztasten der Maus werden nicht ausgewertet.
+
+Mehr dazu: [Sich bewegen](chapter:ansicht-und-arbeitsebene#sich-bewegen)
+
+### Ein Klick auf Oben im Ansichtswürfel dreht meinen ganzen Entwurf. Warum?
+
+Oben dreht die Ansicht immer so, dass die Vorderseite der Platte unten liegt. Hast du vorher von hinten oder von der Seite geschaut, schwenkt der Entwurf dafür herum. Soll die Ansicht so gedreht bleiben, wie sie steht, öffne die Einstellungen und schalte unter {{ui:workspace.appearance}} {{ui:workspace.viewCubeKeepsTurn}} ein: Oben und Unten, auch die Tasten [[5]] und [[6]], schauen dann gerade hinunter oder hinauf und behalten die Drehung, auf die nächste Vierteldrehung gerundet.
+
+Mehr dazu: [Darstellung: die Ansicht](chapter:ansicht-und-arbeitsebene#darstellung-die-ansicht)
+
 ## KI
 
 ### Wie richte ich eine KI am einfachsten ein?
@@ -128,7 +146,7 @@ Mehr dazu: [Antigravity](chapter:ki-mit-mcp#antigravity)
 
 ### Wie bekommt meine eigene Kopie Updates?
 
-Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
+Startest du sie über die Verknüpfung „Start layerling“, holt sie bei jedem Start die neueste Version, samt MCP-Server. Wurde sie anders gestartet, etwa von der KI mit `npm run dev`, bleibt sie, wie sie ist: Starte sie dann künftig über die Verknüpfung, oder bitte die KI, layerling zu aktualisieren (`git pull` und `npm install`) und neu zu starten. Starte danach auch den KI-Client neu, damit er neue Werkzeuge sieht. Läuft layerling noch, öffnet die Verknüpfung es nur wieder: Schließe zuerst das Fenster „layerling server“. Das Fenster, das die Verknüpfung öffnet, sagt, ob es aktualisiert hat oder warum es das Update übersprungen hat, etwa weil Dateien im Ordner geändert wurden. Willst du die Version behalten und nicht aktualisieren, lege im layerling-Ordner eine leere Datei namens no-update.txt an; löschst du sie, kommen die Updates wieder. Die ZIP-Datei aus den Versionshinweisen brauchst du nicht.
 
 Mehr dazu: [Einrichten](chapter:ki-mit-mcp#einrichten)
 
@@ -163,6 +181,12 @@ Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-da
 Dann ist der Speicher des Browsers für layerling.com beschädigt: Er lehnt jedes Schreiben ab, obwohl Platz frei ist, und weder das Löschen von Entwürfen noch ein Update hilft. Sichere zuerst deine Entwürfe: diesen über den Export als .lyl, die anderen mit {{ui:dashboard.backupAll}} auf der Startseite. Lösche dann in den Einstellungen des Browsers die Websitedaten von layerling.com (in Chrome unter `chrome://settings/content/all`; das gilt auch für die installierte App), öffne layerling wieder und hole alles mit {{ui:dashboard.restoreBackup}} zurück. Kommt die Meldung wieder, sieh nach, wie viel Platz auf der Festplatte noch frei ist.
 
 Mehr dazu: [Deine Daten, deine Sicherung](chapter:dateien-und-speichern#deine-daten-deine-sicherung)
+
+### Wie groß darf ein Entwurf sein?
+
+Eine einzige Zahl gibt es nicht; es kommt darauf an, wo der Entwurf liegt. Im Browser setzt der Browser die Grenze, nicht layerling: Chrome und Edge geben einer Seite bis zu 60 % der Festplatte, meist viele Gigabyte für alle Entwürfe zusammen. Ein einzelner Entwurf, als .lyl oder in einem Stück gespeichert, darf gepackt bis 512 MB und entpackt bis 1 GB groß sein, ein einzelnes importiertes Netz bis rund 3,3 Millionen Dreiecke. Mit Serverspeicher auf deinem eigenen Server sind es ebenfalls 512 MB je Entwurf. Groß wird ein Entwurf meist durch seinen Verlauf, denn jeder Schritt behält seine Netze.
+
+Mehr dazu: [Sichern und Weitergeben](chapter:dateien-und-speichern#sichern-und-weitergeben)
 
 ### Mein Entwurf ist zu groß zum Speichern. Was nun?
 
@@ -216,15 +240,29 @@ Mehr dazu: [Druck prüfen](chapter:drucken#druck-pruefen)
 
 ### Wie importiere ich eine SVG richtig?
 
-Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut.
+Eine SVG kommt als Skizzenkörper herein, 4 mm hoch, und ihre Punkte lassen sich im Skizzenmodus ändern. Trage vor dem Import im Importfenster die Breite in Millimetern ein; ohne Zahl behält sie ihre eigene Größe. Umrisse, die sich selbst kreuzen, können kein Körper werden und werden ausgelassen und gezählt: Füge überlappende Stücke im Zeichenprogramm zusammen, schließe die Umrisse und importiere erneut. Lassen sich die Umrisse nicht zu einem exakten Körper bauen, kommt die SVG als Netz herein, und der Editor sagt es: Ein Netz hat keine Füllung zum Einstellen und kein {{ui:nameTag.makeLayers}}.
 
 Mehr dazu: [Importieren](chapter:dateien-und-speichern#importieren)
 
+### Wie bekomme ich den Umriss oder die Silhouette einer mehrfarbigen SVG?
+
+Eine SVG in mehreren Farben kommt als ein Körper je Farbe herein, deshalb lässt sich ihre Füllung nicht für alle auf einmal einstellen. Wähle alle ihre Teile aus und klicke in der Ansichtsleiste auf {{ui:camera.sketchFromOutline}}: Ihr gemeinsamer Umriss von oben wird eine neue Skizze, und {{ui:sketch.finishSketch}} macht daraus einen Körper. In seinen Eigenschaften lässt {{ui:prop.sketchSilhouette}} die Löcher weg, und {{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} macht daraus eine äußere Linie. Die Farbteile bleiben, wie sie sind.
+
+Mehr dazu: [Füllung und Silhouette](chapter:skizzen#fuellung-und-silhouette)
+
 ## Verrunden und Fasen
+
+### Wie runde ich die Ecken einer Box oder Platte ab?
+
+Für ein neues Teil nimm {{ui:shape.roundedBox}} aus {{ui:library.section.basic}} statt der {{ui:shape.box}}. {{ui:prop.cornerFillet}} in den Eigenschaften oder der Punkt am Modell stellt den Radius der vier senkrechten Ecken ein, und sie bleiben rund, wenn du die Größe änderst. {{ui:prop.topBottomFillet}} rundet auch die Kanten oben und unten; für eine flache Platte lass es auf 0. Bei einem Körper, den es schon gibt: wähle ihn, klicke {{ui:editor.tool.fillet}}, dann {{ui:edge.verticalEdges}}, stelle die Größe ein und klicke {{ui:edge.apply}}.
+
+Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
 ### Warum lässt sich eine Verrundung nicht anwenden?
 
 Meist ist sie für die Stelle zu groß: Sie würde in die Nachbarflächen laufen, oder die Kante biegt enger, als der Radius ist. Oft reichen ein oder zwei Millimeter weniger, und an spitzen Winkeln braucht eine Verrundung mehr Platz, als ihr Radius vermuten lässt. Lassen sich die Kanten nicht zusammen verrunden, nimm weniger auf einmal; die Kante, die im Weg ist, wird rot gezeichnet. {{ui:edge.findLargest}} sucht die Größe für dich.
+
+Für Außenkanten gibt es auch einen Umweg: Baue eine einfache Form mit demselben Umriss und denselben Maßen, etwa eine Box oder eine Kapsel, fase oder verrunde sie, lege sie genau über dein Teil, wähle beide aus und klicke {{ui:editor.tool.intersect}}. Übrig bleibt nur, was beide gemeinsam haben, so bekommt dein Teil dieselben Kanten. Damit lässt sich nur Material wegnehmen.
 
 Mehr dazu: [Kanten fasen und verrunden](chapter:kanten-und-aushoehlen#kanten-fasen-und-verrunden)
 
@@ -248,9 +286,21 @@ Eine Gruppe, deren Größe geändert wird, streckt alles in ihr, als wäre es au
 
 Mehr dazu: [Größe ändern: Aussparungen und kleine Teile behalten](chapter:koerper-und-aussparungen#groesse-aendern-aussparungen-und-kleine-teile-behalten)
 
+### Warum bleibt mein Zylinder rund, wenn ich an einer Seite ziehe?
+
+Ein Zylinder hat nur einen Durchmesser, darum ändert jeder Griff beide Seiten zugleich, ob {{ui:inspector.keepProportions}} an ist oder nicht. Für ein Oval wähle den Zylinder und klicke in seinen Eigenschaften auf {{ui:inspector.makeEllipse}}: Er wird zur {{ui:shape.ellipse}}, derselbe Körper, deren Länge und Breite du dann einzeln einstellst. Ein Zylinder mit Fase, Verrundung oder Wand oder ein gedrehter oder gruppierter lässt sich so nicht umwandeln; nimm dafür gleich die {{ui:shape.ellipse}}.
+
+Mehr dazu: [Die Einstellungen der Form](chapter:formen#die-einstellungen-der-form)
+
 ### Warum klappt das Gruppieren nicht, oder warum hat das Ergebnis Lücken?
 
 Entweder ist ein Teil nicht geschlossen, das nennt die Meldung, oder zwei Teile treffen sich fast, ohne sich wirklich zu berühren. Löse die Gruppe auf, richte die Teile genau aus oder ändere eine Größe oder Position ein wenig, und gruppiere erneut. Sehr dichte Netze über der Grenze für das Schneiden importierter Netze werden gar nicht vereint.
+
+Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
+
+### Warum ist beim Gruppieren ein Teil verschwunden?
+
+In einer Gruppe schneiden die Löcher jeden Körper darin, den sie berühren. Ein Teil, das in ein Loch gehört, etwa eine Buchse in eine Bohrung, wird mit weggeschnitten, wenn du alles in einem Schritt gruppierst. Löse die Gruppe mit [[Ctrl]]+[[Shift]]+[[G]] wieder auf, gruppiere zuerst den Körper mit seinen Löchern, wähle dann diese Gruppe zusammen mit dem Teil aus und gruppiere noch einmal. Die Löcher der ersten Gruppe schneiden dann nur, was in ihr ist.
 
 Mehr dazu: [Gruppieren](chapter:koerper-und-aussparungen#gruppieren)
 
@@ -272,6 +322,30 @@ Mehr dazu: [Zurückschauen: die Verlaufsansicht](chapter:auswaehlen-und-anordnen
 
 Mehr dazu: [Formen setzen und einstellen](chapter:formen#eine-form-hinzufuegen)
 
+### Wie hoch wird ein Körper aus einer Skizze, und wie ändere ich das?
+
+Einen eigenen Schritt zum Hochziehen gibt es nicht. {{ui:sketch.extrude}} legt nur fest, was aus dem Umriss wird, und {{ui:sketch.finishSketch}} baut den Körper dann 10 mm hoch. Wähle ihn aus und ändere in seinen Eigenschaften {{ui:prop.height}}, wie bei jeder anderen Form.
+
+Mehr dazu: [Ein Körper daraus machen](chapter:skizzen#ein-koerper-daraus-machen)
+
+### Wie bekomme ich einen Rand um einen Namen, wie mit dem Versatz in LightBurn?
+
+Markiere den Text und klicke oben in seinen Einstellungen auf {{ui:nameTag.makeLayers}}: Die Buchstaben bleiben oben, darunter liegen breitere Schichten in eigenen Farben. Stelle ein, wie weit jede Schicht über die Buchstaben hinausreicht, nimm mit **–** Schichten weg, setze {{ui:nameTag.noHoles}} für eine Unterlage ohne Öffnungen und schalte bei Bedarf {{ui:nameTag.keyring}} dazu. Bei anderen Körpern vergrößert {{ui:editor.tool.offset}} mit dem Haken {{ui:offset.sideways}} nur den Umriss, die Höhe bleibt.
+
+Mehr dazu: [Schichten und Namensschilder](chapter:text#schichten-und-namensschilder)
+
+### Wie bekomme ich gleiche Abstände zwischen meinen Teilen?
+
+Wähle mindestens drei Teile aus, drücke [[L]] ({{ui:editor.tool.align}}) und klicke neben dem mittleren Punkt einer Linie auf den breiteren Punkt mit den Strichen an beiden Seiten. Dann ist der Platz zwischen benachbarten Kanten überall gleich, auch wenn die Teile verschieden groß sind; das erste und das letzte bleiben stehen. Ist der flache Quader, auf dem sie stehen, mit ausgewählt und in dieser Richtung länger als alle, ist auch der Abstand zu seinen Rändern gleich groß. Um ein Teil mit einem eingetippten Abstand zu wiederholen, nimmst du {{ui:editor.tool.array}}.
+
+Mehr dazu: [Gleiche Abstände](chapter:auswaehlen-und-anordnen#gleiche-abstaende)
+
+### Wie mache ich den Boden eines ausgehöhlten Körpers dicker als die Wände?
+
+{{ui:editor.tool.hollow}} gibt Wänden und Boden dieselbe Dicke. Höhle den Körper zuerst aus, wähle ihn dann aus und öffne {{ui:faceTool.title}} in der Gruppe {{ui:editor.section.mirrorPattern}}, klicke auf die Innenseite des Bodens, wähle {{ui:faceTool.direction.out}}, lass {{ui:faceTool.inset}} auf 0 und stelle {{ui:faceTool.depth}} auf die zusätzliche Dicke ein, zum Beispiel 2 mm für einen 4 mm dicken Boden unter 2 mm Wänden. Klicke dann auf {{ui:faceTool.apply}}. Die Außenmaße bleiben, wie sie sind.
+
+Mehr dazu: [Eine Fläche heraus- oder hineinziehen](chapter:auswaehlen-und-anordnen#eine-flaeche-heraus-oder-hineinziehen)
+
 ## Drucken und Export
 
 ### STL, 3MF, OBJ oder STEP: Was nehme ich?
@@ -282,8 +356,10 @@ Mehr dazu: [Exportieren](chapter:dateien-und-speichern#exportieren)
 
 ### Wie kommen meine Farben in den Slicer?
 
-Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
+Exportiere 3MF. Jeder Körper behält seine Farbe, und ein Körper, der in mehreren Farben bemalt ist, trägt die Bemalung auf seinen Flächen. Bambu Studio und OrcaSlicer fragen beim Öffnen, wie die Farben deinen Filamenten zugeordnet werden. Jeder Körper kommt mit dem Filament seiner Farbe an, das du im Slicer ändern kannst; bei einem Körper mit mehreren Farben sind zusätzlich die Flächen mit ihren Filamenten bemalt, damit auch OrcaSlicer und die darauf aufbauenden Slicer diese Farben übernehmen. Das Exportfenster zeigt die Farben unter {{ui:export.colors.title}}, nummeriert in der Reihenfolge, in der der Slicer daraus die Filamente 1, 2, 3 … macht: Kommen im Druck Farben vertauscht heraus, sieh nach, welches Filament jede Nummer bekommen hat. Zwei fast gleiche Farben werden trotzdem zwei Filamente; {{ui:export.colors.merge}} macht eine daraus.
 Zwei beliebige andere legst du unter {{ui:export.colors.combine}} zusammen: Wähle die Farbe, die wegfällt, und die, zu der sie wird. So verschwindet auch eine Farbe, die du fast überall übermalt hast und deren letzte Krümel trotzdem ein eigenes Filament wurden.
+
+Übernimmt dein Slicer, zum Beispiel Creality Print, die Farben einzelner Körper nicht, wähle alle Teile aus, klicke {{ui:editor.tool.group}}, schalte {{ui:inspector.multicolor}} ein ([[Shift+M]]) und exportiere noch einmal als 3MF.
 
 Mehr dazu: [In mehreren Farben bemalen](chapter:formen#in-mehreren-farben-bemalen)
 
@@ -298,6 +374,12 @@ Mehr dazu: [Spiel deines Druckers: die Passprobe](chapter:drucken#spiel-deines-d
 Das Teil ragt über den Rand der Platte oder ist höher, als der gewählte Drucker bauen kann. Es ist nur ein Hinweis und lässt sich schließen. Wähle deinen Drucker in den Einstellungen, oder zerlege ein zu großes Teil mit {{ui:editor.tool.split}}.
 
 Mehr dazu: [Wenn etwas nicht passt](chapter:drucken#wenn-etwas-nicht-passt)
+
+### Warum hängen seitliche Löcher beim Drucken oben durch?
+
+Ein waagerecht liegendes Loch muss oben überbrückt werden, und dort hängt das Filament durch. Ein Loch mit einer Spitze oben vermeidet das, weil jede Schicht auf der darunter liegt. Für ein einzelnes Loch fügst du die Form {{ui:shape.teardrop}} hinzu, machst sie zur Aussparung und gruppierst sie mit dem Teil. Für viele Löcher öffnest du {{ui:holePattern.title}} und wählst bei {{ui:holePattern.form}} den Eintrag {{ui:holePattern.form.teardrop}}.
+
+Mehr dazu: [Tropfenbohrung](chapter:gewinde-und-mechanik#tropfenbohrung)
 
 ## Rund um layerling
 

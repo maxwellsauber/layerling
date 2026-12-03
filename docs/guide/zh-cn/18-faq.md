@@ -26,6 +26,12 @@ contents: questions
 
 更多：[早期版本](chapter:files-and-saving#earlier-versions)
 
+### 在 iPhone 或 iPad 上如何把备份存到文件夹？
+
+在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 会把 ZIP 文件交给共享菜单。在那里选择“存储到‘文件’”和一个文件夹，例如 iPad 上或 iCloud 云盘中。如果打包时间较长，需要轻点消息中的 {{ui:status.backupShareNow}} 才会打开菜单，因为 Safari 要求一次新的轻点。如果没有存储就关闭了菜单，消息会提供 {{ui:status.saveAsDownload}}。作为下载时，Safari 会问是否“在 layerling.com 上”下载该文件，意思是从 layerling.com 下载。
+
+更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
+
 ### 备份 ZIP 需要保留哪些？
 
 {{ui:dashboard.backupAll}} 生成的每个 ZIP 都包含此浏览器当时的全部设计，连同文件夹和你的自定义形状，所以只用最新的一个就能恢复一切。较旧的 ZIP 只在需要找回之后删除的设计或某个设计的较早状态时才用得上。保留最近几个，再每月留一个，就足够了。
@@ -34,7 +40,7 @@ contents: questions
 
 ### 怎样把设计带到另一台电脑或另一个浏览器？
 
-在导出窗口中把它保存为 .lyl 文件，然后在另一台电脑的起始页打开该文件。要一次带走所有设计，在这边使用 {{ui:dashboard.backupAll}}，在那边使用 {{ui:dashboard.restoreBackup}}；已经存在的设计不会重复添加。
+在导出窗口中把它保存为 .lyl 文件，然后在另一台电脑的起始页打开该文件。要一次带走所有设计，在这边使用 {{ui:dashboard.backupAll}}，在那边使用 {{ui:dashboard.restoreBackup}}；已经存在的设计不会重复添加。如果备份中有某个已有设计的更新版本，会询问你：{{ui:backupDiffers.replace}}或{{ui:backupDiffers.copy}}。这样两台电脑可以保持一致：在一台上{{ui:dashboard.backupAll}}，在另一台上{{ui:dashboard.restoreBackup}}。
 
 更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -94,6 +100,18 @@ layerling 从浏览器中安装：安装后它有自己的图标和窗口，没�
 
 更多：[视图栏](chapter:view-and-workplane#the-view-bar)
 
+### 我的 3D 鼠标无法识别，或者旋转方向反了，怎么办？
+
+在 Chrome 或 Edge 中打开设置，在 {{ui:workspace.controls}} 下点击 {{ui:workspace.spaceMouseConnect}} 并选择设备；只需做一次。有些 3D 鼠标浏览器也会当作游戏手柄找到：这时只要一动球帽，layerling 就会使用它，无需点击该按钮。方向反了，就在按钮下方勾选；两种方式的勾选分开保存。鼠标上的附加按键不会被使用。
+
+更多：[移动视图](chapter:view-and-workplane#moving-around)
+
+### 点击视图立方体的顶面，整个设计都转了一圈，为什么？
+
+顶面总是把视图转到打印板正面朝下的方向。如果你之前是从后面或侧面看的，设计就会为此转过来。要让视图保持当前的旋转，请打开设置，在{{ui:workspace.appearance}}下开启{{ui:workspace.viewCubeKeepsTurn}}：之后顶面和底面以及 [[5]] 和 [[6]] 键会正对下方或上方，并保留旋转，取整到最近的四分之一圈。
+
+更多： [外观：视图](chapter:view-and-workplane#appearance-the-view)
+
 ## AI
 
 ### 设置 AI 最简单的方法是什么？
@@ -128,7 +146,7 @@ AI 与编辑器之间的桥接只存在于运行在你自己电脑上的 layerli
 
 ### 我自己的副本怎么更新？
 
-如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。你不需要发布说明里的 zip 文件。
+如果你用快捷方式“Start layerling”启动它，它每次启动时都会先获取最新版本，MCP 服务器也一并更新。如果它是以别的方式启动的，例如由 AI 用 `npm run dev` 启动，它就保持原样：以后改用快捷方式启动，或者请 AI 更新 layerling（`git pull` 和 `npm install`）并重新启动。之后也请重启 AI 客户端，让它看到新工具。 如果 layerling 仍在运行，快捷方式只会再次打开它：请先关闭“layerling server”窗口。快捷方式打开的窗口会说明是否已更新，或为何跳过了更新，例如因为文件夹中的文件被改动过。如果想保持当前版本、不再更新，请在 layerling 文件夹中新建一个名为 no-update.txt 的空文件；删除它即可恢复更新。 你不需要发布说明里的 zip 文件。
 
 更多：[设置](chapter:ai-with-mcp#setting-up)
 
@@ -163,6 +181,12 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 这说明浏览器为 layerling.com 保留的存储已经损坏：即使还有空间，它也会拒绝每一次写入，删除设计或更新都无济于事。先保住你的设计：当前这个通过导出为 .lyl，其他的用开始页上的 {{ui:dashboard.backupAll}}。然后在浏览器设置中删除 layerling.com 的网站数据（Chrome 中在 `chrome://settings/content/all`；已安装的应用也包括在内），重新打开 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回来。如果提示再次出现，请检查磁盘上还剩多少可用空间。
 
 更多：[你的设计，你的备份](chapter:files-and-saving#your-designs-your-backup)
+
+### 一个设计最大能有多大？
+
+没有统一的数字，取决于设计存放在哪里。在浏览器中，上限由浏览器决定，而不是 layerling：Chrome 和 Edge 允许一个网站使用最多 60 % 的磁盘空间，通常所有设计加起来有好几个 GB。单个设计（.lyl 或整体保存）压缩后最大 512 MB，解压后最大 1 GB，单个导入网格最多约 330 万个三角形。在自己的服务器上使用服务器存储时，每个设计同样为 512 MB。设计变大的主要原因通常是历史记录，因为每一步都保留自己的网格。
+
+更多：[备份与转交](chapter:files-and-saving#backing-up-and-passing-on)
 
 ### 我的设计太大，无法保存。怎么办？
 
@@ -216,15 +240,29 @@ STL 是由三角形组成的网格，非常大的网格会让编辑器变慢、�
 
 ### 怎样正确导入 SVG？
 
-SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式中修改。导入前请在导入窗口中输入以毫米为单位的宽度；不填数字则保持它自身的尺寸。自相交的轮廓无法成为实体，会被略过并计数：请在绘图程序中合并重叠的部分并闭合轮廓，然后重新导入。
+SVG 导入后是一个高 4 mm 的草图实体，它的点可以在草图模式中修改。导入前请在导入窗口中输入以毫米为单位的宽度；不填数字则保持它自身的尺寸。自相交的轮廓无法成为实体，会被略过并计数：请在绘图程序中合并重叠的部分并闭合轮廓，然后重新导入。如果轮廓无法构建成精确实体，SVG 会以网格形式导入，编辑器会提示：网格没有填充设置，也没有 {{ui:nameTag.makeLayers}}。
+
+更多：[导入](chapter:files-and-saving#importing)
+
+### 如何获得多色 SVG 的轮廓或剪影？
+
+多色 SVG 导入后每种颜色是一个实体，所以无法一次为所有实体设置填充。选中它的所有部分，点击视图栏中的 {{ui:camera.sketchFromOutline}}：从上方看到的整体轮廓会成为一个新草图，{{ui:sketch.finishSketch}} 将它变成实体。在它的属性中，{{ui:prop.sketchSilhouette}} 去掉孔，{{ui:prop.sketchFill}} {{ui:prop.sketchFill.outside}} 把它变成外轮廓线。彩色部分保持不变。
 
 更多：[导入](chapter:files-and-saving#importing)
 
 ## 圆角与倒角
 
+### 如何把盒子或平板的角做成圆角？
+
+做新零件时，从{{ui:library.section.basic}}中选{{ui:shape.roundedBox}}，而不是{{ui:shape.box}}。在它的属性里用{{ui:prop.cornerFillet}}，或拖动模型上的圆点，设定四个竖直角的半径；改变尺寸时它们仍保持圆形。{{ui:prop.topBottomFillet}}还会把顶部和底部的边做成圆角；做平板时保持为 0。对于已有的实体，选中它，点击{{ui:editor.tool.fillet}}，再点{{ui:edge.verticalEdges}}，设定大小后点击{{ui:edge.apply}}。
+
+更多：[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
+
 ### 为什么圆角加不上去？
 
 多半是对那个位置来说圆角太大了：它会延伸到相邻的面上，或者边的弯曲比圆角半径还急。通常少一两毫米就够了；在尖角处，圆角需要的空间比半径看上去的要多。如果这些边无法一起倒圆角，请一次少选几条；碍事的那条边会画成红色。{{ui:edge.findLargest}} 会替你找出合适的尺寸。
+
+外侧的边还有一个变通办法：做一个轮廓和尺寸相同的简单形状，例如长方体或胶囊体，对它倒角或圆角，把它正好叠在零件上，选中两者并点击{{ui:editor.tool.intersect}}。只留下两者共有的部分，零件就得到了同样的边。这种方法只能去除材料。
 
 更多：[为边做倒角与圆角](chapter:edges-and-hollowing#chamfering-and-filleting-edges)
 
@@ -248,9 +286,21 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[调整分组大小：保持孔和小零件](chapter:solids-and-holes#resizing-a-group-keeping-holes-and-small-parts)
 
+### 为什么拉一侧时圆柱仍然是圆的？
+
+圆柱只有一个直径，所以每个手柄都会同时改变两侧，无论 {{ui:inspector.keepProportions}} 是否开启。要得到椭圆，选中圆柱，在它的属性中点击 {{ui:inspector.makeEllipse}}：它会变成 {{ui:shape.ellipse}}，仍是同一个实体，之后可以分别设置长度和宽度。带倒角、圆角或壁厚的圆柱，以及旋转过或已分组的圆柱，不能这样转换；这些情况请一开始就使用 {{ui:shape.ellipse}}。
+
+更多：[形状的设置](chapter:shapes#the-shape-s-settings)
+
 ### 为什么分组失败？为什么结果有缝隙？
 
 要么某个部件不是封闭的，提示信息会指出它；要么两个部件几乎相接，却没有真正接触。请取消分组，把部件精确对齐，或稍微改动一下尺寸或位置，然后重新分组。超过导入网格切割上限的非常密集的网格根本不会被合并。
+
+更多：[分组](chapter:solids-and-holes#grouping)
+
+### 为什么编组后有个零件不见了？
+
+在一个组里，孔会切掉组内它接触到的每一个实体。本该放在孔里的零件（比如镗孔里的衬套），如果一步把所有东西编在一起，也会被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解组，先把主体和它的孔编成组，再把这个组和那个零件一起选中，再编一次组。这样第一个组里的孔只切它组内的东西。
 
 更多：[分组](chapter:solids-and-holes#grouping)
 
@@ -272,6 +322,30 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 更多：[放置与调整形状](chapter:shapes#adding-a-shape)
 
+### 由草图生成的实体有多高，怎样修改？
+
+没有单独把轮廓向上拉伸的步骤。{{ui:sketch.extrude}}只决定轮廓会变成什么，随后{{ui:sketch.finishSketch}}会生成高 10 mm 的实体。选中它，在属性中修改{{ui:prop.height}}，和其他形状一样。
+
+更多：[用它生成实体](chapter:sketches#making-a-body-from-it)
+
+### 怎样像 LightBurn 的偏移那样，在名字周围加一圈边？
+
+选中文字，点击其设置顶部的{{ui:nameTag.makeLayers}}：字母保持在最上面，下面是各自颜色、更宽的分层。设置每一层超出字母多远，用 **–** 删去分层，勾选{{ui:nameTag.noHoles}}可得到没有孔洞的底板，需要时再添加{{ui:nameTag.keyring}}。对其他实体，使用{{ui:editor.tool.offset}}并勾选{{ui:offset.sideways}}，只扩大轮廓，高度不变。
+
+更多：[分层与名牌](chapter:text#layers-and-name-tags)
+
+### 怎样让零件之间的间距相等？
+
+选中三个或更多零件，按 [[L]]（{{ui:editor.tool.align}}），然后点击某条线上中间点旁边那个两侧带短线的较宽的点。这样相邻边缘之间的距离处处相等，即使零件大小不同也一样；第一个和最后一个保持不动。如果同时选中了它们下面的扁平长方体，并且它在该方向上比所有零件都长，那么到它两端边缘的距离也相等。如果要按自己输入的间距重复一个零件，请使用{{ui:editor.tool.array}}。
+
+更多：[等间距 (Equal gaps)](chapter:select-and-arrange#equal-gaps)
+
+### 如何让掏空物体的底部比侧壁更厚？
+
+{{ui:editor.tool.hollow}} 会让侧壁和底部厚度相同。先把物体掏空，然后选中它，在 {{ui:editor.section.mirrorPattern}} 组中打开 {{ui:faceTool.title}}，点击底部内侧，选择 {{ui:faceTool.direction.out}}，将 {{ui:faceTool.inset}} 保持为 0，并把 {{ui:faceTool.depth}} 设为额外增加的厚度，例如在 2 mm 的侧壁下做 4 mm 厚的底部，就设为 2 mm。然后点击 {{ui:faceTool.apply}}。外形尺寸保持不变。
+
+更多：[将面推出或推入 (Pushing a face out or in)](chapter:select-and-arrange#pushing-a-face-out-or-in)
+
 ## 打印与导出
 
 ### STL、3MF、OBJ 还是 STEP：该选哪个？
@@ -282,8 +356,10 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 
 ### 怎样把我的颜色带进切片软件？
 
-导出 3MF。每个实体都保留自己的颜色，涂了多种颜色的实体，其面上带有上色信息。Bambu Studio 和 OrcaSlicer 在打开时会询问这些颜色如何对应到你的耗材。导出窗口在 {{ui:export.colors.title}} 下列出各颜色，编号顺序就是切片软件把它们设为耗材 1、2、3 … 的顺序：如果打印出来颜色对调了，请检查每个编号对应的耗材。两种几乎一样的颜色仍会成为两种耗材；{{ui:export.colors.merge}} 会把它们合并为一种。
+导出 3MF。每个实体都保留自己的颜色，涂了多种颜色的实体，其面上带有上色信息。Bambu Studio 和 OrcaSlicer 在打开时会询问这些颜色如何对应到你的耗材。每个实体都以其颜色对应的耗材导入，你可以在切片软件中更改；有多种颜色的实体还会用对应的耗材为其面涂色，这样 OrcaSlicer 以及基于它的切片软件也能带上这些颜色。导出窗口在 {{ui:export.colors.title}} 下列出各颜色，编号顺序就是切片软件把它们设为耗材 1、2、3 … 的顺序：如果打印出来颜色对调了，请检查每个编号对应的耗材。两种几乎一样的颜色仍会成为两种耗材；{{ui:export.colors.merge}} 会把它们合并为一种。
 任意另外两种颜色可在 {{ui:export.colors.combine}} 下合并：选择要去掉的颜色和它变成的颜色。这样也能去掉一种几乎处处都被涂盖、最后一点残留却仍成为单独耗材的颜色。
+
+如果您的切片软件（例如 Creality Print）没有读取各个独立实体的颜色，请选中所有零件，点击{{ui:editor.tool.group}}，打开{{ui:inspector.multicolor}}（[[Shift+M]]），然后重新导出 3MF。
 
 更多：[多色上色](chapter:shapes#painting-in-several-colours)
 
@@ -298,6 +374,12 @@ STL、OBJ 和 3MF 只带来三角形，而边缘工具只能处理最多 4,000 �
 该部件超出了打印板边缘，或者高度超过了你所选打印机能打印的高度。这只是一条提示，可以关闭。请在设置中选择你的打印机，或用 {{ui:editor.tool.split}} 切开过大的部件。
 
 更多：[部件放不下时](chapter:printing#when-something-does-not-fit)
+
+### 为什么打印件侧面的孔顶部会下垂？
+
+水平的孔在顶部需要桥接，耗材会在那里下垂。顶部带尖角的孔可以避免这一点，因为每一层都落在下一层上。单个孔：添加{{ui:shape.teardrop}}形状，设为孔并与零件成组。多个孔：打开{{ui:holePattern.title}}，在{{ui:holePattern.form}}中选择{{ui:holePattern.form.teardrop}}。
+
+更多：[泪滴孔](chapter:threads-and-mechanics#teardrop-hole)
 
 ## 关于 layerling
 

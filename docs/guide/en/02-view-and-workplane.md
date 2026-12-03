@@ -39,7 +39,39 @@ Drag the cube to turn the view around, just like dragging with the right mouse b
 
 ### The view bar
 
-At the left edge is a narrow bar. From the top:
+At the left edge is a narrow bar. Every button, from the top, at a glance; the button above the table prints the table on one sheet to keep next to the computer, or saves it as a PDF:
+
+{{print-table}}
+
+| | Button | What it does | Key |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | The whole scene in view | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Zooms to the selection; with nothing selected, the whole scene | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Zooms in a step | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Zooms out a step | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | One finger turns the view, also on a shape (touch screens only) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Which handles a finger reaches: all, moving, size, turning or none (touch screens only) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Flat view without perspective, or back | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | A second view in a window of its own |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Scrollbars that slide the view |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Hides the plate and its grid, to look from below |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | How much is drawn around the model: notes, dimensions, grid and more | [[V]] held shows all |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Puts the workplane on a face | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | A sketch from the outline of a face you click |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | A sketch from the outline of the selection |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Turns the view square onto the workplane | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Hides the workplane on a face (only while it lies on one) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Puts the workplane back on the base plate (only while it lies on a face) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Cuts the view open to look inside |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Measures between points and edges |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Lays a framing square with a scale at a corner |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Measures an angle between points or faces |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Places a note on the design | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Shows or hides the notes and reference points | [[Shift]]+[[N]] |
+
+Some buttons show only where they can be used: the two for fingers on a touch screen, the second view on a computer, and the eye and the arrow of the workplane while it lies on a face. With {{ui:workspace.measureBar}} on, the tape measure, the framing square, the protractor and the section view stand in a bar of their own instead.
+
+In more detail:
 
 - {{ui:camera.home}} brings the whole scene back into view. The key is [[Home]]; [[F]] does it too when nothing is selected.
 - {{ui:camera.focusSelection}} zooms to the selection ([[F]] or [[Shift]]+[[F]]); with nothing selected it brings the whole scene into view, as [[F]] does.
@@ -159,6 +191,8 @@ What you take out only leaves the ribbon: the command search ([[Ctrl]]+[[K]]) st
 
 {{ui:workspace.ribbonFold}}, below {{ui:workspace.ribbonGroupShown}} in a group's list, sets what the group does when the window has no room for all of them. {{ui:workspace.ribbonFoldAuto}} is how it comes: the groups used least fold first. {{ui:workspace.ribbonFoldAlways}} keeps the group folded into its one button even in a wide window, so it takes little room and is still at hand. {{ui:workspace.ribbonFoldKeep}} lets it fold only after all the others. {{ui:workspace.ribbonResetOrder}} brings back this choice too. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} and {{ui:editor.section.surface}} are four groups of their own: each moves, folds and can be taken out by itself.
 
+{{ui:favorites.title}} gathers the tools you use most from any group in one place. Right-click a button of the ribbon or a shape of the library and choose {{ui:favorites.add}}; on a tablet, hold it for a moment instead. The star beside a button in the list above does the same. The favourites stand as a group of their own beside {{ui:editor.group.file}}. Drag its name down into the view and they float over the view as a bar like the measure bar: its first button folds it, a drag on that button moves it, and let go over the ribbon it goes back there. The grip at its lower right corner sets how many buttons stand side by side, from one column to one row. Drag a favourite onto another to change the order (on a tablet, hold it for a moment, then move it), or right-click it. A favourite stays even when you take its button out of its own group. Everything is kept in this browser and goes into the file of {{ui:workspace.exportSettings}}.
+
 ### Appearance: fast mode
 
 {{ui:workspace.fastMode}} is for slower computers. It turns off shadows, edge lines on all bodies and the camera's inertia, and draws the view at screen resolution only. Your own settings are kept for later, and the switches it overrides say {{ui:workspace.offInFastMode}} while it is on. More about what helps on a slow computer is under "When layerling feels slow" below.
@@ -257,7 +291,7 @@ If the grid has disappeared, say because a colour was set to that of the plate, 
 
 ### Shape defaults
 
-Under {{ui:workspace.shapeDefaults}} you choose a shape with {{ui:workspace.shape}} and set how it starts when you add it: its width, length and height. {{ui:workspace.useAppDefaults}} takes the shape back to what the app starts it with. Shapes with settings of their own show them under {{ui:workspace.shapeDetails}}. The values apply to new shapes, not to those already on the plate. {{ui:workspace.customLimit}} sets a ceiling of your own for how large the handles and the properties may make that shape; left blank, the usual limits stay.
+Under {{ui:workspace.shapeDefaults}} you choose a shape with {{ui:workspace.shape}} and set how it starts when you add it: its colour, width, length and height. The colour is the same one that {{ui:inspector.saveDefaults}} in the shape's properties keeps. {{ui:workspace.useAppDefaults}} takes the shape back to what the app starts it with. Shapes with settings of their own show them under {{ui:workspace.shapeDetails}}. The values apply to new shapes, not to those already on the plate. {{ui:workspace.customLimit}} sets a ceiling of your own for how large the handles and the properties may make that shape; left blank, the usual limits stay.
 
 ### Saved history
 

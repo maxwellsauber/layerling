@@ -1,5 +1,1597 @@
 [
   {
+    "version": "1.191.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Unterstützen",
+          "en": "Support"
+        },
+        "title": {
+          "de": "Neue Zahlungsarten auf der Spendenseite: Apple Pay und Google Pay, auch ganz ohne PayPal",
+          "en": "New ways to pay on the support page: Apple Pay and Google Pay, even without PayPal"
+        },
+        "body": {
+          "de": "Die Spendenseite zeigt jetzt bei allen vier Wegen, welche Zahlungsarten dort gehen. Neu zu lesen: Über Ko-fi geht auch Apple Pay und Google Pay, dazu Karte und weitere Arten, ohne Konto und ohne PayPal. GitHub Sponsors nimmt Karten, PayPal selbst ist nur noch einer von mehreren Wegen.\n\nEin herzliches Dankeschön an alle, die layerling unterstützt haben und es auch weiterhin regelmäßig tun möchten.",
+          "en": "The support page now shows for each of the four ways which payment methods work there. New to read: Ko-fi also takes Apple Pay and Google Pay, plus cards and other methods, with no account and without PayPal. GitHub Sponsors takes cards, and PayPal is only one of several ways.\n\nA warm thank you to everyone who has supported layerling and wants to keep doing so regularly."
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Neue Scharniere und Verschlüsse für Deckel",
+          "en": "New hinges and clasps for lids"
+        },
+        "body": {
+          "de": "„Deckel machen“ kann jetzt mehr:\n\n– Schnapp-Scharnier: Bei einem Scharnier außen sitzt der Stift auf der Box, die Gelenke des Deckels werden offene Klammern. Der Deckel wird von oben aufgedrückt, bis es klickt.\n– Scharnier an einer Kappe, die außen über den Körper greift, etwa bei einem Fernrohr: Die Achse liegt hinter und unter dem Rand, die Kappe schwingt nach oben weg.\n– Hakenverschluss als siebte Verschlussart, wie bei einer alten Schmuckschatulle: Der Haken hängt an einem Stift an der Wand der Box und greift einen Zapfen am Deckel.\n– Magnete oder Eckschrauben nur in den zwei Ecken gegenüber dem Scharnier (ohne Scharnier vorn), auch bei schmalen Boxen, in denen vier keinen Platz haben.",
+          "en": "„Make lid“ can do more now:\n\n– Snap-in hinge: with the hinge outside, the pin is printed on the box and the lid's knuckles become open clips. The lid is pressed on from above until it clicks.\n– A hinge on a cap that goes over the outside, as on a telescope tube: the axis lies behind and below the rim, so the cap swings up and away.\n– A hook clasp as a seventh kind of latch, as on an old jewellery box: the hook hangs on a pin on the box's wall and catches a stud on the lid.\n– Magnets or corner screws in only the two corners opposite the hinge (the front without a hinge), also in a narrow box that has no room for four."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Deckel für mehr Boxen",
+          "en": "Lids for more boxes"
+        },
+        "body": {
+          "de": "– Schiebedeckel auf schrägem Rand: Eine Box, deren Oberkante schräg abgeschnitten ist (bis 30°), bekommt Nuten, die der Schräge folgen.\n– Loses Tablett als Schublade auch in einer Box, die oben geschlossen und nur an einer Seite offen ist, zum Beispiel vorn.\n– Bei einem Scharnier hinten oder vorn bleiben Riegel, Drehknöpfe und Hebel auf der Box, ein Stapeldeckel wird nicht gedreht, und ein gesperrter loser Einsatz hält die Box an ihrem Platz.\n– Das Spiel des Scharnierstifts: Die Löcher der Box bekommen die Hälfte davon. Ist ein Filamentstift zu stramm, genügt es, das Spiel zu erhöhen.",
+          "en": "– Slide-in lid on a sloped rim: a box whose top is cut off at an angle (up to 30°) gets grooves that follow the slope.\n– The loose tray as a drawer also in a box that is closed at the top and open at one side only, for example the front.\n– With a hinge at the back or the front, bolts, turn buttons and levers stay on the box, a stacking top is not turned, and a locked loose insert keeps the box where it is.\n– The hinge pin's play: the box's holes get half of it, so a filament pin that is too tight needs only a higher play."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "de": "Oberflächentextur",
+          "en": "Surface texture"
+        },
+        "title": {
+          "de": "Neue Oberflächen: Dächer, Spirale, Dartscheibe, Materialien",
+          "en": "New surfaces: roofs, spiral, dartboard, materials"
+        },
+        "body": {
+          "de": "– Dach: Schindeln, Holzschindeln, Schiefer, Hohlziegel, Biberschwänze und Stehfalzdach für Modellhäuser, in Reihen vom Dachrand nach oben verlegt, auch rund um ein Turmdach.\n– Runde Bilder: Spirale, Dartscheibe und Kreise. Spirale und Dartscheibe sitzen einmal in der Mitte einer runden Fläche.\n– Material in der Farbkarte: Matt, Glänzend, Metall, Gebürstetes Metall, Holz, Stein und fertige Materialien wie Stahl, Messing, Eiche oder Marmor. Das gilt nur für die Ansicht, der Körper und jeder Export bleiben, wie sie sind.\n– Die Einstellungen der zuletzt gemachten Textur gelten beim nächsten Körper wieder, bis der Editor geschlossen wird.",
+          "en": "– Roof: shingles, wooden shakes, slate, clay pantiles, beaver tails and a standing-seam metal roof for model buildings, laid in courses from the eave upwards, also round a tower's roof.\n– Round images: a spiral, a dartboard and circles. The spiral and the dartboard sit once in the middle of a round face.\n– Material in the colour card: Matte, Glossy, Metal, Brushed metal, Wood, Stone and ready materials such as steel, brass, oak or marble. This is for the view only; the body and every export stay as they are.\n– The settings of the texture made last come back on the next body, until the editor is closed."
+        },
+        "guide": {
+          "section": "surfaceTexture"
+        }
+      },
+      {
+        "topic": {
+          "de": "Oberflächentextur",
+          "en": "Surface texture"
+        },
+        "title": {
+          "de": "Rillen und gewählte Flächen besser zu sehen",
+          "en": "Grooves and picked faces easier to see"
+        },
+        "body": {
+          "de": "– Auf einer flachen Pyramide laufen die Rillen bei „rundum“ jetzt auf allen vier Seiten die Schräge hinab, nicht nur vorn und hinten.\n– Gewählte Flächen leuchten auf einem blauen oder türkisen Körper, etwa einem Import, jetzt orange statt blau und sind gut zu erkennen. Das gilt auch für „Fläche löschen“.",
+          "en": "– On a low pyramid with “all round”, the grooves now run down the slope on all four sides, not only at the front and the back.\n– Picked faces on a blue or turquoise body, such as an import, are now lit in orange instead of blue and easy to see. This applies to Delete face too."
+        },
+        "guide": {
+          "section": "surfaceTexture"
+        }
+      },
+      {
+        "topic": {
+          "de": "Neue Formen",
+          "en": "New shapes"
+        },
+        "title": {
+          "de": "Klappgriff zum Tragen, im Druck beweglich",
+          "en": "A carry handle that folds flat, printed in place"
+        },
+        "body": {
+          "de": "Ein Tragegriff, der sich flach klappen lässt und in einem Druck fertig wird: ein Bügel mit je einem Arm an den Enden, jeder Arm endet in einem runden Auge, das sich auf einem Stift am Sockel dreht. Der Griff wird eingeklappt gebaut und löst sich nach dem Druck mit einem Stoß. Er sitzt entweder auf einer Fläche oder versenkt in einer Wanne. Platz für die Hand, Reichweite, Breiten, Dicke, Stiftdurchmesser und Spiel stellst du in der Eigenschaftskarte ein.",
+          "en": "A carry handle that folds flat and is finished in one print: a bar with an arm at each end, each arm ending in a round eye that turns on a pin at its lug. The handle is built folded and breaks free with one push after printing. It sits on a face or recessed in a tray. Room for the hand, reach, widths, thickness, pin diameter and play are set in the properties card."
+        },
+        "guide": {
+          "section": "hinge"
+        }
+      },
+      {
+        "topic": {
+          "de": "Neue Formen",
+          "en": "New shapes"
+        },
+        "title": {
+          "de": "Skådis-Haken für die IKEA-Lochwand",
+          "en": "Skådis hook for the IKEA pegboard"
+        },
+        "body": {
+          "de": "Eine Platte mit Haken für die IKEA-Skådis-Lochwand, in der Formenbibliothek unter „Systeme und Vorlagen“. Oben sitzt eine Reihe Haken im Abstand von 40 mm, die durch die Schlitze fallen, weiter unten stützen Zapfen, damit die Platte nicht kippt. Breite, Höhe, Plattendicke und das Spiel im Schlitz stellst du ein.",
+          "en": "A plate with hooks for the IKEA Skådis pegboard, in the shape library under Systems & templates. A row of hooks 40 mm apart along the top drops through the slots, and pegs further down keep the plate from tilting. Width, height, plate thickness and the room in the slot are set in the inspector."
+        },
+        "guide": {
+          "section": "skadis"
+        }
+      },
+      {
+        "topic": {
+          "de": "Patties",
+          "en": "Patties"
+        },
+        "title": {
+          "de": "Patties: Zufall, Sechseck und Stern",
+          "en": "Patties: random shake, hexagon and star"
+        },
+        "body": {
+          "de": "– Verschieben, Drehen und Größe lassen sich bei jedem Muster außer der Lochwand zufällig streuen. Keine Figur kommt der nächsten oder dem Rand näher als der Steg.\n– Sechseck und Stern sind zwei weitere fertige Figuren für das Motivmuster.",
+          "en": "– Shift, turn and size can be shaken at random on every pattern except the pegboard. No figure gets closer than the bar to another figure or the edge.\n– Hexagon and star are two more ready figures for the motif pattern."
+        },
+        "guide": {
+          "section": "patties"
+        }
+      },
+      {
+        "topic": {
+          "de": "Vase",
+          "en": "Vase"
+        },
+        "title": {
+          "de": "Die glatte runde Vase bekommt einen exakten Körper",
+          "en": "The plain round vase gets an exact body"
+        },
+        "body": {
+          "de": "Eine Vase mit kreisrundem Querschnitt, ohne Muster, mit geradem Rand und Fuß und ohne Einschnitte ist jetzt ein exakter Körper: „Fläche löschen“, das Kantenwerkzeug und der STEP-Export nehmen sie an. Außerdem hängt die Warteschlange der Vase nicht mehr, wenn die Antwort des Rechenprozesses ausbleibt, und das Zeichenfenster baut den Körper am Ende des Ziehens im Hintergrund.",
+          "en": "A vase with a circle as its section, no pattern, a straight rim and foot and nothing cut into it is now an exact body: Delete face, the edge tool and STEP export take it. Also, the vase's queue no longer gets stuck when the worker's answer is lost, and the drawing window builds the body in the background when a drag ends."
+        },
+        "guide": {
+          "section": "vase"
+        }
+      },
+      {
+        "topic": {
+          "de": "Sprachen",
+          "en": "Languages"
+        },
+        "title": {
+          "de": "Koreanisch, Finnisch, Norwegisch und Rumänisch neu, Japanisch, Brasilianisch und Hebräisch vollständig",
+          "en": "Korean, Finnish, Norwegian and Romanian are new, Japanese, Brazilian Portuguese and Hebrew are complete"
+        },
+        "body": {
+          "de": "layerling gibt es jetzt auch auf Koreanisch (한국어), Finnisch (Suomi), Norwegisch (Norsk bokmål) und Rumänisch (Română): jeweils die ganze Oberfläche und die Anleitung mit allen 18 Kapiteln, auf Koreanisch dazu die README. Japanisch (日本語) hat jetzt ebenfalls die komplette Anleitung und die letzten fehlenden Sätze der Oberfläche; die Texte sind weiter für Kinder der oberen Grundschule und ihre Lehrkräfte geschrieben. Brasilianisches Portugiesisch (Português do Brasil) ist jetzt ebenfalls komplett: die restlichen Sätze der Oberfläche und alle 18 Kapitel der Anleitung. Hebräisch (עברית) hat jetzt ebenfalls die ganze Oberfläche und alle 18 Kapitel der Anleitung.\n\nDie Sprachliste findest du oben rechts und in den Einstellungen auf der Startseite. Damit sprechen Programm und Anleitung Englisch, Deutsch und 24 weitere Sprachen. Was in einer Sprache noch fehlt, erscheint auf Englisch.",
+          "en": "layerling now also speaks Korean (한국어), Finnish (Suomi), Norwegian (Norsk bokmål) and Romanian (Română): in each the whole interface and the guide with all 18 chapters, in Korean the README too. Japanese (日本語) now has the complete guide too, and the last missing sentences of the interface; the texts are still written for children in upper primary school and their teachers. Brazilian Portuguese (Português do Brasil) is complete too: the remaining sentences of the interface and all 18 chapters of the guide. Hebrew (עברית) now has the whole interface and all 18 chapters of the guide too.\n\nThe language list is at the very top right and in the settings on the start page. The program and its guide now speak English, German and 24 more languages. Anything a language does not have yet shows in English."
+        }
+      },
+      {
+        "topic": {
+          "de": "Sonstiges",
+          "en": "Other"
+        },
+        "title": {
+          "de": "Sicherung auf iPhone und iPad, Version behalten, Export und Druckprüfung",
+          "en": "Backup on iPhone and iPad, keep a version, export and print check"
+        },
+        "body": {
+          "de": "– Auf dem iPhone und dem iPad läuft die Sicherung über das Teilen-Menü, statt dass Safari fragt, ob die Datei geladen werden soll.\n– Eine leere Datei „no-update.txt“ im layerling-Ordner hält die laufende Version: Die Verknüpfung „Start layerling“ lädt dann beim Start keine neuere.\n– STEP: Sich berührende Körper einer einfachen Gruppe gehen als ein Körper hinaus, wie der Editor und die STL-Datei sie zeigen.\n– Die Druckprüfung schaltet „Überhänge zeigen“ beim Schließen wieder aus, wenn sie es selbst eingeschaltet hatte.\n– 3MF und OBJ: Kleine Linienstücke zwischen Farbeinlagen, etwa Wimpern in einem Buntglas-Bild, fallen nicht mehr als Splitter weg.",
+          "en": "– On an iPhone or iPad the backup goes through the share sheet instead of Safari asking whether to download the file.\n– An empty file named “no-update.txt” in the layerling folder keeps the running version: the “Start layerling” shortcut then fetches no newer one at start.\n– STEP: the touching bodies of a plain group go out as one body, as the editor and the STL show them.\n– The print check switches “Show overhangs” off again when it closes, if it had switched it on itself.\n– 3MF and OBJ: small bits of line between colour inlays, such as eyelashes in a stained-glass picture, are no longer left out as splinters."
+        }
+      },
+      {
+        "topic": {
+          "de": "Versetzen",
+          "en": "Offset"
+        },
+        "title": {
+          "de": "Versetzen klappt jetzt auch bei Netzkörpern",
+          "en": "Offset now works on mesh bodies too"
+        },
+        "body": {
+          "de": "Ein Körper aus Dreiecken, etwa ein STL-Import, ein abgetrenntes Teil oder eine Oberflächentextur, ließ sich mit „Versetzen“ bisher nicht vergrößern oder verkleinern, auch nicht nach „Netz vereinfachen“: Der CAD-Kern kann solche Körper grundsätzlich nicht versetzen.\n\nJetzt rollt layerling in diesem Fall eine Kugel über die Oberfläche. Die Kanten werden dabei immer rund, was für ein raues Muster meist gerade gewünscht ist. Das geht für Netze bis 3.000 Dreiecke und dauert ein paar Sekunden; ein dichteres Netz verringerst du vorher mit „Netz vereinfachen“.",
+          "en": "A body made of triangles, such as an STL import, a separated part or a surface texture, could not be grown or shrunk with Offset, not even after Simplify mesh: the CAD kernel cannot offset such bodies at all.\n\nNow layerling rolls a ball over the surface instead. The edges always come out round, which is usually just what you want for a rough pattern. This works for meshes of up to 3,000 triangles and takes a few seconds; reduce a denser one with Simplify mesh first."
+        },
+        "guide": {
+          "section": "offset"
+        }
+      },
+      {
+        "topic": {
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "de": "Gridfinity: Magnetlöcher in der Bodenplatte",
+          "en": "Gridfinity: magnet holes in the baseplate"
+        },
+        "body": {
+          "de": "Eine Bodenplatte hat jetzt den Schalter „Magnetlöcher“, den auch ein Behälter hat. Eingeschaltet steht die Platte auf einem 3,6 mm dicken Boden, ist 8,6 mm hoch und hat in jeder Ecke jeder Mulde ein Loch für einen Magneten von 6 × 2 mm, genau unter den Löchern eines Behälters, und eines in jeder halben Zelle.\n\nDie Magnete drückst du von oben ein oder klebst sie ein. Die Löcher gibt es auch mit „Swallowtail“, „Clip-Kerben“ und dem „GridFlock-Puzzle“, und sie bleiben an jedem Teil einer Platte, die du passend zum Drucker teilst.",
+          "en": "A baseplate now has the \"Magnet holes\" switch a bin has. Switched on, the plate stands on a 3.6 mm floor, 8.6 mm tall, with a hole for a 6 × 2 mm magnet in each corner of every socket, exactly under a bin's own holes, and one in each half cell.\n\nPress or glue the magnets in from above. The holes work with \"Swallowtail\", \"Clip notches\" and the \"GridFlock puzzle\" as well, and stay on every piece of a plate split to fit the printer."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.190.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Menüband",
+          "en": "Ribbon"
+        },
+        "title": {
+          "de": "Favoriten: deine Werkzeuge an einer Stelle",
+          "en": "Favourites: your tools in one place"
+        },
+        "body": {
+          "de": "Klicke mit der rechten Maustaste auf einen Knopf des Menübands oder eine Form der Bibliothek und wähle „Zu den Favoriten“. Die Favoriten stehen als eigene Gruppe neben Datei, mit Werkzeugen aus allen Gruppen.\n\nZiehst du die Gruppe an ihrem Namen in die Ansicht, schwebt sie dort als Leiste: einklappen, verschieben und am Griff unten rechts von einer Spalte bis zu einer Zeile ziehen. Über dem Menüband losgelassen, geht sie wieder hinein. Reihenfolge und Sterne findest du auch unter Einstellungen > Menüband.",
+          "en": "Right-click a button of the ribbon or a shape of the library and choose \"Add to favourites\". The favourites stand as a group of their own beside File, with tools from every group.\n\nDrag the group by its name into the view and it floats there as a bar: fold it, move it, and pull the grip at its lower right from one column to one row. Let go over the ribbon, it goes back in. The order and the stars are also under Settings > Ribbon."
+        },
+        "guide": {
+          "section": "ribbonButtons"
+        }
+      },
+      {
+        "topic": {
+          "de": "Ansicht",
+          "en": "View"
+        },
+        "title": {
+          "de": "Der Ansichtswürfel dreht sich nicht mehr einmal herum",
+          "en": "The view cube no longer spins round"
+        },
+        "body": {
+          "de": "Wer die Ansicht über 180 Grad hinaus drehte, sah den Ansichtswürfel einmal blitzschnell ganz herumwirbeln, bevor er zur Ruhe kam. Jetzt dreht er einfach mit der Ansicht weiter.",
+          "en": "Turning the view past 180 degrees made the view cube whirl once all the way round in a flash before it settled. Now it simply keeps turning with the view."
+        },
+        "guide": {
+          "section": "viewCube"
+        }
+      },
+      {
+        "topic": {
+          "de": "Anordnen",
+          "en": "Arrange"
+        },
+        "title": {
+          "de": "„Lage als 0 übernehmen“ auch für Gruppen",
+          "en": "Take as zero for groups too"
+        },
+        "body": {
+          "de": "Eine Gruppe, die du mit „Auf Fläche legen“ flach gelegt hast, behielt bisher ihren schiefen Rahmen, und um die senkrechte Achse der Platte ließ sie sich kaum gerade drehen. „Lage als 0 übernehmen“ in der Karte Drehung gab es nur für Netze.\nJetzt hat auch eine einfache Gruppe den Knopf: Sie wird dort, wo sie steht, neu gruppiert. Ihre Teile behalten ihre Maße, nichts bewegt sich, und Rahmen und Griffe stehen wieder gerade zur Platte.",
+          "en": "A group you laid flat with Lay flat on face kept its slanted frame, and turning it about the plate's upright axis was hard. Take as zero in the Rotation card was only there for meshes.\nNow a plain group has the button too: it is grouped again where it stands. Its parts keep their measures, nothing moves, and its frame and handles line up with the plate again."
+        },
+        "guide": {
+          "section": "rotating"
+        }
+      },
+      {
+        "topic": {
+          "de": "Anordnen",
+          "en": "Arrange"
+        },
+        "title": {
+          "de": "Drehpunkt genau in der Mitte eines Lochs",
+          "en": "Rotation pivot right in the middle of a hole"
+        },
+        "body": {
+          "de": "Mit „Drehpunkt setzen“ gab bisher nur eine ebene Fläche ihren Mittelpunkt her. Wer ein Teil um die Achse eines Lochs drehen wollte, musste den Punkt selbst suchen.\n\nJetzt klickst du einfach die Wand eines runden Lochs oder die Außenseite eines Stifts an: Der Drehpunkt sitzt genau auf ihrer Achse.",
+          "en": "Set rotation pivot only took the centre of a flat face, so turning a part about the axis of a hole meant finding that point yourself.\n\nNow just click the wall of a round hole or the outside of a pin: the pivot sits right on its axis."
+        },
+        "guide": {
+          "section": "rotating"
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Meldung, sobald layerling offline bereit ist",
+          "en": "A message once layerling is ready offline"
+        },
+        "body": {
+          "de": "Beim ersten Besuch legt layerling seine Kopie für unterwegs im Hintergrund ab, etwa 100 MB. Sobald sie fertig ist, meldet eine Karte unten rechts: „layerling läuft jetzt auch ohne Internet“.\nBisher sah man nicht, wann das so weit war. Wer zu früh die Verbindung trennte, bekam beim nächsten Start nur die Seite des Browsers, die nach Internet fragt.",
+          "en": "On the first visit, layerling stores its offline copy in the background, about 100 MB. As soon as it is complete, a card at the bottom right says: \"layerling now also works offline\".\nBefore, there was no way to tell when that was done. Anyone who disconnected too early got only the browser's page asking for the internet on the next start."
+        },
+        "guide": {
+          "chapter": "offline"
+        }
+      },
+      {
+        "topic": {
+          "de": "Skizze",
+          "en": "Sketch"
+        },
+        "title": {
+          "de": "Bézier-Kurve: Vorschau des nächsten Abschnitts",
+          "en": "Bézier curve: preview of the next stretch"
+        },
+        "body": {
+          "de": "Nach dem Herausziehen eines Bézier-Punkts zeigt die gestrichelte Linie zum Mauszeiger jetzt die Kurve, die ein Klick zeichnen würde, wie in Tinkercad. Bisher war sie gerade, und die Kurve erschien erst nach dem Klick.\nAuch nur angeklickte Punkte verhalten sich wie in Tinkercad: Sie ziehen nicht an der Kurve. Der erste Abschnitt läuft ohne kleinen Knick los, und zwischen zwei angeklickten Punkten bleibt die Linie gerade. Schon gezeichnete Skizzen bleiben, wie sie sind.",
+          "en": "After you drag out a Bézier point, the dashed line to the pointer now shows the curve a click would draw, as in Tinkercad. Before, it was straight, and the curve only showed after the click.\nPoints you only click now behave as in Tinkercad too: they do not pull on the curve. The first stretch sets off without the small kink, and between two clicked points the line stays straight. Sketches you have drawn already stay as they are."
+        },
+        "guide": {
+          "section": "sketchDrawing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Kanten",
+          "en": "Edges"
+        },
+        "title": {
+          "de": "Hohlkehle auch an gebogenen Kanten",
+          "en": "Concave fillet on curved edges too"
+        },
+        "body": {
+          "de": "„Konkav (ausschneiden)“ beim Verrunden schneidet die Viertelkreis-Mulde jetzt auch aus gebogenen Kanten, etwa rund um den Rand eines Lochs, eines Zylinders oder eines Langlochs. Gewählte Kanten, die aneinanderstoßen, werden in einem Zug ausgeschnitten.\nIst die Mulde für eine Biegung zu groß, sagt es die Meldung. Bisher ging das nur an geraden Kanten.",
+          "en": "\"Concave (scoop out)\" in the fillet now cuts its quarter-round scoop out of curved edges too, such as the rim of a hole, a cylinder or a slot. Picked edges that meet are scooped in one go.\nIf the scoop is too large for a bend, the message says so. Before, it worked on straight edges only."
+        },
+        "guide": {
+          "section": "edgeTreatment"
+        }
+      },
+      {
+        "topic": {
+          "de": "Kanten",
+          "en": "Edges"
+        },
+        "title": {
+          "de": "Winkel-Fase rundum gleich",
+          "en": "An angled chamfer is the same all round"
+        },
+        "body": {
+          "de": "Eine Fase mit einem anderen Winkel als 45° misst jetzt an allen gewählten Kanten von derselben Fläche aus, an Oberkanten von der Deckfläche, an Unterkanten von der Platte. Bisher kippte sie an zwei Seiten eines Quaders: Eine 60°-Fase rund um den Deckel war dort 3,5 statt 2 mm tief.\nEine Hohlkehle rund um den Rand einer Tasche oder in der Innenecke einer L-Form lässt keinen Block mehr in der Ecke stehen.",
+          "en": "A chamfer at an angle other than 45° now measures every picked edge from the same face, the top for top edges, the plate for bottom edges. Before, it tilted on two sides of a box: a 60° chamfer round the top was 3.5 instead of 2 mm deep there.\nA concave fillet round the rim of a pocket or in the inner corner of an L no longer leaves a block standing in the corner."
+        },
+        "guide": {
+          "section": "edgeTreatment"
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Box und Deckel landen in der Mitte der Platte",
+          "en": "Box and lid land in the middle of the plate"
+        },
+        "body": {
+          "de": "Bisher legte „Deckel machen“ den Deckel neben die Box. Stand die Box nah am Rand, ragte der Deckel über die Platte hinaus.\n\nJetzt rücken Box, Deckel und alle losen Teile wie Scharnierstift und Clips gemeinsam in die Mitte der Platte. Ein Deckel mit Scharnier hinten oder vorn liegt dabei so gedreht, dass sein Scharnier auf derselben Seite ist wie das der Box. Wer die Box lieber stehen lässt, nimmt im Deckel-Fenster das Häkchen „Box und Deckel in die Mitte der Platte rücken“ heraus.",
+          "en": "Make lid used to lay the lid beside the box. With the box near the edge, the lid ended up past the plate.\n\nNow the box, the lid and all the loose parts such as the hinge pin and the clips move together into the middle of the plate. A lid hinged at the back or the front lies turned so its hinge is on the same side as the box's. To leave the box where it is, untick \"Move box and lid to the middle of the plate\" in the Lid panel."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Behoben",
+          "en": "Fixed"
+        },
+        "body": {
+          "de": "• Ein STEP-Körper behält die Farbe aus der Datei, statt immer in der Importfarbe zu kommen.\n• Runde Teile bleiben rund, wie man sie auch vergrößert: Rändel und Zahnrad am Griff, ein verjüngter Zylinder über „Größe angleichen“ oder ein getipptes Maß. Ein liegender Zylinder wächst in einer Auswahl mit anderen mit, und getippte Breite und Höhe einer Auswahl heben sich nicht mehr auf.\n• In der Skizze biegt eine zweite Kurve an einem Punkt die erste nicht mehr mit, und Rahmen und Ausrichten sehen, wie weit Kurven ausbauchen.\n• Ein Rundquader mit sehr großen Endrundungen ist nicht mehr innen nach außen gestülpt, und flache Kreuzrändel mit Fase behalten ihren vollen Durchmesser.\n• Seitlich versetzen geht auch bei einer Platte mit Loch oder getrennten Säulen, und Gruppen mit Verjüngung, Rohren oder Löchern werden beim Schneiden, Teilen und Strecken nicht mehr falsch zusammengesetzt.\n• Ausrichten zur Platte, Klicks und „Auf Platten anordnen“ arbeiten auf jeder Druckplatte; gesperrte Teile bleiben beim Anordnen stehen.\n• Die PDF-Zeichnung schreibt Japanisch, Chinesisch und Koreanisch statt Fragezeichen.\n• Auf der Startseite öffnet sich das Menü einer Karte am unteren Fensterrand nach oben, Löschen liegt nicht mehr unter der Taskleiste.",
+          "en": "• A STEP body keeps the colour from its file instead of always coming in the import colour.\n• Round parts stay round however they are resized: a knurl or a gear by its handle, a tapered cylinder by Size alike or a typed size. A lying cylinder grows along in a selection with others, and a typed width and height for a selection no longer undo each other.\n• In a sketch a second curve at a point no longer bends the first one, and the frame and Align see how far curves bow out.\n• A rounded box with very large end rounds is no longer turned inside out, and flat crossed knurls with chamfers keep their full diameter.\n• Offset sideways works on a plate with a hole or separate pillars, and groups with a taper, tubes or holes are no longer put together wrongly when cut, split or stretched.\n• Align to the plate, clicks and Arrange on plates work on every build plate; locked parts stay put when arranging.\n• The drawing PDF writes Japanese, Chinese and Korean instead of question marks.\n• On the start page the menu of a card at the foot of the window opens upwards, so Delete is no longer under the taskbar."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.189.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Zeichnung",
+          "en": "Drawing"
+        },
+        "title": {
+          "de": "Eigene Maße auf der 2D-Zeichnung",
+          "en": "Dimensions of your own on the 2D drawing"
+        },
+        "body": {
+          "de": "Bisher trug die Zeichnung nur die Gesamtmaße jeder Ansicht und die Bohrungstabelle. Im Export unter 2D öffnet „Maße setzen …“ jetzt ein Fenster, in dem du Maße selbst setzt: zwei Ecken oder Bohrungsmitten anklicken, oder eine gerade Kante, dann die Stelle für die Maßlinie. Ein Klick auf den Rand einer Bohrung gibt ihren Durchmesser.\n\nDie Maße bleiben beim Entwurf, auch in der .lyl-Datei, und stehen im PDF und im SVG.",
+          "en": "So far the drawing only carried the overall size of each view and the bore table. In the export window under 2D, \"Add dimensions…\" now opens a window where you set dimensions yourself: click two corners or bore centres, or one straight edge, then the place for the dimension line. A click on the rim of a bore gives its diameter.\n\nThe dimensions stay with the design, also in its .lyl file, and appear in the PDF and the SVG."
+        },
+        "guide": {
+          "section": "drawingExport"
+        }
+      },
+      {
+        "topic": {
+          "de": "Aussparungen",
+          "en": "Holes"
+        },
+        "title": {
+          "de": "Platz für scharfe Ecken in einer Quader-Aussparung",
+          "en": "Room for sharp corners in a box hole"
+        },
+        "body": {
+          "de": "Ein Drucker rundet die Innenecken einer rechteckigen Aussparung ab, so geht ein Vierkantzapfen oder ein Einsatz mit scharfen Ecken nicht hinein. Ein Quader als Aussparung hat jetzt den Schalter „Ecken freistellen“: Er setzt auf jede Ecke ein kleines rundes Loch, damit die Ecken Platz haben.\n\nDer Durchmesser beginnt bei 0,5 mm für eine 0,4-mm-Düse und bleibt gleich, wenn du den Quader größer oder kleiner ziehst.",
+          "en": "A printer rounds the inside corners of a rectangular hole, so a square peg or an insert with sharp corners does not go in. A box set as a hole now has the switch \"Corner relief\": it puts a small round hole on each corner so the corners have room.\n\nThe diameter starts at 0.5 mm for a 0.4 mm nozzle and stays the same when you resize the box."
+        },
+        "guide": {
+          "section": "cornerRelief"
+        }
+      },
+      {
+        "topic": {
+          "de": "Lochmuster",
+          "en": "Hole pattern"
+        },
+        "title": {
+          "de": "Tropfen als Lochform",
+          "en": "A teardrop as hole form"
+        },
+        "body": {
+          "de": "Seitliche Löcher hängen beim Drucken oben gern durch. Das Lochmuster macht jetzt auch Tropfen: runde Löcher mit einer Spitze oben, die ohne Stützen drucken.\n\nDie Spitze zeigt auf stehenden und schrägen Flächen sowie auf aufrecht stehenden runden Wänden nach oben.",
+          "en": "Holes in the side of a print tend to sag at the top. The hole pattern now makes teardrops too: round holes with a point on top that print without support.\n\nThe point goes up on standing and sloped faces and round walls that stand upright."
+        },
+        "guide": {
+          "section": "holePattern"
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Sicherung mit neueren Fassungen einspielen",
+          "en": "Restoring newer versions from a backup"
+        },
+        "body": {
+          "de": "Hat eine Sicherung von einem vorhandenen Entwurf eine neuere Fassung, fragt layerling jetzt: ersetzen, beide behalten oder so lassen. Bisher wurde sie übersprungen. So bleiben zwei Rechner leichter auf demselben Stand.\n\nBeim Ersetzen bleibt die bisherige Fassung unter „Frühere Fassungen“ erhalten.",
+          "en": "Where a backup has a newer version of a design that is already here, layerling now asks: replace, keep both or leave it. Before, it was skipped. That makes it easier to keep two computers in step.\n\nWhen you replace, the version from before is kept under Earlier versions."
+        },
+        "guide": {
+          "section": "backingUp"
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Suche auch in den Beschreibungen",
+          "en": "Search in the descriptions too"
+        },
+        "body": {
+          "de": "Die Suche auf der Startseite schaut jetzt auch in die Beschreibungen der Entwürfe. Schreibst du Wörter wie „Untersetzer, Getränke, Kaffee“ in eine Beschreibung, wirken sie wie Schlagwörter: Die Suche nach „Kaffee“ findet den Entwurf, auch in einem Ordner auf dem Server.",
+          "en": "The search on the start page now looks through the designs' descriptions too. Write words such as \"coaster, drinks, coffee\" into a description and they work as tags: searching for \"coffee\" finds the design, also in a folder on the server."
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Nach dem Anlegen sortieren",
+          "en": "Sort by when a design was made"
+        },
+        "body": {
+          "de": "Neben „Zuletzt benutzt“ und „Name“ sortiert die Startseite jetzt auch nach „Angelegt“: Die Entwürfe bleiben in der Reihenfolge, in der du sie angelegt hast, der neueste zuerst, auch wenn du einen davon öffnest. Der Browser merkt sich die Wahl.",
+          "en": "Beside \"Recent\" and \"Name\", the start page now also sorts by \"Created\": the designs stay in the order you made them, the newest first, even when you open one of them. The browser remembers the choice."
+        }
+      },
+      {
+        "topic": {
+          "de": "Verschieben",
+          "en": "Moving"
+        },
+        "title": {
+          "de": "Kopieren mit Alt an allen Pfeilen",
+          "en": "Copy with Alt on every arrow"
+        },
+        "body": {
+          "de": "Hältst du Alt schon beim Greifen, schieben jetzt auch der rote und der grüne Pfeil eine Kopie und die Form bleibt stehen, wie beim blauen Pfeil. Beim blauen Pfeil bleibt das Original jetzt zuverlässig an seinem Platz, und die Kopie landet genau dort, wo du loslässt. Außerdem öffnet Alt in Firefox nicht mehr die Menüleiste.",
+          "en": "Hold Alt when you grab the red or green arrow and it now moves a copy while the shape stays put, as the blue arrow does. With the blue arrow the original now reliably stays where it was and the copy lands exactly where you let go. And Alt no longer opens Firefox's menu bar."
+        }
+      },
+      {
+        "topic": {
+          "de": "Oberfläche",
+          "en": "Interface"
+        },
+        "title": {
+          "de": "Gewählte Knöpfe sind besser zu sehen",
+          "en": "Selected buttons are easier to see"
+        },
+        "body": {
+          "de": "Im hellen Design sind gewählte Auswahlknöpfe jetzt deutlich kräftiger orange statt blassgelb, zum Beispiel beim Aushöhlen unter „Offene Seiten“.",
+          "en": "In the light theme the choice you picked is now a clearly stronger orange instead of a pale yellow, for example in Hollow under Open sides."
+        }
+      },
+      {
+        "topic": {
+          "de": "Anleitung",
+          "en": "Guide"
+        },
+        "title": {
+          "de": "Die Ansichtsleiste auf einen Blick",
+          "en": "The view bar at a glance"
+        },
+        "body": {
+          "de": "Die Anleitung zeigt alle Knöpfe der Ansichtsleiste links in einer Tabelle: mit dem Symbol, das du im Editor siehst, dem Namen, was der Knopf tut, und seiner Taste. Ein Knopf über der Tabelle druckt sie auf ein Blatt für neben den Rechner oder speichert sie als PDF. Strg+K findet sie unter „Ansichtsleiste“.",
+          "en": "The guide shows every button of the view bar on the left in a table: with the icon you see in the editor, its name, what it does and its key. A button above the table prints it on one sheet to keep next to the computer, or saves it as a PDF. Ctrl+K finds it under \"view bar\"."
+        },
+        "guide": {
+          "section": "cameraBar"
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Behoben",
+          "en": "Fixed"
+        },
+        "body": {
+          "de": "– In einer geraden Vorder-, Rück- oder Seitenansicht ändern die Größengriffe die Seite, die man anfasst: Griffe, die zur Kamera hin ziehen würden, sind dort ausgeblendet, und ein seitlicher Griff folgt der Maus, statt manchmal nichts zu tun.\n– Das Suchfeld der Startseite leerst du jetzt mit dem X am Ende oder mit Esc, und eine Suche ohne Treffer meldet „Nichts gefunden“ statt „Noch keine Entwürfe“.\n– Eine Skizzenform, die sich nicht zu einem Körper bauen lässt (etwa weil sich ihre Linien kreuzen), meldet das jetzt so, statt zu sagen, sie ließe sich nicht drehen. Die Meldung nennt auch die übliche Ursache und was zu tun ist.",
+          "en": "– In a straight front, back or side view the resize handles change the side you grab: handles that would pull towards the camera are hidden there, and a side handle follows the mouse instead of sometimes doing nothing.\n– The search field on the start page is emptied with the X at its end or with Escape, and a search without a match says \"Nothing found\" instead of \"No designs yet\".\n– A sketch shape that cannot be built into a body (say because its lines cross) now says so, instead of saying it could not be revolved. The message also names the usual cause and what to do."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Import, Export und CAD-Kern",
+          "en": "Import, export and the CAD kernel"
+        },
+        "body": {
+          "de": "– 3MF-Dateien in Zoll, Zentimetern oder Metern (Fusion 360, Blender) kommen in der richtigen Größe herein statt 25,4-, 10- oder 1000-mal zu klein. Gespeicherte Entwürfe öffnen unverändert.\n– STEP-Export: Bohrungen in aufgeweiteten, gekippten und verdrehten Körpern und in hochgeklappten Scharnieren fehlten in der Datei. Eingelesene STEP-Körper und Scharniere schneiden jetzt auch als Aussparung.\n– STL, 3MF, OBJ und die Gewichtsschätzung: Eine lose Aussparung schneidet auch eine einfache Gruppe aus überlappenden Teilen ganz (vorher blieben von 1000 mm³ Aussparung 999 stehen).\n– Ausschneiden mit Spiel: Verjüngte, verdrehte und geneigte Texte und Texte mit Schlüsselringloch bekommen wieder rundum ihr Spiel.\n– Teilen: Das Schildchen am Griff zählt beim Schnitt quer zu Y wie das Positionsfeld. Mehrere Rohre oder Ringe: Die Wandstärke lässt sich gemeinsam setzen.\n– Kurze Rändel und Rändel mit großer Fase werden als exakter CAD-Körper gebaut. Der CAD-Kern ist neu (occt-wasm 5.22.4).",
+          "en": "– 3MF files in inches, centimetres or metres (Fusion 360, Blender) come in at their size instead of 25.4, 10 or 1000 times too small. Saved designs open unchanged.\n– STEP export: holes in flared, leaning and twisted bodies and in hinges folded up were missing from the file. Imported STEP bodies and hinges now cut as holes too.\n– STL, 3MF, OBJ and the weight estimate: a loose hole cuts a plain group of overlapping parts all the way (before, 999 of a hole's 1000 mm³ stayed).\n– Cut out with a clearance: tapered, twisted and leaning texts and texts with a key ring hole get their clearance all round again.\n– Split: the label at the handle counts like the Position field for a cut across Y. Several tubes or rings: the wall thickness can be set for all at once.\n– Short knurls and knurls with a large chamfer are built as exact CAD bodies. The CAD kernel is new (occt-wasm 5.22.4)."
+        }
+      },
+      {
+        "topic": {
+          "de": "Skizze",
+          "en": "Sketch"
+        },
+        "title": {
+          "de": "Bézier-Kurve biegt sich schon beim Ziehen",
+          "en": "The Bézier curve bends while you drag"
+        },
+        "body": {
+          "de": "Ziehst du mit dem Bézier-Werkzeug einen Punkt heraus, biegt sich die Linie zum vorigen Punkt jetzt gleich mit, auch wenn du den vorigen Punkt nur angeklickt hast. Bisher blieb sie dabei gerade und bog sich erst beim Loslassen.",
+          "en": "When you drag out a point with the Bézier tool, the line to the point before now bends along at once, also when that point was only clicked. Before, it stayed straight and only bent when you let go."
+        },
+        "guide": {
+          "section": "sketchDrawing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Bündiges Scharnier, freier Innenraum",
+          "en": "A flush hinge with the inside kept clear"
+        },
+        "body": {
+          "de": "In einer dünnen Wand ragte ein bündiges Scharnier ein Stück in die Box. Mit „Wand so tief wie das Scharnier“ wird diese Wand nach innen bis zu dessen Tiefe verdickt, vom Boden bis zum Rand, auch in runden Innenecken.\n\nSo hängt nichts vom Scharnier über dem Innenraum.",
+          "en": "In a thin wall, a flush hinge reached some way into the box. With \"Wall as deep as the hinge\", that wall is thickened inwards to the hinge's depth, from the floor to the rim, rounded inner corners included.\n\nSo nothing of the hinge hangs over the inside."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.188.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Mehrere Teile",
+          "en": "Several parts"
+        },
+        "title": {
+          "de": "Viele Löcher auf einmal ändern",
+          "en": "Change many holes in one go"
+        },
+        "body": {
+          "de": "Sind mehrere Teile derselben Art gewählt, etwa Zylinder oder Schraubenlöcher, zeigt das Eigenschaftenfeld jetzt deren Maße. Ein Wert dort gilt für jedes Teil, und jedes bleibt an seinem Platz. So wird aus vielen M3-Löchern in einem Schritt M4.\n\nSind die Teile verschieden groß, steht im Feld „verschiedene“, und „120%“ vergrößert jedes um seinen eigenen Anteil. Die Teile werden dabei nicht miteinander verknüpft.",
+          "en": "With several parts of one kind selected, such as cylinders or screw holes, the properties panel now shows their sizes. A value there goes to every part, and each stays where it stands. So many M3 holes become M4 in one step.\n\nWhere the parts differ, the field reads “various”, and “120%” enlarges each by its own share. The parts are not linked to each other."
+        },
+        "guide": {
+          "section": "selectionProperties"
+        }
+      },
+      {
+        "topic": {
+          "de": "Fläche herausziehen",
+          "en": "Face tool"
+        },
+        "title": {
+          "de": "Mehrere Flächen auf einmal",
+          "en": "Several faces in one go"
+        },
+        "body": {
+          "de": "Das Werkzeug „Fläche“ arbeitet jetzt an mehreren ebenen Flächen eines Körpers zugleich, etwa an allen vier Wänden einer Kiste: Jeder Klick nimmt eine Fläche dazu oder wieder heraus. Richtung, Rand, Eckenradius und Tiefe gelten für alle, und ein Rückgängig nimmt alles zurück.\n\nNeu auch bei nur einer Fläche: Ein Klick neben den Körper schließt das Werkzeug nicht mehr; dafür gibt es Esc und den Schließen-Knopf.",
+          "en": "The Face tool now works on several flat faces of a body at once, such as all four walls of a box: each click adds a face or takes it off. Direction, inset, corner radius and depth apply to all of them, and one undo takes everything back.\n\nAlso new with a single face: a click beside the body no longer closes the tool; use Esc or the close button."
+        },
+        "guide": {
+          "section": "faceTool"
+        }
+      },
+      {
+        "topic": {
+          "de": "Lochmuster",
+          "en": "Hole pattern"
+        },
+        "title": {
+          "de": "Löcher zufällig verteilen",
+          "en": "Holes scattered at random"
+        },
+        "body": {
+          "de": "Das Lochmuster hat die neue Anordnung „Zufällig“: Du stellst die Anzahl der Löcher und den kleinsten Abstand ein, layerling verteilt sie über eine ebene Fläche oder eine runde Wand. So entstehen etwa ein Lampenschirm mit Sternenhimmel, ein Lautsprechergitter, das weniger technisch aussieht, oder Abflusslöcher im Boden eines Topfs.\n\nGleicher Startwert und gleiche Einstellungen ergeben wieder dieselben Löcher, der Würfel daneben wählt eine neue Verteilung.",
+          "en": "Hole pattern has a new arrangement, “Random”: set the number of holes and the least distance, and layerling scatters them over a flat face or a round wall. Think of a lampshade like a starry sky, a speaker grille that looks less technical or drainage holes in the bottom of a pot.\n\nThe same seed with the same settings gives the same holes again, and the dice beside it picks a new layout."
+        },
+        "guide": {
+          "section": "holePattern"
+        }
+      },
+      {
+        "topic": {
+          "de": "Skizzen",
+          "en": "Sketches"
+        },
+        "title": {
+          "de": "Entlang eines Pfades dünner oder weiter werden",
+          "en": "Thinner or wider along a path"
+        },
+        "body": {
+          "de": "Beim Ziehen entlang eines Pfades gibt es oben in der Skizze das neue Feld „Endgröße“ in Prozent: 30 läuft dünner aus, etwa für ein Horn oder einen Haken, 150 wird weiter wie ein Trichter. Der Körper bleibt exakt, Verrunden, Fasen und STEP-Export gehen weiter.\n\nDer Pfad muss offen sein und darf Kurven nicht mit scharfen Ecken mischen.\n\nAußerdem lassen sich die Menüs oben in der Skizze wieder anklicken; sie lagen hinter der Titelzeile.",
+          "en": "When you sweep along a path, the top of the sketch has a new field “End size” in percent: 30 runs out thinner, for a horn or a hook, 150 widens like a funnel. The body stays exact, so fillet, chamfer and STEP export still work.\n\nThe path has to be open and must not mix curves with sharp corners.\n\nAlso, the menus at the top of the sketch can be clicked again; they lay behind the title row."
+        },
+        "guide": {
+          "section": "sketchSweep"
+        }
+      },
+      {
+        "topic": {
+          "de": "Skizzen",
+          "en": "Sketches"
+        },
+        "title": {
+          "de": "Die Bézierkurve schon beim Ziehen",
+          "en": "The Bézier curve while you drag"
+        },
+        "body": {
+          "de": "Ziehst du beim Bézier-Werkzeug einen Punkt heraus, zeigt die Skizze die Kurve dabei jetzt als durchgezogene Linie, so wie sie nach dem Loslassen aussieht. Vorher war es eine dünne, gestrichelte Linie, die auf dem Raster kaum zu sehen war, vor allem weit herausgezoomt.",
+          "en": "When you drag out a point with the Bézier tool, the sketch now shows the curve as a solid line while you drag, just as it looks once you let go. Before, it was a thin dashed line that was hard to see on the grid, above all zoomed out."
+        },
+        "guide": {
+          "section": "sketchDrawing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Schwalbenschwanz mit bündigen Enden",
+          "en": "A dovetail with flush ends"
+        },
+        "body": {
+          "de": "Beim Teilen mit Schwalbenschwanz gibt es den neuen Schalter „Enden angefast“. Er ist anfangs an. Schaltest du ihn aus, sind die Enden der Leiste und der Rand der Nut rechtwinklig, und die Verbindung endet bündig, wie ein Schwalbenschwanz im Holz.",
+          "en": "Splitting with a dovetail has a new switch, “Chamfered ends”. It is on to begin with. Switch it off and the tongue's ends and the groove's mouth are square, so the joint ends flush, like a dovetail in wood."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Abstand von der gewählten Fläche",
+          "en": "A distance from the picked face"
+        },
+        "body": {
+          "de": "Nach „Fläche wählen“ zeigt das Teilen-Fenster ein neues Feld „Von der Fläche“, das bei 0 beginnt. Gib -25 ein, und die Ebene liegt 25 mm unter der Fläche; die Ebenenlage darüber zeigt weiter die echte Höhe. So brauchst du für einen Schnitt in festem Abstand keine Rechnung mehr.\n\nAußerdem zeigt die Ebenenlage bei einem mittig liegenden Teil jetzt 0.00 statt Werten wie -0.00002.",
+          "en": "After “Pick face” the Split window shows a new field “From face”, starting at 0. Type -25 and the plane lies 25 mm below the face; the plane position above it keeps the real height. So a cut a set distance from a face needs no sums.\n\nAlso, the plane position of a centred part now reads 0.00 instead of values like -0.00002."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Wegangabe beim Ziehen der Ebene",
+          "en": "The distance while you drag the plane"
+        },
+        "body": {
+          "de": "Ziehst du den Pfeil der Ebene, zeigt ein Schild neben dem Zeiger, wie weit du sie verschoben hast, etwa +12,50 mm. Das gilt beim Teilen und beim Strecken.",
+          "en": "When you drag the plane's arrow, a label beside the pointer shows how far you have moved it, for example +12.50 mm. This works in Split and in Stretch."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Beschreibungen mit Formatierung",
+          "en": "Formatted descriptions"
+        },
+        "body": {
+          "de": "Die Beschreibung eines Entwurfs erscheint jetzt in einem eigenen Feld neben der Karte, wenn die Maus darauf ruht. Markdown funktioniert: Fettschrift, Listen, Links und Überschriften. Jede Zeile bleibt eine Zeile, lange Texte lassen sich scrollen, und Links kannst du anklicken.\n\nAuch Entwürfe auf einem Server haben jetzt eine Beschreibung.",
+          "en": "A design's description now shows in a box of its own beside the card when the mouse rests on it. Markdown works: bold, lists, links and headings. Every line stays a line, long texts scroll, and you can click the links.\n\nDesigns on a server have a description now, too."
+        },
+        "guide": {
+          "section": "designFolders"
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Offene Seite: Meldung nennt den Grund",
+          "en": "Open side: the message says why"
+        },
+        "body": {
+          "de": "Ist bei einer Kiste außer der Oberseite auch eine Seite offen, bekommt sie keinen Deckel, weil der Rand nicht rundherum läuft. Die Meldung sagt das jetzt, statt „oben keine Öffnung“.\n\nSie nennt auch, wo eine Schublade entsteht: die lose Schale unter „Aushöhlen“.",
+          "en": "A box with a side open as well as the top takes no lid, because its rim does not run all the way round. The message says so now, instead of “no opening at the top”.\n\nIt also says where a drawer is made: the loose tray under Hollow."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "de": "Deckel",
+          "en": "Lid"
+        },
+        "title": {
+          "de": "Deckel einer Gridfinity-Kiste ändern",
+          "en": "Changing a Gridfinity bin's lid"
+        },
+        "body": {
+          "de": "Hatte eine Gridfinity-Kiste oder ein Tray einen Deckel mit Zusatzteilen, etwa Magneten, Eckschrauben oder Scharnier, legte „Deckel ändern“ einen zweiten Deckel an. Jetzt wird der vorhandene ersetzt.",
+          "en": "When a Gridfinity bin or tray had a lid with extra parts, such as magnets, corner screws or a hinge, “Change lid” added a second lid. Now it replaces the one that is there."
+        },
+        "guide": {
+          "section": "lid"
+        }
+      },
+      {
+        "topic": {
+          "de": "Flexi-Gelenke",
+          "en": "Flexi joints"
+        },
+        "title": {
+          "de": "Klappgelenke für schmalere Körper",
+          "en": "Folding hinges for narrower bodies"
+        },
+        "body": {
+          "de": "Ein Klappgelenk richtete die Größe seiner Kegel nur nach der Höhe: Ein 8 mm hoher Stiel brauchte etwa 19,5 mm Breite. Jetzt werden die Kegel kleiner, bis drei Knöchel nebeneinander passen. Bei 8 mm Höhe reichen dann etwa 12 mm Breite.\n\nGeht ein Schnitt durch zwei Teile nebeneinander, etwa den Haken einer Zuckerstange neben dem Stiel, nennt die Meldung jetzt das Gelenk und sagt, wie du es dort herausschiebst. Bisher hieß es „nur 0,0 mm breit“.",
+          "en": "A folding hinge sized its cones by the height alone: a stem 8 mm high needed about 19.5 mm of width. Now the cones get smaller until three knuckles fit side by side, so 8 mm high needs about 12 mm of width.\n\nWhere a cut goes through two parts side by side, such as the hook of a candy cane beside its stem, the message now names the joint and says how to move it out of there. Before, it said “only 0.0 mm wide”."
+        },
+        "guide": {
+          "section": "flexi"
+        }
+      },
+      {
+        "topic": {
+          "de": "Schriften",
+          "en": "Fonts"
+        },
+        "title": {
+          "de": "Eigene Schriften: Buchstaben behalten ihre Öffnungen",
+          "en": "Fonts of your own: letters keep their counters"
+        },
+        "body": {
+          "de": "Bei Schriften, deren Striche sich in der Datei überlappen (zum Beispiel Bahnschrift und andere variable Schriften), kamen Buchstaben wie A, B, O, a oder e gefüllt heraus. Sie haben jetzt ihre Öffnungen. Auch ein Häkchen, das seinen Buchstaben nur berührt (ą, ę), fehlt nicht mehr.\n\nSchon hinzugefügte Schriften werden beim Start von selbst berichtigt, du musst sie nicht neu hinzufügen.",
+          "en": "In fonts whose strokes overlap in the file (Bahnschrift and other variable fonts, for example), letters such as A, B, O, a or e came out filled. They have their counters now. A mark that only touches its letter (ą, ę) is no longer missing either.\n\nFonts you added before are put right by themselves at the start; there is no need to add them again."
+        },
+        "guide": {
+          "section": "customFonts"
+        }
+      },
+      {
+        "topic": {
+          "de": "Tempo",
+          "en": "Speed"
+        },
+        "title": {
+          "de": "Einzelne Arbeitsschritte reagieren schneller",
+          "en": "Single steps respond faster"
+        },
+        "body": {
+          "de": "Einige Rechenschritte sind schneller geworden, nicht layerling insgesamt:\n– Bild nachzeichnen bei vielen Ecken: 4- bis 10-mal schneller (ein Zahnrad-Bild in 0,09 statt 0,5 Sekunden)\n– Gussform: Trennebene oder Schräge verschieben 2-mal schneller\n– Exakt machen: etwa 1,5-mal schneller\n– Lochmuster: eine ebene Fläche wählen etwa 2-mal schneller bei großen Körpern\n– Oberflächentextur „Noppen“ auf sehr großen Körpern: bis 7-mal schneller\n\nDie Ergebnisse bleiben dabei gleich.",
+          "en": "Some steps of the work have become faster, not layerling as a whole:\n– Tracing a picture with many corners: 4 to 10 times as fast (a gear picture in 0.09 instead of 0.5 seconds)\n– Mold: moving the parting or the draft limit is 2 times as fast\n– Make exact: about 1.5 times as fast\n– Hole pattern: picking a flat face is about 2 times as fast on large bodies\n– Surface texture “Bumps” on very large bodies: up to 7 times as fast\n\nThe results stay the same."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Behoben",
+          "en": "Fixed"
+        },
+        "body": {
+          "de": "– Ein nachgezeichnetes Bild, das sich importieren ließ, lässt sich jetzt auch exportieren (bisher: „contains zero-area triangles“).\n– Ein gekippter Übergang (Loft) sackt nicht mehr ab, wenn du Versatz oder Endmaß änderst.\n– Ein Entwurf aus einer Datei oder Sicherung kommt mit Beschreibung, Ansichten und Messungen auf dem Server an.\n– Schließt du den Tab direkt nach einer Änderung, fragt der Browser nach.\n– Ein Anhang mit sehr vielen angefangenen Links blockiert die Seite nicht mehr.\n– Zweimal Strg+S kurz hintereinander meldet beim Speichern in eine Datei keinen Fehler mehr.\n– Ein sehr dünnes Teil neben dickeren geht beim SVG-Import nicht mehr still verloren.\n– Eine Gridfinity-Grundplatte mit Puzzle-Kanten behält im exakten Körper und im STEP-Export ihre Größe.\n– Ausschneiden mit Spiel klappt jetzt auch bei Text in Schreibschrift, in etwa einer Sekunde statt mit Zeitüberschreitung.",
+          "en": "– A traced picture that could be imported can now be exported too (before: “contains zero-area triangles”).\n– A tilted loft no longer sinks when you change its offset or end size.\n– A design from a file or a backup reaches the server with its description, views and measurements.\n– Closing the tab right after a change now makes the browser ask.\n– An attachment with very many unfinished links no longer blocks the page.\n– Pressing Ctrl+S twice in quick succession no longer reports a failed save to a file.\n– A very thin part beside thicker ones is no longer lost without a word when an SVG is imported.\n– A Gridfinity baseplate with the puzzle edges keeps its size in the exact body and in a STEP export.\n– Cut out with a clearance now works for script text too, in about a second instead of timing out."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.187.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Aushöhlen",
+          "en": "Hollow"
+        },
+        "title": {
+          "de": "Lose Schale zum Herausheben",
+          "en": "A loose tray to lift out"
+        },
+        "body": {
+          "de": "Beim Aushöhlen einer Kiste ohne Trennstege gibt es jetzt den Schalter „Lose Schale ohne Trennstege“. Nach „Aushöhlen“ liegt eine passende Schale mit eigenem Boden und eigener Wand neben der Kiste, um das Spiel kleiner als der Innenraum. Die Höhe der Schale kannst du selbst einstellen.\n\nHat die Kiste eine Regalauflage, steht die Schale darauf, und darunter bleibt Platz. Änderst du die Kiste, passt sich die Schale an.",
+          "en": "When you hollow a box without dividers there is now a switch “Loose tray without dividers”. After Hollow a matching tray with a floor and a wall of its own lies beside the box, smaller than the inside by the play. You can set the tray's height.\n\nIn a box with a shelf ledge the tray rests on it, with room below. When you change the box, the tray follows."
+        },
+        "guide": {
+          "section": "hollowing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Aushöhlen",
+          "en": "Hollow"
+        },
+        "title": {
+          "de": "Die Schale als Schublade mit Knopf",
+          "en": "The tray as a drawer with a knob"
+        },
+        "body": {
+          "de": "Ist eine Kiste oben und an einer Seite offen, etwa vorne, wird die lose Schale zur Schublade: Sie verschließt die offene Seite mit ihrer eigenen Wand und wird dort herausgezogen.\n\nDazu wählst du einen runden Knopf oder eine Griffleiste, 8 bis 40 mm groß. Beide lassen sich ohne Stützen drucken.",
+          "en": "With a box open at the top and at one side, say the front, the loose tray becomes a drawer: it closes the open side with its own wall and is pulled out there.\n\nChoose a round knob or a grip bar for it, 8 to 40 mm in size. Both print without supports."
+        },
+        "guide": {
+          "section": "hollowing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Aushöhlen",
+          "en": "Hollow"
+        },
+        "title": {
+          "de": "Regalauflagen für vorne offene Kisten",
+          "en": "Shelf ledges for a box open at the front"
+        },
+        "body": {
+          "de": "Eine Kiste, bei der statt der Oberseite eine Seite offen ist, oder zwei gegenüberliegende Seiten, bekommt jetzt auch Regalauflagen, wie ein Bücherregal oder ein Puppenhaus. Die Böden schiebst du waagerecht ein, deshalb bleibt jede Auflage gleich breit, und es gehen bis zu 20 Stück.",
+          "en": "A box with one side open instead of the top, or two sides facing each other, now takes shelf ledges too, like a bookcase or a doll's house. The shelves slide in level, so every ledge keeps its width, and there can be up to 20."
+        },
+        "guide": {
+          "section": "hollowing"
+        }
+      },
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Teilen: Dübel in der Vorschau sehen",
+          "en": "Split: see the dowels in the preview"
+        },
+        "body": {
+          "de": "Beim Teilen liegen Dübel, Filament-Dübel und Zapfen jetzt auch als durchsichtige Körper durch die Schnittebene. So siehst du, wo sie sitzen und wie tief sie gehen, auch an einer dünnen Platte.\n\nSteht „Je Schnittfläche“ auf 0, richtet sich die Anzahl nach der Größe der Schnittfläche. Ein kürzerer Schnitt kann dann einen weniger bekommen.",
+          "en": "In Split, dowels, filament dowels and plugs now also lie through the cut plane as see-through bodies. You see where they sit and how deep they go, on a thin plate too.\n\nWith “Per cut face” at 0 their number follows the size of the cut face, so a shorter cut can get one fewer."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Speichern",
+          "en": "Saving"
+        },
+        "title": {
+          "de": "Speichern fragt, bevor es eine geänderte Datei überschreibt",
+          "en": "Save asks before writing over a changed file"
+        },
+        "body": {
+          "de": "Liegt deine Projektdatei in einem Ordner, der mit der Cloud abgeglichen wird, kannst du an einem zweiten Rechner weiterarbeiten. Wurde die Datei dort geändert, überschreibt Speichern sie jetzt nicht mehr stillschweigend: Eine Meldung sagt es und bleibt stehen, bis du antwortest. Mit „Trotzdem überschreiben“ speicherst du doch, mit „Exportieren“ und „Speichern unter …“ behältst du beide Fassungen. Das gilt für Chrome und Edge.",
+          "en": "If your project file lies in a folder synced to the cloud, you can go on working on a second computer. If the file was changed there, Save no longer writes over it without a word: a message says so and stays until you answer it. “Overwrite anyway” saves after all, and Export, then Save as, keeps both. This is for Chrome and Edge."
+        },
+        "guide": {
+          "section": "fileBackups"
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Lochmuster, Schablonenstege und mehr: schneller fertig",
+          "en": "Hole patterns, stencil bridges and more: done sooner"
+        },
+        "body": {
+          "de": "Einige Rechenschritte sind schneller geworden, am Ergebnis ändert sich nichts. Das betrifft einzelne Werkzeuge, nicht layerling insgesamt:\n\n– Lochmuster: rund 60-mal schneller, 969 Bohrungen in 0,01 statt 0,5 Sekunden, bei jeder Zahl, die du änderst.\n– Schablonenstege: bei einer Textzeile 3-mal schneller (0,04 statt 0,12 Sekunden).\n– Ausstecher: die Stege 8-mal schneller (0,09 statt 0,74 Sekunden bei einem feinen Umriss).\n– Oberflächentextur: „Flächen wählen“ 3-mal schneller (0,26 statt 0,8 Sekunden bei 350.000 Dreiecken).\n– Gussform: die Live-Prüfung nach einer Änderung fast 3-mal schneller (0,65 statt 1,8 Sekunden bei 124.000 Dreiecken).\n\nEtwas schneller sind auch Vasen mit Relief, die Verbinder beim Teilen, das Heben und Flachlegen großer importierter Körper und das Malen.",
+          "en": "Some steps of the work are faster now, with the same results. This is about single tools, not layerling as a whole:\n\n– Hole pattern: about 60 times faster, 969 holes in 0.01 instead of 0.5 seconds, at every number you change.\n– Stencil bridges: 3 times faster for a line of text (0.04 instead of 0.12 seconds).\n– Cookie cutter: the bars 8 times faster (0.09 instead of 0.74 seconds for a fine outline).\n– Surface texture: Choose faces 3 times faster (0.26 instead of 0.8 seconds at 350,000 triangles).\n– Mold: the live check after a change almost 3 times faster (0.65 instead of 1.8 seconds at 124,000 triangles).\n\nA little faster too: vases with a relief, the connectors of a split, lifting and laying flat large imported bodies, and painting."
+        }
+      },
+      {
+        "topic": {
+          "de": "Startseite",
+          "en": "Start page"
+        },
+        "title": {
+          "de": "Eine Beschreibung für jeden Entwurf",
+          "en": "A description for each design"
+        },
+        "body": {
+          "de": "Im Menü einer Karte auf der Startseite, auch per Rechtsklick, gibt es jetzt „Beschreibung“: ein paar Zeilen zum Entwurf, etwa Größe, Material, Version und ob er schon gedruckt ist.\n\nEine Karte mit Beschreibung hat ein kleines Zeichen vor dem Datum. Fährst du mit der Maus darüber, steht der Text da, ohne dass du den Entwurf öffnest. Die Beschreibung steckt in der .lyl-Datei und reist mit in Sicherungen, auf den Server und in Kopien.",
+          "en": "A card's menu on the start page, also opened with a right click, now has “Description”: a few lines about the design, such as its size, the material, the version and whether it has been printed.\n\nA card with a description has a small mark in front of its date. Hover over it and the text shows, without opening the design. The description is kept in the .lyl file and travels into backups, onto the server and into copies."
+        },
+        "guide": {
+          "section": "backingUp"
+        }
+      },
+      {
+        "topic": {
+          "de": "Ausschneiden",
+          "en": "Cut out"
+        },
+        "title": {
+          "de": "Mit einer Form in zwei Teile schneiden",
+          "en": "Cut a body in two with any shape"
+        },
+        "body": {
+          "de": "In „Passend ausschneiden“ gibt es jetzt den Schalter „Beide Teile behalten“. Dann ist das kleinere Teil nur eine Schneidform: Der Körper zerfällt an seinem Platz in zwei Teile, den mit der Aussparung und das Stück, das in der Schneidform lag. Die Schneidform verschwindet.\n\nSo schneidest du mit einem Klick einen Abschnitt aus einem Rumpf oder einen Deckel von einer Dose. Mit Spiel wird nur die Aussparung größer, das Stück behält seine Maße.",
+          "en": "Cut out now has a switch “Keep both pieces”. Then the smaller part is only a cutting shape: the body comes apart in place into two pieces, the one with the cavity and the piece that lay inside the cutting shape. The cutting shape goes.\n\nSo one click cuts a section out of a fuselage or a lid off a box. With a clearance only the cavity grows; the piece keeps its size."
+        },
+        "guide": {
+          "section": "cutOut"
+        }
+      },
+      {
+        "topic": {
+          "de": "Einstellungen",
+          "en": "Settings"
+        },
+        "title": {
+          "de": "Formvorgaben: eine Farbe für jede Form",
+          "en": "Shape defaults: a colour for each shape"
+        },
+        "body": {
+          "de": "Unter Einstellungen → Formvorgaben hat jede Form jetzt ein Feld „Farbe“. Dort legst du fest, in welcher Farbe eine neue Form dieser Art beginnt, mit Farbvorlagen, HEX-Wert und einem Knopf zurück zur Farbe der App.\n\nEs ist derselbe Wert, den „Als Standard speichern“ in den Eigenschaften einer Form schon merkt. Die Formenbibliothek zeigt die Form gleich in dieser Farbe.",
+          "en": "Under Settings → Shape defaults each shape now has a Color field. It sets the colour a new shape of that kind starts with, with colour presets, a hex value and a button back to the app's colour.\n\nIt is the same value that “Save as default” in a shape's properties already keeps. The shape library shows the shape in that colour right away."
+        },
+        "guide": {
+          "section": "settingsSearch"
+        }
+      },
+      {
+        "topic": {
+          "de": "Behoben",
+          "en": "Fixed"
+        },
+        "title": {
+          "de": "Gespiegelter Kegel im STEP, gespiegelte 3MF und weitere Fehler",
+          "en": "A mirrored cone in STEP, mirrored 3MF and other fixes"
+        },
+        "body": {
+          "de": "– STEP-Export: Ein senkrecht gespiegelter Kegel steht nicht mehr auf dem Kopf.\n– 3MF-Import: Ein gespiegelt eingesetztes Teil kommt nicht mehr umgestülpt herein.\n– Gruppen aus älteren Entwürfen behalten die Farben ihrer Teile.\n– Text mit Zeichenabstand zeigt japanische und chinesische Zeichen statt „?“. In einer eigenen Schrift haben sie jetzt die volle Größe.\n– Anhänge: Umbenennen bei einem sehr langen Dateinamen friert den Tab nicht mehr ein.\n– Speichern auf dem Server: Eine Änderung kurz vor dem Wechsel zur Startseite geht nicht mehr verloren, und das Vorschaubild stammt immer vom richtigen Entwurf.\n– Runde Zahnstange ohne Haarlinien an den Stirnflächen, Blattfeder in einem zu kleinen Kasten, Schlitz und Sechskant im Flügel- und Sternkopf einer Schraube.",
+          "en": "– STEP export: a cone mirrored top to bottom no longer comes out upside down.\n– 3MF import: a part placed mirrored no longer comes in inside out.\n– Groups from older designs keep their parts' colours.\n– Text with letter spacing shows Japanese and Chinese characters instead of “?”. In a font of your own they now have their full size.\n– Attachments: renaming one with a very long file name no longer freezes the tab.\n– Saving to the server: a change made just before going to the start page is no longer lost, and the preview picture is always the right design's.\n– A round rack without hairlines on its ends, a flat spring in a box too small for it, the slot and the hexagon in a screw's wing or star knob head."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.186.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Große Körper: viele Arbeitsschritte reagieren schneller",
+          "en": "Large bodies: many steps respond faster"
+        },
+        "body": {
+          "de": "Vor allem bei Körpern mit sehr vielen Dreiecken haben wir einzelne Rechenschritte beschleunigt. layerling wird dadurch nicht insgesamt um diese Faktoren schneller, aber an diesen Stellen wartest du spürbar kürzer. Die Ergebnisse sind dieselben.\n\n– Messen in der Schnittansicht: die Schnittebene lässt sich flüssig verschieben (0,02 statt 0,9 Sekunden je Schritt bei 120.000 Dreiecken).\n– Vase mit Bildmuster: der erste Aufbau ist bis zu 20-mal schneller (0,4 statt 8 Sekunden bei einem eigenen Bild in Entwurfsqualität).\n– Schichtprüfung einer vollen Platte: bis zu 11-mal schneller (0,5 statt 4,8 Sekunden bei 36 Teilen).\n– Gussform, Prägeform als Relief: bei 5 mm Material knapp 5-mal schneller (1,1 statt 5,3 Sekunden).\n– Zeichnung: jede Ansicht ist gut 3-mal schneller fertig (0,17 statt 0,57 Sekunden bei 200.000 Dreiecken).\n\nDazu Gewinne bei SVG und DXF, Malen, Export, Verrunden, Oberflächentextur, Lochmuster, Winkelmesser, Netz vereinfachen, Exakt machen und schrägen Zahnstangen. Außerdem gibt layerling Speicher früher frei.",
+          "en": "Mostly for bodies with very many triangles we made single steps of the work faster. That does not make layerling faster by these factors as a whole, but at these places you wait noticeably less. The results are the same.\n\n– Measuring in the section view: the section plane moves smoothly (0.02 instead of 0.9 seconds per step at 120,000 triangles).\n– Vase with a picture pattern: the first build is up to 20 times faster (0.4 instead of 8 seconds for an own picture in draft quality).\n– Layer check of a full plate: up to 11 times faster (0.5 instead of 4.8 seconds with 36 parts).\n– Mold, the die as a relief: almost 5 times faster with 5 mm material (1.1 instead of 5.3 seconds).\n– Drawing: every view is ready a good 3 times faster (0.17 instead of 0.57 seconds at 200,000 triangles).\n\nAlso gains in SVG and DXF, painting, export, fillets, surface texture, hole pattern, protractor, Simplify mesh, Make exact and slanted racks. And layerling gives memory back sooner."
+        }
+      },
+      {
+        "topic": {
+          "de": "Namensschild und Icon-Tag",
+          "en": "Name tag and icon tag"
+        },
+        "title": {
+          "de": "Grundfarben für jede Schicht",
+          "en": "Basic colours for every layer"
+        },
+        "body": {
+          "de": "Ein Klick auf das farbige Feld einer Schicht öffnet jetzt die Grundfarben direkt darunter. Eigene Farben wählst du dort über „Eigene“. Danke an plazmabokor.",
+          "en": "A click on the coloured square of a layer now opens the basic colours right under it. For a colour of your own, choose “Custom” there. Thanks to plazmabokor."
+        }
+      },
+      {
+        "topic": {
+          "de": "Formen",
+          "en": "Shapes"
+        },
+        "title": {
+          "de": "Stern: Proportionen beibehalten",
+          "en": "Star: keep proportions"
+        },
+        "body": {
+          "de": "Der Stern hat jetzt unter der Höhe den Schalter „Proportionen beibehalten“ wie die anderen Formen. Ist er an, ändern sich beim Eintippen eines Außenmaßes Höhe, Innenmaß und die Rundungen der Spitzen mit, so wie beim Ziehen am Rahmen.",
+          "en": "The star now has Keep proportions under Height, like the other shapes. With it on, a typed outer dimension takes the height, the inner dimension and the roundings of the points along, as dragging the frame does."
+        }
+      },
+      {
+        "topic": {
+          "de": "Sprachen",
+          "en": "Languages"
+        },
+        "title": {
+          "de": "Malaiisch: falsche Beschriftungen berichtigt",
+          "en": "Malay: wrong labels corrected"
+        },
+        "body": {
+          "de": "Im malaiischen Oberflächentext standen bei vielen Werkzeugen falsche Beschriftungen, etwa bei Kopieren, Löschen und Gruppieren. Sie sind berichtigt, und die Oberfläche ist jetzt vollständig auf Malaiisch. Danke an pintar3d.",
+          "en": "In Malay many tools had wrong labels, among them Copy, Delete and Group. They are corrected, and the interface is now complete in Malay. Thanks to pintar3d."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Oberflächentextur: eine Zeitüberschreitung blockiert die nächsten nicht mehr",
+          "en": "Surface texture: one that ran out of time no longer blocks the next"
+        },
+        "body": {
+          "de": "Brach eine Oberflächentextur nach zwei Minuten ab, rechnete sie im Hintergrund weiter. Jede weitere Textur wartete dahinter und brach ebenfalls ab, bis die Seite neu geladen wurde. Jetzt wird die hängende Berechnung beendet, und die nächste Textur startet sofort.\n\nAußerdem konnten Druckprüfung und Gussform in seltenen Fällen eine dünne Wand oder einen Hinterschnitt übersehen. Das ist behoben.",
+          "en": "When a surface texture gave up after two minutes, it went on working in the background. Every later texture waited behind it and gave up as well, until the page was loaded again. The stuck one is ended now, and the next texture starts at once.\n\nAlso, the print check and the mold could in rare cases miss a thin wall or an undercut. That is fixed."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Projektordner: Groß- und Kleinschreibung eines Namens lässt sich ändern",
+          "en": "Project folder: the spelling of a name can be changed"
+        },
+        "body": {
+          "de": "Ein Projekt im Projektordner von „box“ in „Box“ umzubenennen scheiterte auf Windows, macOS und Netzlaufwerken immer mit der Meldung, es werde gerade von jemand anderem geändert. Das geht jetzt.\n\nAußerdem:\n– Ein Entwurf, der gleich nach dem Verlassen des Editors gelöscht wurde, konnte beim nächsten Besuch wieder auf der Startseite stehen. Er bleibt jetzt gelöscht.\n– Gelenke, Flächenwerkzeug und Stützrippe blieben nach einem Fehler auf „arbeitet“ stehen. Sie melden den Fehler jetzt und lassen sich weiter benutzen.",
+          "en": "Renaming a project in the project folder from \"box\" to \"Box\" always failed on Windows, macOS and network drives, saying it was being changed by someone else. That works now.\n\nAlso:\n– A design deleted right after leaving the editor could be back on the start page at the next visit. It stays deleted now.\n– Flexi joints, the Face tool and Support rib stayed on \"working\" after a failure. They now say what went wrong and can be used again."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Startseite: keine grauen Vorschaubilder mehr",
+          "en": "Start page: no more grey design pictures"
+        },
+        "body": {
+          "de": "Manchmal zeigte die Karte eines Entwurfs nach dem Verlassen des Editors nur eine graue Fläche statt des Modells. Das Bild war in dem Moment aufgenommen worden, in dem der Editor schon verborgen war. Jetzt wird dann kein Bild aufgenommen, und die Karte behält ihr Bild. Eine schon graue Karte zeigt das Modell wieder, sobald der Entwurf einmal geöffnet und verlassen wird.",
+          "en": "Now and then a design's card showed only a grey area instead of the model after leaving the editor. The picture had been taken at a moment when the editor was already hidden. No picture is taken then any more, and the card keeps the one it had. A card that is grey already shows the model again once the design is opened and left."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Rückgängig führt nach dem Wiederöffnen zurück auf die Grundplatte",
+          "en": "Undo leads back to the base plate after reopening"
+        },
+        "body": {
+          "de": "Wer auf einer Fläche oder einer angehobenen Ebene arbeitete und den Entwurf speicherte oder neu öffnete, kam mit Rückgängig nicht mehr auf die Grundplatte zurück: die früheren Schritte hatten die neue Arbeitsebene übernommen. Jetzt behält jeder Schritt die Ebene, auf der er gemacht wurde. Entwürfe, die schon so gespeichert sind, bleiben in ihren alten Schritten unverändert.",
+          "en": "After working on a face or a raised plane and saving or reopening the design, Undo no longer led back to the base plate: the earlier steps had taken over the new workplane. Now every step keeps the plane it was made on. Designs already saved that way stay unchanged in their old steps."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Gridfinity: Fachmaße nicht mehr hinter den Pfeilen",
+          "en": "Gridfinity: compartment sizes clear of the arrows"
+        },
+        "body": {
+          "de": "Das Maß eines Fachs in der Mitte der Box lag unter den Verschiebepfeilen. Verdecken die Pfeile ein Maß, rückt es jetzt innerhalb seines Fachs nach oben oder unten.",
+          "en": "The size of a compartment in the middle of a bin lay under the move arrows. A size the arrows would cover now moves up or down within its compartment."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "iPad quer: unterste Entwürfe erreichbar",
+          "en": "iPad in landscape: the lowest designs can be reached"
+        },
+        "body": {
+          "de": "Auf dem iPad im Querformat lag das Ende der Startseite unter den Leisten von Safari, und der Papierkorb des untersten Entwurfs ließ sich nicht antippen. Die Startseite nutzt jetzt die wirklich sichtbare Höhe.",
+          "en": "On an iPad in landscape the end of the start page lay under Safari's bars, and the bin of the lowest design could not be tapped. The start page now takes the height that is really visible."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.185.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Namensschilder",
+          "en": "Name tags"
+        },
+        "title": {
+          "de": "Namensschild: fertige Breite in mm",
+          "en": "Name tag: set the finished width in mm"
+        },
+        "body": {
+          "de": "Die Karte des Namensschilds hat jetzt „Fertige Breite“ wie das Icon-Schild: die breiteste Stelle des Schilds ohne die Lasche. Tippst du eine Breite ein, werden die Buchstaben größer oder kleiner, bis das Schild so breit ist. Weiter unten steht die fertige Größe mit Lasche.\n\nBei gebogenem, gestrecktem und senkrecht gesetztem Text gibt es das Feld nicht.",
+          "en": "The name tag card now has Finished width, as the icon tag does: the tag's widest point without the key ring tab. Type a width and the letters get bigger or smaller until the tag is that wide. Further down you see the finished size with the tab.\n\nCurved, stretched and top to bottom text has no such field."
+        },
+        "guide": {
+          "section": "textLayers"
+        }
+      },
+      {
+        "topic": {
+          "de": "Lochmuster",
+          "en": "Hole pattern"
+        },
+        "title": {
+          "de": "Lochmuster: Senkbohrung auf der Gegenseite der Wand",
+          "en": "Hole pattern: the countersink on the far side of the wall"
+        },
+        "body": {
+          "de": "Durchgangslöcher mit Senkbohrung oder Stufenbohrung haben unter der Tiefe jetzt „Senkbohrung auf der Gegenseite“ (oder „Stufenbohrung auf der Gegenseite“). Die Löcher bleiben dort, wo die äußere Fläche sie hinsetzt, der Schraubenkopf sitzt aber auf der Innenseite der Wand.\n\nDas hilft bei einer Kiste, die von innen unter eine Tischplatte geschraubt wird: du musst das Muster nicht mehr auf der kleineren Innenfläche setzen oder von Hand spiegeln. Die Löcher gehen nur durch diese eine Wand.",
+          "en": "Through holes with a countersink or counterbore now have \"Countersink on the far side\" under the depth. The holes stay where the outer face puts them, but the screw head sits on the inner side of the wall.\n\nThis helps with a box that is screwed up under a desk from inside: you no longer have to set the pattern on the smaller inner face or mirror it by hand. The holes go through that one wall only."
+        },
+        "guide": {
+          "section": "holePattern"
+        }
+      },
+      {
+        "topic": {
+          "de": "Sprachen",
+          "en": "Languages"
+        },
+        "title": {
+          "de": "layerling auf Malaiisch",
+          "en": "layerling in Malay"
+        },
+        "body": {
+          "de": "Die Oberfläche gibt es jetzt auch auf Malaiisch (Bahasa Melayu). Du wählst die Sprache oben rechts. Einige neuere Texte und die Anleitung sind dort noch englisch.",
+          "en": "The interface now also comes in Malay (Bahasa Melayu). Choose the language at the top right. Some newer texts and the guide are still in English there."
+        }
+      },
+      {
+        "topic": {
+          "de": "Verlauf",
+          "en": "History"
+        },
+        "title": {
+          "de": "Großer Verlauf: ein Hinweis mit Knopf zu den Schritten",
+          "en": "Large history: a note with a button to its steps"
+        },
+        "body": {
+          "de": "Wird der Verlauf eines Entwurfs sehr groß (ab etwa 200 MB), speichert er langsam, und Safari lädt die Seite manchmal neu. Bisher sagte dir das niemand.\n\nJetzt erscheint einmal je Entwurf ein Hinweis mit der Größe. „Schritte zeigen“ öffnet die Liste, in der du die größten Schritte oder den ganzen Verlauf löschen kannst. Groß wird der Verlauf durch wenige Schritte mit neuem Netz, etwa eine Oberflächentextur, nicht durch ihre Anzahl.",
+          "en": "When a design's history grows very large (from about 200 MB), it saves slowly and Safari sometimes reloads the page. Until now nothing told you why.\n\nA note now appears once per design and says how large the history is. \"Show steps\" opens the list where you can delete the largest steps or the whole history. A history grows large through a few steps that make a new mesh, such as a surface texture, not through their number."
+        },
+        "guide": {
+          "section": "historyView"
+        }
+      },
+      {
+        "topic": {
+          "de": "Sicherungen",
+          "en": "Backups"
+        },
+        "title": {
+          "de": "Große Sicherung auf dem iPad wiederherstellen",
+          "en": "Restoring a large backup on an iPad"
+        },
+        "body": {
+          "de": "Das Wiederherstellen einer großen Sicherung brach auf dem iPad bei etwa 75 % mit einer weißen Seite ab, und danach zeigte die Übersicht keinen der Entwürfe.\n\nJetzt erscheint jeder Entwurf sofort auf seiner Karte, sobald er gespeichert ist. Bricht das Wiederherstellen ab, bleibt alles bis dahin erhalten, und ein zweiter Durchlauf holt nur noch den Rest. Der Speicherbedarf sinkt dabei deutlich: bei 30 Entwürfen (133 MB) von 1,2 GB auf 0,3 GB.",
+          "en": "Restoring a large backup stopped on an iPad at about 75 % with a white page, and afterwards the overview showed none of the designs.\n\nEach design now appears on its card as soon as it is stored. If the restore is cut off, everything up to then is kept, and a second run only brings the rest. It also needs much less memory: with 30 designs (133 MB), 0.3 GB instead of 1.2 GB."
+        },
+        "guide": {
+          "section": "yourBackup"
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Große Netze: Überhänge fast 2-mal schneller, die Seite bleibt frei",
+          "en": "Large meshes: overhangs nearly 2 times faster, the page stays free"
+        },
+        "body": {
+          "de": "Überhänge, Druckprüfung und Volumen eines großen Netzes rechnen fast 2-mal schneller und brauchen viel weniger Speicher: bei 1 Million Dreiecken 1,7 statt 3,1 Sekunden und rund 500 MB weniger.\n\nIst „Überhänge zeigen“ an, wird die Zeile unter der Ansicht jetzt im Hintergrund berechnet. Die Seite bleibt dabei bedienbar, auch bei sehr großen Körpern.\n\nGussform: Zugabe, Mischverhältnis, Preis und Dichte ändern nur das Mischblatt und das Gewicht. Die Zahlen folgen jetzt sofort, die Form wird dafür nicht mehr neu berechnet.",
+          "en": "Overhangs, the print check and the volume of a large mesh work out nearly 2 times faster and need far less memory: 1.7 instead of 3.1 seconds for 1 million triangles, and about 500 MB less.\n\nWith Show overhangs on, the line under the view is now worked out in the background. The page stays usable meanwhile, even with very large bodies.\n\nMold: allowance, mixing ratio, price and density only change the mixing sheet and the weight. The numbers now follow at once, and the mold is no longer built again for them."
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Kantenwerkzeuge und Schnitte: bis zu 9-mal schneller, weniger Speicher",
+          "en": "Edge tools and cuts: up to 9 times faster, less memory"
+        },
+        "body": {
+          "de": "Der CAD-Kern ist neu (occt-wasm 5.21.0). Die Kantenwerkzeuge fragen ihn jetzt direkt, welche Flächen an einer Kante liegen und zu welchem Teil einer Gruppe sie gehört. Das geht rund 9-mal schneller als bisher (bei einer Platte mit 576 Löchern 0,8 statt 7,3 Millisekunden), und zwei Kanten können dabei nicht mehr verwechselt werden.\n\nDie Vorschau beim Verrunden und Fasen eines einzelnen Körpers schickt ihr Netz nur noch einmal statt zweimal (bei 200.000 Dreiecken rund 4,6 MB weniger). Beim Gruppieren mit Aussparungen läuft die Prüfung, welche Dreiecke in einer Aussparung liegen, knapp 4-mal schneller.",
+          "en": "The CAD kernel is new (occt-wasm 5.21.0). The edge tools now ask it directly which faces meet at an edge and which part of a group it belongs to. That is about 9 times faster than before (0.8 instead of 7.3 milliseconds on a plate with 576 holes), and two edges can no longer be mixed up.\n\nThe preview while rounding or chamfering a single body sends its mesh once instead of twice (about 4.6 MB less at 200,000 triangles). When grouping with holes, the check which triangles lie inside a hole runs nearly 4 times faster."
+        }
+      },
+      {
+        "topic": {
+          "de": "Schneller und sparsamer",
+          "en": "Faster and lighter"
+        },
+        "title": {
+          "de": "Kantenvorschau und große Schnitte: bis zu 10-mal schneller geprüft",
+          "en": "Edge preview and large cuts: checked up to 10 times faster"
+        },
+        "body": {
+          "de": "Nach jeder Vorschau beim Verrunden und Fasen und nach jedem Skizzenkörper prüft layerling, ob dem Netz eine Fläche fehlt. Das geht jetzt rund 10-mal schneller: bei 200.000 Dreiecken 0,03 statt 0,33 Sekunden.\n\nBei großen Schnitten und Gruppen aus Importen werden die offenen Kanten 10-mal schneller gezählt: 0,11 statt 1,07 Sekunden bei 300.000 Dreiecken.\n\nAuch die Oberflächentextur bereitet große Körper schneller vor, und Vase, Zahnrad, Feder und Gewinde werden etwas schneller schattiert.",
+          "en": "After every preview while rounding or chamfering, and after every sketch body, layerling checks whether the mesh is missing a face. That is now about 10 times faster: 0.03 instead of 0.33 seconds for 200,000 triangles.\n\nIn large cuts and groups of imports, the open edges are counted 10 times faster: 0.11 instead of 1.07 seconds for 300,000 triangles.\n\nThe surface texture also prepares large bodies faster, and vase, gear, spring and thread are shaded a little faster."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Entwurf mit beschädigter Skizze öffnet wieder",
+          "en": "A design with a damaged sketch opens again"
+        },
+        "body": {
+          "de": "In einer Skizze mit gesperrtem Umriss konnte eine Linie entstehen, deren Anfangspunkt fehlte. Der Entwurf wurde so gespeichert und ließ sich danach nicht mehr öffnen („segment with a missing point reference“).\n\nSo eine Linie kann nicht mehr entstehen, und ein Entwurf, der schon eine enthält, öffnet wieder. Die Linie wird dabei weggelassen; sie hat nie etwas gezeichnet.",
+          "en": "In a sketch with a locked outline, a line could be made whose start point was missing. The design was saved like that and could then not be opened (\"segment with a missing point reference\").\n\nSuch a line can no longer be made, and a design that already has one opens again. The line is left out; it never drew anything."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Klarere Meldungen bei Kantenwerkzeugen und Textur",
+          "en": "Clearer messages for the edge tools and textures"
+        },
+        "body": {
+          "de": "Ist das Netz einer Form zu fein für die Kantenwerkzeuge, sagt die Meldung das jetzt, statt nur „Maße etwas ändern“. Oft hilft eine kleine Änderung der Maße oder weniger Details.\n\nDer Hinweis an einem Körper mit Oberflächentextur nennt jetzt die Textur. Vorher stand dort „Verrundung, Fase oder Aushöhlen“, obwohl der Körper nichts davon hatte.",
+          "en": "When a shape's mesh is too fine for the edge tools, the message now says so instead of only \"change the measures a little\". A small change to the measures or fewer details often helps.\n\nThe note on a body with a surface texture now names the texture. Before, it said \"Fillet, Chamfer or Hollow\", though the body had none of them."
+        }
+      },
+      {
+        "topic": {
+          "de": "Behebungen",
+          "en": "Fixes"
+        },
+        "title": {
+          "de": "Vom Server einfügen: die Liste bleibt bedienbar",
+          "en": "Insert from the server: the list stays usable"
+        },
+        "body": {
+          "de": "Schlug das Holen oder Einfügen eines Entwurfs vom Server fehl, blieb die Liste gesperrt. Jetzt kannst du es sofort noch einmal versuchen.",
+          "en": "If fetching or inserting a design from the server failed, the list stayed locked. You can now try again at once."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.184.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Teilen",
+          "en": "Split"
+        },
+        "title": {
+          "de": "Teilen: in mehrere gleich lange Stücke auf einmal",
+          "en": "Split: into several pieces of the same length at once"
+        },
+        "body": {
+          "de": "Im Teilen-Fenster stellst du bei „Stücke“ ein, in wie viele Teile geteilt werden soll, 2 bis 10. Die Ebenen stehen dann in gleichen Abständen über die ganze Auswahl: 4 bei einem 100 mm hohen Quader ergibt vier 25 mm hohe Stücke.\n\nAlle Ebenen sind in der Ansicht zu sehen, jeder Schnitt bekommt die eingestellten Verbinder, und die Stücke heißen nach dem Körper, zum Beispiel „Quader (1/4)“ bis „Quader (4/4)“. Ein Rückgängig nimmt alles zurück.",
+          "en": "In the Split panel, Pieces sets how many parts to cut into, 2 to 10. The planes then stand evenly spaced across the whole selection: 4 on a box 100 mm tall gives four pieces 25 mm tall.\n\nAll planes show in the view, every cut gets the connectors you set, and the pieces are named after the body, for example \"Box (1/4)\" to \"Box (4/4)\". One Undo takes it all back."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "de": "Gridfinity: Trennwände in geteilten Fächern ziehen",
+          "en": "Gridfinity: drag the walls inside a split compartment"
+        },
+        "body": {
+          "de": "Die Wände zwischen den Teilen eines geteilten Fachs haben jetzt in der Ansicht Griffe wie die Trennwände des Behälters. Ziehst du an einem Griff, verschiebt sich die Wand in Schritten von 0,5 mm, mit Alt von 0,1 mm, und die Teile zeigen ihre Größe, sobald sie groß genug sind; Esc stellt die Wand zurück.\n\nStellst du bei „Teilen quer“ oder „Teilen tief“ eine neue Zahl ein, stehen die Wände in dieser Richtung wieder gleichmäßig.",
+          "en": "The walls between the parts of a split compartment now have grips in the view, as the bin's dividers do. Drag a grip and the wall moves in steps of 0.5 mm, 0.1 mm with Alt, and the parts show their sizes once they are large enough; Esc puts the wall back.\n\nSet a new number under Split across or Split deep and the walls that way are evenly spaced again."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "de": "Gridfinity",
+          "en": "Gridfinity"
+        },
+        "title": {
+          "de": "Gridfinity: Platten an ihren halben Zellen verbinden",
+          "en": "Gridfinity: join plates at their half cells"
+        },
+        "body": {
+          "de": "Hat eine Bodenplatte mit halben Zellen an einer Seite genau 21 mm Ausgleich, reicht ihre Reihe halber Zellen dort bis an die Seite der Platte. Mit „Swallowtail“ oder „Clip-Kerben“ bekommt diese Seite jetzt ihre Taschen und Kerben wie eine Seite ohne Ausgleich, in der Mitte der 42-mm-Zellen des Rasters.\n\nSo lässt sie sich mit einer gewöhnlichen Platte oder einer ebensolchen Seite verbinden. Eine Seite mit mehr Ausgleich zeigt wie bisher zur Wand der Schublade und hat keine.",
+          "en": "With half cells on, a baseplate side with exactly 21 mm of padding is filled by its row of half cells right out to the plate's side. With \"Swallowtail\" or \"Clip notches\" on, that side now gets their pockets and notches too, at the middles of the grid's cells, as a side without padding does.\n\nSo it joins a plain plate or another such side. A side with more padding faces the drawer's wall and has none, as before."
+        },
+        "guide": {
+          "section": "gridfinity"
+        }
+      },
+      {
+        "topic": {
+          "de": "Namens- und Icon-Schilder",
+          "en": "Name tags and icon tags"
+        },
+        "title": {
+          "de": "Schilder: eigene Schrift für die Rückseite",
+          "en": "Tags: a font of its own for the back"
+        },
+        "body": {
+          "de": "Unter „Schrift der Rückseite“ wählst du auf der Rückseite eines Namens- oder Icon-Schilds eine eigene Schrift. Beim Namensschild bleibt es bei „Wie die Vorderseite“, bis du eine andere wählst. Eine schlichte Schrift hilft, wenn eine Schreibschrift eine E-Mail-Adresse zu breit macht.\n\nEine einzelne Zeile bleibt jetzt genau in der Mitte und wird kleiner, wenn sie dort nicht passt. Zwei oder mehr Zeilen rücken wie bisher nach oben oder unten.",
+          "en": "Under Font of the back you can pick a font of its own for the back of a name tag or an icon tag. A name tag stays with Same as the front until you pick another one. A plain font helps where a script font makes an e-mail address too wide.\n\nA single line now stays exactly in the middle and is made smaller where it does not fit there. Two or more lines move up or down as before."
+        },
+        "guide": {
+          "section": "textLayers"
+        }
+      },
+      {
+        "topic": {
+          "de": "Importieren und Öffnen",
+          "en": "Importing and opening"
+        },
+        "title": {
+          "de": "Entwürfe mit einem UTF-16-SVG lassen sich wieder öffnen",
+          "en": "Designs with a UTF-16 SVG open again"
+        },
+        "body": {
+          "de": "Manche Programme, etwa CorelDRAW, speichern SVG-Dateien als UTF-16. Steckte eine solche Datei in einem Entwurf, ließ er sich nicht mehr öffnen und meldete „Die Datei ist kein gültiges SVG“, aus der .lyl-Datei, aus dem Browser und aus der Sicherung.\n\nDie Daten waren nicht verloren: Betroffene Entwürfe und Dateien lassen sich jetzt so, wie sie sind, wieder öffnen.",
+          "en": "Some programs, CorelDRAW for one, save SVG files as UTF-16. A design that kept such a file could not be opened again and said the file is not valid SVG, from the .lyl file, from the browser and from a backup alike.\n\nThe data was not lost: affected designs and files open again now, just as they are."
+        }
+      },
+      {
+        "topic": {
+          "de": "Importieren und Öffnen",
+          "en": "Importing and opening"
+        },
+        "title": {
+          "de": "Nachgezeichnete Bilder kommen wieder als Skizzenkörper",
+          "en": "Traced pictures come in as sketch bodies again"
+        },
+        "body": {
+          "de": "Kreuzen sich in einem nachgezeichneten Bild die Umrisse um Haaresbreite, kam das SVG als Netz an, ohne Fülleinstellungen und ohne „In Schichten aufteilen“. Solche Umrisse werden jetzt entwirrt, und es entsteht wieder ein Skizzenkörper. Kommt ein SVG doch als Netz, sagt der Editor es dir.",
+          "en": "When the outlines of a traced picture crossed by a hair, the SVG came in as a mesh, without fill settings and without Make layers. Such outlines are now untangled and you get a sketch body again. When an SVG still comes in as a mesh, the editor tells you."
+        }
+      },
+      {
+        "topic": {
+          "de": "Griffe",
+          "en": "Handles"
+        },
+        "title": {
+          "de": "Die Griffe eines Zylinders markieren den Durchmesser",
+          "en": "A cylinder's handles frame its Diameter"
+        },
+        "body": {
+          "de": "Der orangefarbene Rahmen um das Feld, das ein Griff ändert, fehlte bei Zylinder, Vase und rundem Rohr und saß bei rechtwinklig gedrehten Körpern auf dem falschen Feld. Jetzt steht er immer auf dem Wert, den der Griff ändert.",
+          "en": "The orange frame round the field a handle changes was missing on a cylinder, a vase and a round tube, and sat on the wrong field on bodies turned by right angles. It is now always on the value the handle changes."
+        }
+      }
+    ]
+  },
+  {
+    "version": "1.183.0",
+    "items": [
+      {
+        "topic": {
+          "de": "Export",
+          "en": "Export"
+        },
+        "title": {
+          "de": "Zwei beliebige Farben zu einer machen",
+          "en": "Make any two colours one"
+        },
+        "body": {
+          "de": "Unter „Farben und Filamente“ im 3MF-Export wählst du jetzt bei „Zwei Farben als eine“ eine Farbe, die wegfällt, und eine, zu der sie wird. Jeder Körper, jedes Teil und jeder Pinselstrich der ersten Farbe bekommt dann die zweite, und der Slicer braucht ein Filament weniger.\n\nDas hilft auch, wenn du eine Farbe fast überall übermalt hast und ein paar übrige Krümel trotzdem ein eigenes Filament werden. Strg+Z nimmt es zurück.",
+          "en": "Under “Colours and filaments” in the 3MF export, “Two colours as one” now lets you pick a colour that goes and the one it becomes. Every body, part and paint stroke in the first colour then takes the second, and the slicer needs one filament fewer.\n\nThis also helps when you painted over a colour almost everywhere and a few specks left over still became a filament of their own. Ctrl+Z takes it back."
+        },
+        "guide": {
+          "section": "exporting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Formen",
+          "en": "Shapes"
+        },
+        "title": {
+          "de": "Ein Klick auf einen Anfasser öffnet sein Feld",
+          "en": "A click on a handle opens its field"
+        },
+        "body": {
+          "de": "Klickst du auf den Anfasser oben, an einer Seite oder auf einen X- oder Y-Pfeil, ohne zu ziehen, steht der Cursor im passenden Feld rechts, die Zahl ist schon markiert. Mit den Pfeiltasten ↑ und ↓ änderst du den Wert dann Schritt für Schritt, mit Umschalt, Strg oder Alt in anderen Schritten, wie mit dem Mausrad. So lässt sich ein Maß bequem feinjustieren.\n\nEsc oder ein Klick in die Ansicht gibt die Tasten wieder an die Form zurück. Ecke, Hebepfeil und Drehpfeile öffnen beim Klick wie bisher ihre Zahl an der Form.",
+          "en": "Click the handle on top, on a side or an X or Y arrow without dragging, and the cursor stands in the matching field on the right with its number already selected. The arrow keys ↑ and ↓ then change the value step by step, with Shift, Ctrl or Alt in other steps, as with the mouse wheel. That makes fine-tuning a measure easy.\n\nEsc or a click in the view gives the keys back to the shape. A corner, the lift arrow and the curved arrows still open their number on the shape when clicked."
+        },
+        "guide": {
+          "chapter": "shapes"
+        }
+      },
+      {
+        "topic": {
+          "de": "Formen",
+          "en": "Shapes"
+        },
+        "title": {
+          "de": "Strecken zeigt das Ergebnis vorher",
+          "en": "Stretch shows the result first"
+        },
+        "body": {
+          "de": "Im Modus „Strecken“ von Teilen siehst du jetzt, was herauskommt, bevor du klickst: Sobald du die Länge tippst oder ziehst, zeigt ein gestrichelter Rahmen auf der Pfeilseite, wo die verschobene Seite landet. Einen Moment später steht das gestreckte Teil durchscheinend über dem Original.\n\nSo prüfst du die Länge, bevor du „Strecken“ drückst.",
+          "en": "In the Stretch mode of Split you now see what comes out before you click: as soon as you type or drag the length, a dashed outline on the arrow's side shows where the moved side ends up. A moment later the stretched part appears see-through over the original.\n\nSo you can check the length before you press Stretch."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Formen",
+          "en": "Shapes"
+        },
+        "title": {
+          "de": "Schwalbenschwanz ohne Stützen",
+          "en": "Dovetails without supports"
+        },
+        "body": {
+          "de": "Beim Teilen mit Schwalbenschwanz laufen die Leisten an einer stehenden Schnittfläche jetzt aufrecht, wenn „Richtung automatisch“ an ist. Wo nötig, werden sie dafür kleiner. Quer über eine stehende Fläche standen sie seitlich heraus und brauchten Stützen.\n\nAuf einer liegenden Schnittfläche bleibt alles wie bisher.",
+          "en": "When you split with a dovetail and Automatic direction is on, the tongues on a standing cut face now run upright, made smaller where needed. Running across a standing face, they stuck out sideways and needed supports.\n\nOn a lying cut face nothing changes."
+        },
+        "guide": {
+          "section": "splitting"
+        }
+      },
+      {
+        "topic": {
+          "de": "Menüband",
+          "en": "Ribbon"
+        },
+        "title": {
+          "de": "Zwischenablage und Verlauf vorn in der Skizze",
+          "en": "Clipboard and History at the front in the sketch"
+        },
+        "body": {
+          "de": "In der Skizze stehen Zwischenablage und Verlauf jetzt ganz vorn im Menüband, an derselben Stelle wie im 3D-Editor. Hast du sie in den Einstellungen im 3D-Menüband hinter Formen geschoben, bleiben sie in der Skizze hinter Auswahl.",
+          "en": "In the sketch, Clipboard and History now stand at the front of the ribbon, in the same place as in the 3D editor. If you moved them behind Shapes in the 3D ribbon in the settings, they stay behind Select in the sketch."
+        },
+        "guide": {
+          "chapter": "sketches"
+        }
+      },
+      {
+        "topic": {
+          "de": "Ansicht",
+          "en": "View"
+        },
+        "title": {
+          "de": "Die Messleiste bleibt einspaltig",
+          "en": "The measure bar stays in one column"
+        },
+        "body": {
+          "de": "Stehen die Messwerkzeuge in ihrer eigenen Leiste, wurde diese seit 1.182.0 auf einer niedrigen Ansicht zweispaltig, zusammen mit der Ansichtsleiste. Sie bleibt jetzt wieder eine Spalte.",
+          "en": "With the measuring tools in a bar of their own, that bar went into two columns on a low view since 1.182.0, along with the view bar. It stays in one column again."
+        },
+        "guide": {
+          "section": "cameraBar"
+        }
+      },
+      {
+        "topic": {
+          "de": "Ansicht",
+          "en": "View"
+        },
+        "title": {
+          "de": "Die Maßband-Leiste bleibt, wo du sie hinlegst",
+          "en": "The tape measure's buttons stay where you put them"
+        },
+        "body": {
+          "de": "Hattest du die Knöpfe des Maßbands von ihrem Platz weggezogen und danach die Messleiste oder die Ansichtsleiste verschoben, wanderten sie mit und konnten über den Rand der Ansicht rutschen, als wären sie weg. Jetzt bleiben sie stehen. Dasselbe gilt für das Winkellineal und die Schnittansicht.",
+          "en": "If you had dragged the tape measure's buttons away from their place and then moved the measure bar or the view bar, they moved along and could slip past the edge of the view, as if they were gone. Now they stay put. The same goes for the protractor and the section view."
+        },
+        "guide": {
+          "section": "tapeMeasure"
+        }
+      },
+      {
+        "topic": {
+          "de": "Kanten",
+          "en": "Edges"
+        },
+        "title": {
+          "de": "Beim Verrunden und Fasen bis ganz nach oben schieben",
+          "en": "Pan all the way up while filleting or chamfering"
+        },
+        "body": {
+          "de": "Mit „Kanten verrunden“ oder „Kanten fasen“ offen ließ sich die Ansicht an einem hohen Körper nur bis etwa 120 mm über der Platte schieben, die Kanten weiter oben erreichte man nur herausgezoomt. Jetzt reicht die Ansicht wieder bis zum höchsten Körper, wie ohne das Werkzeug.",
+          "en": "With Fillet edges or Chamfer edges open, the view on a tall body could only be panned to about 120 mm above the plate, and the edges higher up were only reachable zoomed out. Now the view reaches the highest body again, as without the tool."
+        },
+        "guide": {
+          "section": "edgeTreatment"
+        }
+      }
+    ]
+  },
+  {
     "version": "1.182.1",
     "items": [
       {

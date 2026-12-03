@@ -21,6 +21,7 @@ import {
   gridfinityTriangles,
   gridfinityUnits,
 } from "@/lib/gridfinityGeometry";
+import { segmentSegmentDistance } from "@/lib/holePattern";
 import { exportLylProject, importLylProject } from "@/lib/lylProject";
 import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
 import { mcpGridfinityPatch } from "@/lib/mcpShapeSettings";
@@ -228,6 +229,32 @@ describe("gridfinity baseplate split joined by the GridFlock puzzle", () => {
     expect(piecesOf({ ...shape, gridfinityClipNotches: true, gridfinityClipCount: 3 }, { width: 180, depth: 180 }).map((piece) => piece.gridfinityClipCount)).toEqual([3, 3]);
   });
 
+  it("keeps a plate's magnet holes on every piece, clear of the puzzle, as closed meshes (Discussion #2236)", () => {
+    const shape = shapeOf({ width: 252, depth: 84, height: 8.6, gridfinityPuzzle: true, gridfinityMagnets: true });
+    const pieces = piecesOf(shape, { width: 180, depth: 180 });
+    expect(pieces.map((piece) => [piece.gridfinityMagnets, piece.height])).toEqual([[true, 8.6], [true, 8.6]]);
+    const plates: Array<Record<string, unknown>> = [...pieces];
+    for (const sides of [["right"], ["back", "right"], ALL]) plates.push(puzzled({ width: 126, depth: 84, height: 8.6, gridfinityMagnets: true, gridfinityPuzzleSides: sides }));
+    for (const fields of plates) {
+      const plan = gridfinityPlan(fields);
+      const label = JSON.stringify(Object.fromEntries(Object.entries(fields).filter(([key]) => key.startsWith("gridfinity") || key === "width")));
+      expect(plan.magnetHoles, label).toHaveLength(24);
+      // The puzzle's parts are drawn with the shape's z as their -y: no side of one comes within 0.5 mm of a hole's edge.
+      const { fills, cuts, adds } = gridfinityPuzzleParts(plan);
+      const nearest = Math.min(...[...fills, ...cuts, ...adds].flatMap(({ outline }) => outline.flatMap(([ax, ay], k) => plan.magnetHoles.map((hole) => {
+        const [bx, by] = outline[(k + 1) % outline.length];
+        // The hole's middle as a segment of no length.
+        const at = { u: hole.x, v: -hole.z };
+        return segmentSegmentDistance(at, at, { u: ax, v: ay }, { u: bx, v: by });
+      }))));
+      expect(nearest - 3.25, label).toBeGreaterThan(0.5);
+      const geometry = createGridfinityGeometry(fields);
+      expect(edgeProblems(geometry, false), label).toBe(0);
+      expect(edgeProblems(geometry, true), label).toBe(0);
+      geometry.dispose();
+    }
+  }, 20_000);
+
   it("leaves room on the bed for the tabs, so a plate that fits in halves without them may take thirds", () => {
     const bed = { width: 126.5, depth: 126.5 };
     expect(gridfinityPlateSplit(shapeOf({ width: 252, depth: 42 }), bed)).toHaveLength(2);
@@ -282,5 +309,33 @@ describe("gridfinity GridFlock puzzle settings", () => {
     await expect(importLylProject(await save([{ ...shape, gridfinityPuzzle: "yes" } as unknown as WorkplaneShape]))).rejects.toThrow("gridfinityPuzzle must");
     // Saving keeps the sides as the geometry reads them.
     expect((await importLylProject(await save([{ ...shape, gridfinityPuzzleSides: ["top", "left"] } as unknown as WorkplaneShape]))).shapes[0].gridfinityPuzzleSides).toEqual(["left"]);
+  });
+
+  it("builds the exact body of a plate with the puzzle at its box, the tabs in it, without a stretch (Discussion #2232)", () => {
+    // 168 + 1.19 on the right; 168 + 1.19 + 0.48 with the puzzle on every side.
+    for (const [sides, width, depth] of [[["right"], 169.19, 168], [ALL, 169.67, 169.67]] as const) {
+      const part = cadModifierGridfinityForShape(shapeOf(puzzled({ width: 168, depth: 168, gridfinityPuzzleSides: sides })))!;
+      expect(part, JSON.stringify(sides)).toMatchObject({ width, depth });
+      expect(part.transform, JSON.stringify(sides)).toBeUndefined();
+    }
+  });
+
+  it("builds the exact body of each piece of a plate split to fit the printer at the piece's box, without a stretch (Discussion #2232)", () => {
+    // 6 x 6 units on a 180 mm bed: four pieces, with tabs on some sides and fingers on others.
+    const shape = shapeOf({ width: 252, depth: 252, gridfinityPuzzle: true });
+    const pieces = gridfinityPlatePieces(shape, gridfinityPlateSplit(shape, { width: 180, depth: 180 })!, "Gridfinity", (() => { let n = 0; return () => `piece${(n += 1)}`; })(), () => []);
+    expect(pieces).toHaveLength(4);
+    for (const piece of pieces) {
+      const part = cadModifierGridfinityForShape(piece)!;
+      expect(part, JSON.stringify(piece.gridfinityPuzzleSides)).toMatchObject({ width: piece.width, depth: piece.depth });
+      // A piece stands away from the plate's middle, so its transform moves it; it must not scale it.
+      expect([0, 5, 10].map((i) => part.transform?.[i] ?? 1), JSON.stringify(piece.gridfinityPuzzleSides)).toEqual([1, 1, 1]);
+    }
+  });
+
+  it("builds a tray of a free size at that size, not rounded (Discussion #2232)", () => {
+    const tray = cadModifierGridfinityForShape(canonicalizeShape(shapeOf({ gridfinityType: "tray", width: 80.123, depth: 40.4567, height: 20 })))!;
+    expect(tray).toMatchObject({ width: 80.123, depth: 40.4567 });
+    expect(tray.transform).toBeUndefined();
   });
 });

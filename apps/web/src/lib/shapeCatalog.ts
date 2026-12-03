@@ -140,6 +140,7 @@ import {
   normalizeScrewHoleShaft,
 } from "@/lib/screwHoleGeometry";
 import { normalizeDrillPointAngle } from "@/lib/drillPoint";
+import { normalizeCornerRelief } from "@/lib/cornerRelief";
 import {
   DEFAULT_FINISHING_WASHER_HEIGHT,
   DEFAULT_FINISHING_WASHER_SEAT_DEPTH,
@@ -164,6 +165,7 @@ import {
   normalizeDovetailClearance,
   normalizeDovetailNeckWidth,
 } from "@/lib/dovetailGeometry";
+import { DEFAULT_SKADIS_CLEARANCE, DEFAULT_SKADIS_HEIGHT, DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_WIDTH, normalizeSkadisClearance, skadisDepthForPlate } from "@/lib/skadisGeometry";
 import {
   DEFAULT_HINGE_CLEARANCE,
   DEFAULT_HINGE_DEPTH,
@@ -253,6 +255,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   qrCode: "shape.qrCode",
   sbcBoard: "shape.sbcBoard",
   fan: "shape.fan",
+  foldingHandle: "shape.foldingHandle",
   roof: "shape.roof",
   "round-roof": "shape.roundRoof",
   "half-sphere": "shape.halfSphere",
@@ -273,6 +276,7 @@ const SHAPE_LABEL_KEYS: Record<string, MessageKey> = {
   hinge: "shape.hinge",
   knurl: "shape.knurl",
   dovetail: "shape.dovetail",
+  skadis: "shape.skadis",
   screwBoss: "shape.screwBoss",
   snapFit: "shape.snapFit",
   latch: "shape.latch",
@@ -326,6 +330,7 @@ export const toolbarShapeAssets: ToolbarShapeAsset[] = [
   { id: "finishingWasher", name: "Finishing Washer", src: "assets/editor/shape-icons-gray/finishingWasher.png", menuIcon: "assets/editor/shape-icons-gray/finishingWasher.png", kind: "finishingWasher", color: "#9aa4ae" },
   { id: "spring", name: "Spring", src: "assets/editor/shape-icons-gray/spring.png", menuIcon: "assets/editor/shape-icons-gray/spring.png", kind: "spring", color: "#18b99a" },
   { id: "gridfinity", name: "Gridfinity", src: "assets/editor/shape-icons-gray/gridfinity.png", menuIcon: "assets/editor/shape-icons-gray/gridfinity.png", kind: "gridfinity", color: "#4f7fa8" },
+  { id: "skadis", name: "Skådis hook", src: "assets/editor/shape-icons-gray/skadis.svg", menuIcon: "assets/editor/shape-icons-gray/skadis.svg", kind: "skadis", color: "#5f7f9a" },
   { id: "gear", name: "Gear", src: "assets/editor/gear-types/spur.png", menuIcon: "assets/editor/gear-types/spur.png", kind: "gear", color: "#6f7f8d" },
   { id: "hirth", name: "Hirth Joint", src: "assets/editor/shape-icons-gray/hirth.png", menuIcon: "assets/editor/shape-icons-gray/hirth.png", kind: "hirth", color: "#7d8f9e" },
   { id: "pulley", name: "GT2 Pulley", src: "assets/editor/shape-icons-gray/pulley.png", menuIcon: "assets/editor/shape-icons-gray/pulley.png", kind: "pulley", color: "#8a96a3" },
@@ -406,6 +411,19 @@ export const fanAsset: ToolbarShapeAsset = {
   menuIcon: "assets/editor/shape-icons-gray/fan.png",
   kind: "box",
   color: "#4f7fb8",
+};
+
+/**
+ * The folding handle (Discussion #1897): a carry handle that folds flat, printed in place with its lugs and pins,
+ * on a face or in a tray of its own. The library entry places the default handle; the kind only names its picture.
+ */
+export const foldingHandleAsset: ToolbarShapeAsset = {
+  id: "foldingHandle",
+  name: "Folding handle",
+  src: "assets/editor/shape-icons-gray/foldingHandle.svg",
+  menuIcon: "assets/editor/shape-icons-gray/foldingHandle.svg",
+  kind: "box",
+  color: "#3d7fbf",
 };
 
 /**
@@ -502,7 +520,7 @@ export const displayFrameAsset: ToolbarShapeAsset = {id:"displayFrame",name:"Dis
 
 export const shadowboxAsset: ToolbarShapeAsset = {id:"svgShadowbox",name:"SVG Shadowbox",kind:"box",color:"#76543a",src:"assets/editor/shape-icons-gray/svg-shadowbox.svg",menuIcon:"assets/editor/shape-icons-gray/svg-shadowbox.svg"};
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [shadowboxAsset, terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const libraryShapeAssets: ToolbarShapeAsset[] = [shadowboxAsset, terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -621,6 +639,9 @@ export function shapeAssetDefaultDimensions(kind: ShapeKind) {
   }
   if (kind === "dovetail") {
     return { width: DEFAULT_DOVETAIL_WIDTH, depth: DEFAULT_DOVETAIL_DEPTH, height: DEFAULT_DOVETAIL_HEIGHT };
+  }
+  if (kind === "skadis") {
+    return { width: DEFAULT_SKADIS_WIDTH, depth: skadisDepthForPlate(DEFAULT_SKADIS_PLATE, DEFAULT_SKADIS_CLEARANCE), height: DEFAULT_SKADIS_HEIGHT };
   }
   if (kind === "loft") {
     const frame = loftFrameSize(normalizeLoftMeasures(DEFAULT_LOFT));
@@ -777,6 +798,9 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
       dovetailClearance: DEFAULT_DOVETAIL_CLEARANCE,
     };
   }
+  if (kind === "skadis") {
+    return { skadisClearance: DEFAULT_SKADIS_CLEARANCE };
+  }
   if (kind === "honeycomb") {
     return {
       honeycombCellSize: DEFAULT_HONEYCOMB_CELL_SIZE,
@@ -851,11 +875,37 @@ export function shapeAssetSpecialDefaults(kind: ShapeKind, dimensions = shapeAss
   return {};
 }
 
+/**
+ * A shape of only the fields that are set, in the order they are written in `parts`, a later part writing over an
+ * earlier one as in `{ ...a, ...b }`. The two makers below name every field a shape can have, most of them `undefined`
+ * for any one kind, and an object of over two hundred keys is one the engine keeps as a dictionary: making it took
+ * half a millisecond where it was written with objects spread into it, and every copy of it (`{ ...shape }`,
+ * canonicalizeShape) was slow as well. A hole pattern makes each of its holes that way and copies it several times.
+ * A design read from a file never had those keys, JSON leaves them out.
+ *
+ * A few stay as keys though unset, so that what is written to them next keeps its place among the others and a design
+ * is stored with its fields in the order it always had: `hole`, and what is filled in right after (a thread's measures
+ * and a torus's tube by canonicalizeShape, the Roof's three sides, a curved text's circle).
+ */
+function setFieldsOnly(...parts: Array<Partial<WorkplaneShape> | null>): WorkplaneShape {
+  const shape: Record<string, unknown> = {};
+  const kind = parts[0]?.kind;
+  for (const part of parts) {
+    const fields = part as Record<string, unknown> | null;
+    for (const key in fields) {
+      const value = fields[key];
+      if (value !== undefined || key === "hole" || ((kind === "thread" || kind === "text") && key.startsWith(kind)) || (kind === "torus" && key === "torusTubeRatio") || (kind === "polygon" && key === "sides")) shape[key] = value;
+      else if (key in shape) delete shape[key];
+    }
+  }
+  return shape as unknown as WorkplaneShape;
+}
+
 export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape, "name" | "kind" | "color">): WorkplaneShape {
   const width = shape.width ?? shape.size ?? 20;
   const depth = shape.depth ?? shape.size ?? 20;
   const height = shape.height ?? 20;
-  return canonicalizeShape({
+  return canonicalizeShape(setFieldsOnly({
     id: shape.id ?? createLocalId("shape"),
     name: shape.name,
     kind: shape.kind,
@@ -1086,6 +1136,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     knurlChamfer: shape.knurlChamfer,
     dovetailNeckWidth: shape.dovetailNeckWidth,
     dovetailClearance: shape.dovetailClearance,
+    skadisClearance: shape.skadisClearance,
     loftBottomOutline: shape.loftBottomOutline,
     loftBottomSvg: shape.loftBottomSvg,
     loftTopSvg: shape.loftTopSvg,
@@ -1115,6 +1166,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     screwHoleHeadDepth: shape.screwHoleHeadDepth,
     screwHoleAngle: shape.screwHoleAngle,
     drillPointAngle: shape.drillPointAngle,
+    cornerRelief: shape.cornerRelief,
     screwHoleSlot: shape.screwHoleSlot,
     screwHoleRecess: shape.screwHoleRecess,
     screwHoleChamfer: shape.screwHoleChamfer,
@@ -1164,7 +1216,7 @@ export function sceneShape(shape: Partial<WorkplaneShape> & Pick<WorkplaneShape,
     groupOperation: shape.groupOperation,
     locked: shape.locked ?? false,
     hidden: shape.hidden ?? false,
-  });
+  }));
 }
 
 /**
@@ -1198,15 +1250,15 @@ export function makeShapeFromAsset(
   point?: { x: number; z: number; elevation?: number },
   customization: ShapeCustomization = {},
 ): WorkplaneShape {
-  if(asset.id==="svgShadowbox"){const state=defaultShadowbox();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.height,height:state.depth,size:state.width,rotation:0,shadowbox:state};}
-  if(asset.id==="displayFrame"){const state=defaultDisplayFrame();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.depth,height:state.boardThickness,size:state.depth,rotation:0,displayFrame:state};}
+  if(asset.id==="svgShadowbox"){const state=defaultShadowbox();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.height,height:state.depth,size:state.width,rotation:0,locked:false,hidden:false,shadowbox:state};}
+  if(asset.id==="displayFrame"){const state=defaultDisplayFrame();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.depth,height:state.boardThickness,size:state.depth,rotation:0,locked:false,hidden:false,displayFrame:state};}
   if (asset.id === "topographicTerrain") {
     const terrain = defaultTerrain();
     return {
     id: createLocalId(asset.id), name: asset.name, kind: "box", color: asset.color,
     x: point?.x ?? 0, z: point?.z ?? 0, elevation: point?.elevation ?? 0,
     width: terrain.settings.width, depth: terrain.settings.depth, height: terrain.settings.base, size: Math.max(terrain.settings.width, terrain.settings.depth), rotation: 0,
-    terrain,
+    locked: false, hidden: false, terrain,
   };
   }
   // A flat spring (#1076) starts as a strip on the plate, not in the coil's upright box.
@@ -1313,6 +1365,7 @@ export function makeShapeFromAsset(
     depth: customization.depth ?? gridfinityDefaults.depth + gridfinityPaddingSize.back + gridfinityPaddingSize.front,
     height: customization.height ?? gridfinityDefaults.height,
     gridfinityLip: customization.gridfinityLip,
+    gridfinityMagnets: customization.gridfinityMagnets,
     gridfinityHalfGrid: customization.gridfinityHalfGrid,
     gridfinityLargePlate: customization.gridfinityLargePlate,
     gridfinitySwallowtail: customization.gridfinitySwallowtail,
@@ -1352,7 +1405,10 @@ export function makeShapeFromAsset(
     const sized = { ...fields, ...pulleyFromSize(fields, { width: customization.teeth === undefined ? customization.width : undefined, height: customization.pulleyBeltWidth === undefined ? customization.height : undefined }) };
     return { ...sized, ...pulleyFootprint(sized) };
   })() : null;
-  const naturalWidth = pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? defaults.width;
+  // A cone given only its radii (MCP, scripts) is as wide as its base, or its top when it stands on its tip.
+  const coneBase = asset.kind === "cone" ? customization.baseRadius : undefined;
+  const coneDiameter = coneBase === undefined ? undefined : coneBase > 0 ? coneBase * 2 : (customization.topRadius ?? 0) > 0 ? (customization.topRadius as number) * 2 : undefined;
+  const naturalWidth = pulleyFields?.width ?? gearSize?.width ?? gridfinityFootprint?.width ?? loftFootprint?.width ?? bentTubeFootprint?.width ?? threadFootprint?.width ?? customization.width ?? coneDiameter ?? defaults.width;
   // A rib on its foot (Discussion #1307) keeps its own thickness, a new one's four lines; its box is the foot's width,
   // three times the rib unless a depth was asked for.
   const ribOnFoot = asset.kind === "rib" && customization.ribFoot === true;
@@ -1361,7 +1417,7 @@ export function makeShapeFromAsset(
   // A cylinder is always circular - depth follows width here too, so it never
   // snaps between insert and first render (canonicalizeShape enforces this
   // again afterwards as the actual safety net).
-  const depth = asset.kind === "cylinder" ? naturalWidth : pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customization.depth ?? defaults.depth;
+  const depth = asset.kind === "cylinder" ? naturalWidth : pulleyFields?.depth ?? gearSize?.depth ?? gridfinityFootprint?.depth ?? loftFootprint?.depth ?? bentTubeFootprint?.depth ?? threadFootprint?.depth ?? ribFootDepth ?? customization.depth ?? coneDiameter ?? defaults.depth;
   const height = pulleyFields?.height ?? gridfinityFootprint?.height ?? bentTubeFootprint?.height ?? customization.height ?? (threadDefaults ? threadNaturalHeight(threadDefaults) : defaults.height);
   // On an oval foot the box is the ellipse's: the new rib is as long as without, the box longer by what reaches past
   // its ends, unless a width was asked for, which is the box's as a depth asked for is the foot's width.
@@ -1377,7 +1433,8 @@ export function makeShapeFromAsset(
     : asset.kind === "hirth" ? normalizeHirthToothHeight(customization.toothSize, width, depth, height, hirthTeeth) : undefined;
   const threadDiameter = asset.kind === "thread" ? normalizeThreadDiameter(customization.threadDiameter ?? DEFAULT_THREAD_DIAMETER) : undefined;
 
-  const made: WorkplaneShape = {
+  // In parts, and no object spread into another: see setFieldsOnly.
+  const made = setFieldsOnly({
     id: createLocalId(asset.id),
     name: asset.name,
     kind: asset.kind,
@@ -1453,7 +1510,7 @@ export function makeShapeFromAsset(
       ? normalizeGearToothWidth(customization.toothWidth, width, depth, gearTeeth)
       : undefined,
     centerHoleSize: asset.kind === "gear"
-      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile })
+      ? normalizeGearCenterHoleSize(customization.centerHoleSize ?? DEFAULT_GEAR_CENTER_HOLE_SIZE, width, depth, gearToothSize, { teeth: gearTeeth, gearProfile, gearType })
       : asset.kind === "hirth" ? normalizeHirthBore(customization.centerHoleSize, width, depth) : pulleyFields?.centerHoleSize,
     pulleyBeltWidth: pulleyFields?.pulleyBeltWidth,
     pulleyFlange: pulleyFields?.pulleyFlange,
@@ -1496,9 +1553,11 @@ export function makeShapeFromAsset(
     threadChamfer: threadDefaults ? threadDefaults.chamfer : undefined,
     threadChamferBottom: threadDefaults && customization.threadChamferBottom !== undefined ? threadDefaults.chamferLow : undefined,
     threadHeadChamfer: threadDefaults ? threadDefaults.headChamfer : undefined,
-    ...(threadDefaults ? threadDriveFields(customization, threadDefaults) : {}),
-    ...(threadDefaults ? threadCollarFields(customization, threadDefaults) : {}),
-    ...(asset.kind === "spring" ? springFields(customization, width, depth, height) : {}),
+  },
+  threadDefaults ? threadDriveFields(customization, threadDefaults) : null,
+  threadDefaults ? threadCollarFields(customization, threadDefaults) : null,
+  asset.kind === "spring" ? springFields(customization, width, depth, height) : null,
+  {
     starPoints: asset.kind === "star" ? normalizeStarPoints(customization.starPoints ?? DEFAULT_STAR_POINTS) : undefined,
     starInnerSize: asset.kind === "star" ? normalizeStarInnerSize(customization.starInnerSize ?? DEFAULT_STAR_INNER_SIZE, width) : undefined,
     starOuterFillet: asset.kind === "star" ? normalizeStarFillet(customization.starOuterFillet ?? DEFAULT_STAR_OUTER_FILLET) : undefined,
@@ -1616,6 +1675,7 @@ export function makeShapeFromAsset(
     vase: asset.kind === "vase" ? normalizeVaseSettings(vaseStart?.patch) : undefined,
     dovetailNeckWidth: asset.kind === "dovetail" ? normalizeDovetailNeckWidth(customization.dovetailNeckWidth, width) : undefined,
     dovetailClearance: asset.kind === "dovetail" ? normalizeDovetailClearance(customization.dovetailClearance ?? DEFAULT_DOVETAIL_CLEARANCE) : undefined,
+    skadisClearance: asset.kind === "skadis" ? normalizeSkadisClearance(customization.skadisClearance) : undefined,
     screwHoleShaft: asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink" ? normalizeScrewHoleShaft(customization.screwHoleShaft ?? DEFAULT_SCREW_HOLE_SHAFT, width)
       : asset.kind === "finishingWasher" ? customization.screwHoleShaft ?? DEFAULT_FINISHING_WASHER_SHAFT : undefined,
     screwHoleHeadDepth: asset.kind === "counterbore" ? normalizeScrewHoleHeadDepth(customization.screwHoleHeadDepth ?? DEFAULT_SCREW_HOLE_HEAD_DEPTH, height)
@@ -1623,6 +1683,8 @@ export function makeShapeFromAsset(
     screwHoleAngle: asset.kind === "countersink" || asset.kind === "doubleCountersink" || asset.kind === "finishingWasher" ? normalizeScrewHoleAngle(customization.screwHoleAngle ?? DEFAULT_SCREW_HOLE_ANGLE) : undefined,
     // A drill point saved with the defaults (Discussion #621); a new cylinder is solid and takes it once it is a hole.
     drillPointAngle: asset.kind === "cylinder" || asset.kind === "counterbore" || asset.kind === "countersink" ? normalizeDrillPointAngle(customization.drillPointAngle) : undefined,
+    // Corner relief on a box (Discussion #2296); a new box is solid and builds it once it is a hole.
+    cornerRelief: asset.kind === "box" ? normalizeCornerRelief(customization.cornerRelief) : undefined,
     // A slotted hole and a recessed head (Discussion #1531); left out when off, as the editor leaves them.
     screwHoleSlot: (asset.kind === "counterbore" || asset.kind === "countersink" || asset.kind === "doubleCountersink") && customization.screwHoleSlot ? true : undefined,
     screwHoleRecess: (asset.kind === "countersink" || asset.kind === "doubleCountersink") && (customization.screwHoleRecess ?? 0) > 0 ? customization.screwHoleRecess : undefined,
@@ -1637,23 +1699,22 @@ export function makeShapeFromAsset(
     polygonRoof: asset.kind === "polygon" && customization.polygonRoof ? true : undefined,
     portProfile: asset.kind === "port" ? normalizePortProfile(customization.portProfile) : undefined,
     portClearance: asset.kind === "port" && normalizePortClearance(customization.portClearance) > 0 ? normalizePortClearance(customization.portClearance) : undefined,
-    ...(asset.kind === "roundedBox"
-      ? (() => {
-          // Top and bottom on their own: the two have to fit in the height together.
-          const [top, bottom] = normalizeEndFillets(customization.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, customization.bottomFillet, height);
-          return { topBottomFillet: top, bottomFillet: customization.bottomFillet === undefined ? undefined : bottom };
-        })()
-      : { topBottomFillet: undefined, bottomFillet: undefined }),
-    roundedBoxQuality: asset.kind === "roundedBox" ? normalizeRoundedBoxQuality(customization.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY) : undefined,
-    ...(bentTube ?? {}),
-    ...(loftMeasures ? loftFieldsFromMeasures(loftMeasures) : {}),
-    locked: false,
-    hidden: false,
-  };
+  },
+  asset.kind === "roundedBox"
+    ? (() => {
+        // Top and bottom on their own: the two have to fit in the height together.
+        const [top, bottom] = normalizeEndFillets(customization.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, customization.bottomFillet, height);
+        return { topBottomFillet: top, bottomFillet: customization.bottomFillet === undefined ? undefined : bottom };
+      })()
+    : null,
+  { roundedBoxQuality: asset.kind === "roundedBox" ? normalizeRoundedBoxQuality(customization.roundedBoxQuality ?? DEFAULT_ROUNDED_BOX_QUALITY) : undefined },
+  bentTube,
+  loftMeasures ? loftFieldsFromMeasures(loftMeasures) : null,
+  { locked: false, hidden: false });
   // Curved text from saved defaults gets its box from its letters (#2196), as switching the curve on does; with the
   // fonts not loaded yet (a test, a worker) it is laid out once it is first changed.
   if (made.kind === "text" && made.textCurved && textFontsLoaded()) {
-    return { ...made, ...curvedTextPatch({ ...made, textCurved: false }, { textCurved: true, textRadius: made.textRadius, textSize: made.textSize }) };
+    return setFieldsOnly(made, curvedTextPatch({ ...made, textCurved: false }, { textCurved: true, textRadius: made.textRadius, textSize: made.textSize }));
   }
   return made;
 }
@@ -1688,6 +1749,7 @@ const GENERATED_NAME_KEYS: Record<string, MessageKey> = {
   Loft: "shape.loft",
   "Name tag": "shape.nameTag",
   Fan: "shape.fan",
+  "Folding handle": "shape.foldingHandle",
   "SBC board": "sbcBoard.title",
   "Thread insert": "threadInsert.title",
   "Magnet pocket": "magnetPocket.title",

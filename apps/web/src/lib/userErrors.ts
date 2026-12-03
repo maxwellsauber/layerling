@@ -99,7 +99,8 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /could not be restored as a valid solid/i, key: "error.storedBodyRestore" },
   { pattern: /The exact (profile body|thread body|spring body|gear body|Hirth joint|Gridfinity body|screw boss|snap-fit|rib) (is not|does not)|The pulley body is not a valid solid|The imported STEP body does not match/i, key: "error.exactBodyInvalid" },
   // No exact body, and the mesh too dense to stand in for it (cadModifier.worker.ts).
-  { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.solidNotValid" },
+  // Not "change the measures and try again" alone: the mesh that would stand in is too fine (champierre, review of PR #37).
+  { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
@@ -137,13 +138,23 @@ export const ERROR_RULES: ErrorRule[] = [
   // The browser has no room left for a step on a very large design: the allocation of a big buffer fails (#383).
   { pattern: /Array buffer allocation failed|Invalid array length|Invalid typed array length|Out of memory|Cannot allocate memory|allocation failed|Failed to allocate/i, key: "error.outOfMemory" },
   { pattern: /does not leave a closed solid/i, key: "edge.errorNoSolidResult" },
+  // The kernel's concave fillet on curved edges (andymai/occt-wasm#540); the edge panel says the same (cadModifierRuntime).
+  { pattern: /filletConcave: (the scoop would cross itself|the radius is too large)/i, key: "edge.concaveTooLarge" },
+  { pattern: /filletConcave: (edge \d|an edge|the edges do not make one chain)/i, key: "edge.concaveEdgeNotSupported" },
+  { pattern: /filletConcave:.*(too small|positive number)/i, key: "edge.concaveTooSmall" },
+  // Anything else the kernel says about a scoop (could not sweep the circle, could not cut it to its end face, removed nothing).
+  { pattern: /filletConcave:/i, key: "edge.errorFilletTogether" },
+  // Since occt-wasm 5.24.1 a shell that only works much thinner says so (andymai/occt-wasm#586); our hollowing reports
+  // its own messages, this catches the kernel's text should it reach a person.
+  { pattern: /shell\w*: operation failed, the depth is too large for this solid/i, key: "shell.errorTooThick" },
   { pattern: /stored STEP body holds no solid/i, key: "error.storedStepNoSolid" },
   { pattern: /Text fonts are not loaded yet/i, key: "error.fontsNotLoaded" },
   // sketch
   { pattern: /Draw at least one closed profile on the left side|profile crosses the revolve axis|profile lies right of the revolve axis/i, key: "error.revolveNoProfile" },
   // Thrown for an extrusion too, which has no axis: it used to read "... on the left side of the revolve axis" there.
   { pattern: /No closed profile found/i, key: "status.closeProfile" },
-  { pattern: /OpenCascade produced invalid sketch topology/i, key: "error.revolveNotValid" },
+  // Thrown for an extrusion as well, which revolves nothing (#2305): it read "could not be revolved" there.
+  { pattern: /OpenCascade produced invalid sketch topology/i, key: "error.sketchNotValid" },
   { pattern: /revolve profile has no filled area/i, key: "error.revolveNoArea" },
   { pattern: /profile could not be revolved into a valid solid/i, key: "error.revolveNotValid" },
   { pattern: /All profile paths are open/i, key: "error.sketchOpenPaths" },
@@ -227,6 +238,13 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /Thumbnail image is too large/i, key: "error.thumbnailTooLarge" },
   { pattern: /Project thumbnails require a same-origin/i, key: "error.thumbnailSameOrigin" },
   { pattern: /Could not save (project )?thumbnail/i, key: "error.thumbnailSave" },
+  // Hollow and Offset from MCP and the editor's own paths say what the panels say (cadShell.ts, cadModifierRuntime.ts).
+  { pattern: /The walls cannot be this thick for this body|Choose a thinner wall/i, key: "shell.errorTooThick" },
+  { pattern: /This body cannot be hollowed with any wall thickness/i, key: "shell.errorCannotHollow" },
+  { pattern: /This body cannot be grown or shrunk by this distance/i, key: "offset.errorFailed" },
+  // Since occt-wasm 5.24.1 a kernel failure without text names its OCCT exception (andymai/occt-wasm#583), such as
+  // "makeBox: Standard_DomainError": no English words around it, so it gets the sentence for an unknown error here.
+  { pattern: /\b(?:Standard|StdFail)_[A-Za-z]\w*/, key: "error.unknown", values: (m) => ({ detail: m.input ?? m[0] }) },
 ];
 
 const GERMAN_HINT = /\b(der|die|das|dem|den|nicht|und|ein|eine|einen|wurde|konnte|bitte|keine|kein|wird|ist|mit|für)\b|[äöüß]/i;
@@ -249,10 +267,17 @@ export function looksEnglish(text: string): boolean {
 export function localizedError(raw: string): string {
   const text = String(raw ?? "").trim();
   if (!text) return text;
+  // Already worded as an unknown error: several panels word a message a second time, and the rule for a named OCCT
+  // exception or the English fallback would wrap the sentence round itself again. The rules for known texts still
+  // come first, so a raw English text that happens to begin the same way is still worded.
+  const unknownPrefix = t("error.unknown", { detail: "" }).trim();
+  const wrapped = Boolean(unknownPrefix) && text.startsWith(unknownPrefix);
   for (const rule of ERROR_RULES) {
+    if (wrapped && rule.key === "error.unknown") continue;
     const match = text.match(rule.pattern);
     if (match) return t(rule.key, rule.values?.(match));
   }
+  if (wrapped) return text;
   const language = getLanguage();
   if (language === "de") {
     if (ENGLISH_HINT.test(text) && !GERMAN_HINT.test(text)) return t("error.unknown", { detail: text });

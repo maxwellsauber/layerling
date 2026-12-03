@@ -39,7 +39,39 @@ Kocka zgoraj levo kaže, kam trenutno gledaš. Klik na eno od njenih stranic sko
 
 ### Vrstica pogleda
 
-Ob levem robu je ozka vrstica. Od zgoraj navzdol:
+Ob levem robu je ozka vrstica. Vsi njeni gumbi od zgoraj navzdol na en pogled; gumb nad tabelo jo natisne na en list, ki ga imate ob računalniku, ali jo shrani kot PDF:
+
+{{print-table}}
+
+| | Gumb | Kaj naredi | Tipka |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Ves prizor v sliki | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Približa izbiro; brez izbire ves prizor | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Približa za korak | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddalji za korak | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | En prst vrti pogled, tudi na obliki (samo zasloni na dotik) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Katere ročice doseže prst: vse, premik, velikost, vrtenje ali nobene (samo zasloni na dotik) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Raven pogled brez perspektive ali nazaj | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Drugi pogled v svojem oknu |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Drsniki, ki premikajo pogled |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Skrije ploščo z mrežo, da pogledate od spodaj |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Koliko se riše okoli modela: opombe, mere, mreža in drugo | [[V]] pridržana pokaže vse |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Položi delovno ravnino na ploskev | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Skica iz obrisa ploskve, ki jo kliknete |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Skica iz obrisa izbire |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obrne pogled naravnost na delovno ravnino | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Skrije delovno ravnino na ploskvi (samo dokler leži na njej) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Vrne delovno ravnino na osnovno ploščo (samo dokler leži na ploskvi) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Prereže pogled, da pogledate noter |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Meri med točkami in robovi |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Prisloni kotnik z merilom k vogalu |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Meri kot med točkami ali ploskvami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Postavi opombo na načrt | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Pokaže ali skrije opombe in referenčne točke | [[Shift]]+[[N]] |
+
+Nekateri gumbi so le tam, kjer delujejo: dva za prste na zaslonu na dotik, drugi pogled na računalniku ter oko in puščica delovne ravnine, dokler leži na ploskvi. Z vklopljeno možnostjo {{ui:workspace.measureBar}} so meter, kotnik, kotomer in prerez v svoji vrstici.
+
+Podrobneje:
 
 - {{ui:camera.home}} spet postavi celoten prizor v sliko. Tipka za to je [[Home]]; [[F]] stori isto, ko ni nič izbrano.
 - {{ui:camera.focusSelection}} se približa izboru ([[F]] ali [[Shift]]+[[F]]).
@@ -159,6 +191,8 @@ Kar odstraniš, manjka samo v orodni vrstici: iskanje ukazov ([[Ctrl]]+[[K]]) to
 
 {{ui:workspace.ribbonFold}} pod {{ui:workspace.ribbonGroupShown}} na seznamu skupine določa, kaj skupina naredi, ko okno nima prostora za vse. {{ui:workspace.ribbonFoldAuto}} je privzeto: najmanj uporabljene skupine se zložijo prve. {{ui:workspace.ribbonFoldAlways}} drži skupino zloženo v en sam gumb tudi v širokem oknu, tako da zavzame malo prostora in je vseeno pri roki. {{ui:workspace.ribbonFoldKeep}} jo zloži šele za vsemi drugimi. {{ui:workspace.ribbonResetOrder}} ponastavi tudi to izbiro. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} in {{ui:editor.section.surface}} so štiri samostojne skupine: vsako lahko premikaš, zložiš in odstraniš posebej.
 
+{{ui:favorites.title}} zbere orodja, ki jih največ uporabljate, iz katere koli skupine na enem mestu. Z desno tipko kliknite gumb orodne vrstice ali obliko knjižnice in izberite {{ui:favorites.add}}; na tablici ga namesto tega za trenutek pridržite. Zvezdica ob gumbu v zgornjem seznamu naredi isto. Priljubljeni stojijo kot lastna skupina ob {{ui:editor.group.file}}. Povlecite njeno ime navzdol v pogled in plavali bodo nad pogledom kot vrstica, tako kot vrstica za merjenje: prvi gumb jo zloži, vlečenje tega gumba jo premakne, spuščena nad orodno vrstico pa se vrne vanjo. Ročaj spodaj desno določa, koliko gumbov stoji drug ob drugem, od enega stolpca do ene vrstice. Povlecite priljubljenega na drugega, da spremenite vrstni red (na tablici ga za trenutek pridržite in ga nato premaknite), ali ga kliknite z desno tipko. Priljubljeni ostane, tudi če njegov gumb odstranite iz njegove skupine. Vse ostane v tem brskalniku in gre v datoteko {{ui:workspace.exportSettings}}.
+
 ### Videz: hitri način
 
 {{ui:workspace.fastMode}} je za počasnejše računalnike. Izklopi sence, robne črte na vseh telesih in dohitevanje kamere ter pogled riše samo v ločljivosti zaslona. Tvoje lastne nastavitve ostanejo shranjene za pozneje, stikala, ki jih prevzame, pa kažejo {{ui:workspace.offInFastMode}}, dokler je vklopljen. Kaj še pomaga na počasnem računalniku, najdeš spodaj pod »Kadar se layerling zdi počasen«.
@@ -257,7 +291,7 @@ Vse črte mreže se pri približevanju debelijo, kot v Tinkercadu, in ostanejo v
 
 ### Privzete vrednosti oblik
 
-Pod {{ui:workspace.shapeDefaults}} izbereš obliko pri {{ui:workspace.shape}} in nastaviš, s čim začne, ko jo dodaš: njeno širino, dolžino in višino. {{ui:workspace.useAppDefaults}} vrne obliko na vrednosti, s katerimi jo začne aplikacija. Oblike z lastnimi nastavitvami jih kažejo pod {{ui:workspace.shapeDetails}}. Vrednosti veljajo za nove oblike, ne za tiste, ki že stojijo na plošči. {{ui:workspace.customLimit}} nastavi lastno zgornjo mejo, kako veliko lahko to obliko naredijo ročice in lastnosti; prazno pomeni običajne meje.
+Pod {{ui:workspace.shapeDefaults}} izbereš obliko pri {{ui:workspace.shape}} in nastaviš, s čim začne, ko jo dodaš: njeno barvo, širino, dolžino in višino. Barva je ista, ki jo {{ui:inspector.saveDefaults}} shrani v lastnostih oblike. {{ui:workspace.useAppDefaults}} vrne obliko na vrednosti, s katerimi jo začne aplikacija. Oblike z lastnimi nastavitvami jih kažejo pod {{ui:workspace.shapeDetails}}. Vrednosti veljajo za nove oblike, ne za tiste, ki že stojijo na plošči. {{ui:workspace.customLimit}} nastavi lastno zgornjo mejo, kako veliko lahko to obliko naredijo ročice in lastnosti; prazno pomeni običajne meje.
 
 ### Shranjena zgodovina
 

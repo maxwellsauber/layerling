@@ -40,7 +40,39 @@ Przeciągnij kostkę, aby obrócić widok, tak samo jak przeciąganiem prawym pr
 
 ### Pasek widoku
 
-Przy lewej krawędzi jest wąski pasek. Od góry:
+Przy lewej krawędzi jest wąski pasek. Wszystkie jego przyciski od góry na jednym obrazku; przycisk nad tabelą drukuje ją na jednej kartce do położenia obok komputera albo zapisuje jako PDF:
+
+{{print-table}}
+
+| | Przycisk | Co robi | Klawisz |
+|---|---|---|---|
+| {{icon:house}} | {{ui:camera.home}} | Cała scena w widoku | [[Home]] |
+| {{icon:crosshair}} | {{ui:camera.focusSelection}} | Przybliża do zaznaczenia; bez zaznaczenia cała scena | [[F]] |
+| {{icon:plus}} | {{ui:camera.zoomIn}} | Przybliża o krok | [[+]] |
+| {{icon:minus}} | {{ui:camera.zoomOut}} | Oddala o krok | [[−]] |
+| {{icon:rotate-3d}} | {{ui:camera.touchRotate}} | Jeden palec obraca widok, także na kształcie (tylko ekrany dotykowe) |  |
+| {{icon:pointer}} | {{ui:camera.touchHandles.all}} | Które uchwyty sięga palec: wszystkie, przesuwanie, rozmiar, obrót albo żadne (tylko ekrany dotykowe) |  |
+| {{icon:cuboid}} | {{ui:camera.orthographic}} | Płaski widok bez perspektywy albo z powrotem | [[O]] |
+| {{icon:picture-in-picture-2}} | {{ui:camera.secondView}} | Drugi widok we własnym oknie |  |
+| {{icon:ViewScrollbarsIcon}} | {{ui:camera.showScrollbars}} | Paski przewijania, które przesuwają widok |  |
+| {{icon:GridEyeIcon}} | {{ui:camera.hideWorkplane}} | Ukrywa płytę z siatką, by spojrzeć od spodu |  |
+| {{icon:sliders-vertical}} | {{ui:detail.title}} | Ile rysuje się wokół modelu: notatki, wymiary, siatka i więcej | [[V]] przytrzymany pokazuje wszystko |
+| {{icon:panels-top-left}} | {{ui:camera.placeWorkplane}} | Kładzie płaszczyznę roboczą na ścianie | [[W]] |
+| {{icon:square-dashed-mouse-pointer}} | {{ui:camera.sketchFromFace}} | Szkic z obrysu klikniętej ściany |  |
+| {{icon:scan}} | {{ui:camera.sketchFromOutline}} | Szkic z obrysu zaznaczenia |  |
+| {{icon:scan-eye}} | {{ui:camera.lookOntoWorkplane}} | Obraca widok prosto na płaszczyznę roboczą | [[P]] |
+| {{icon:eye}} | {{ui:camera.hideFaceWorkplane}} | Ukrywa płaszczyznę roboczą na ścianie (tylko gdy na niej leży) |  |
+| {{icon:arrow-down-to-line}} | {{ui:camera.resetWorkplane}} | Odkłada płaszczyznę roboczą z powrotem na płytę (tylko gdy leży na ścianie) | [[Alt]]+[[W]] |
+| {{icon:slice}} | {{ui:camera.sectionView}} | Rozcina widok, by zajrzeć do środka |  |
+| {{icon:ruler-dimension-line}} | {{ui:camera.tapeTools}} | Mierzy między punktami i krawędziami |  |
+| {{icon:FramingSquareIcon}} | {{ui:camera.cornerRulerTool}} | Przykłada kątownik z podziałką do narożnika |  |
+| {{icon:ProtractorIcon}} | {{ui:camera.protractor}} | Mierzy kąt między punktami lub ścianami |  |
+| {{icon:ToolbarNoteIcon}} | {{ui:editor.tool.note}} | Umieszcza notatkę w projekcie | [[N]] |
+| {{icon:eye}} | {{ui:visibility.notes}} | Pokazuje lub ukrywa notatki i punkty odniesienia | [[Shift]]+[[N]] |
+
+Niektóre przyciski są tylko tam, gdzie działają: dwa dla palców na ekranie dotykowym, drugi widok na komputerze, a oko i strzałka płaszczyzny roboczej, gdy leży ona na ścianie. Gdy {{ui:workspace.measureBar}} jest włączone, miarka, kątownik, kątomierz i przekrój stoją we własnym pasku.
+
+Dokładniej:
 
 - {{ui:camera.home}} pokazuje z powrotem całą scenę. Klawisz to [[Home]], a gdy nic nie jest zaznaczone, robi to też [[F]].
 - {{ui:camera.focusSelection}} przybliża do zaznaczenia ([[Shift]]+[[F]]). Gdy nic nie jest zaznaczone, mieści w widoku całą scenę, tak jak [[F]].
@@ -160,6 +192,8 @@ To, co usuniesz, znika tylko ze wstążki: wyszukiwanie poleceń ([[Ctrl]]+[[K]]
 
 {{ui:workspace.ribbonFold}}, pod {{ui:workspace.ribbonGroupShown}} na liście grupy, ustala, co robi grupa, gdy w oknie brakuje miejsca na wszystkie. {{ui:workspace.ribbonFoldAuto}} to ustawienie domyślne: najrzadziej używane grupy zwijają się pierwsze. {{ui:workspace.ribbonFoldAlways}} trzyma grupę zwiniętą do jednego przycisku nawet w szerokim oknie, więc zajmuje mało miejsca i nadal jest pod ręką. {{ui:workspace.ribbonFoldKeep}} zwija ją dopiero po wszystkich innych. {{ui:workspace.ribbonResetOrder}} przywraca także ten wybór. {{ui:editor.section.mirrorPattern}}, {{ui:editor.section.splitShape}}, {{ui:editor.section.edgesWalls}} i {{ui:editor.section.surface}} to cztery osobne grupy: każdą można osobno przesuwać, zwijać i usuwać.
 
+{{ui:favorites.title}} zbiera w jednym miejscu narzędzia, których używasz najczęściej, z dowolnych grup. Kliknij prawym przyciskiem przycisk wstążki lub kształt biblioteki i wybierz {{ui:favorites.add}}; na tablecie zamiast tego przytrzymaj go przez chwilę. Gwiazdka obok przycisku na liście powyżej robi to samo. Ulubione stoją jako osobna grupa obok {{ui:editor.group.file}}. Przeciągnij jej nazwę w dół do widoku, a będą unosić się nad widokiem jako pasek, jak pasek pomiarów: pierwszy przycisk go zwija, przeciąganie tego przycisku go przesuwa, a upuszczony nad wstążką wraca na nią. Uchwyt w prawym dolnym rogu ustala, ile przycisków stoi obok siebie, od jednej kolumny do jednego rzędu. Przeciągnij ulubione na inne, aby zmienić kolejność (na tablecie przytrzymaj je przez chwilę, a potem przesuń), albo kliknij je prawym przyciskiem. Ulubione zostaje, nawet gdy usuniesz jego przycisk z jego grupy. Wszystko zostaje w tej przeglądarce i trafia do pliku z {{ui:workspace.exportSettings}}.
+
 ### Wygląd: tryb szybki
 
 {{ui:workspace.fastMode}} jest dla wolniejszych komputerów. Wyłącza cienie, linie krawędzi na wszystkich bryłach i bezwładność kamery, a widok rysuje tylko w rozdzielczości ekranu. Twoje własne ustawienia zostają zachowane na później, a przełączniki, które nadpisuje, pokazują {{ui:workspace.offInFastMode}}, dopóki jest włączony. Więcej o tym, co pomaga na wolnym komputerze, jest niżej w części „Gdy layerling działa wolno”.
@@ -258,7 +292,7 @@ Jeśli siatka zniknęła, na przykład dlatego, że kolor ustawiono na kolor pł
 
 ### Domyślne kształtów
 
-W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego szerokość, długość i wysokość. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
+W sekcji {{ui:workspace.shapeDefaults}} wybierasz kształt w polu {{ui:workspace.shape}} i ustawiasz, z czym startuje, gdy go dodajesz: jego kolor, szerokość, długość i wysokość. Kolor jest tym samym, który zapisuje {{ui:inspector.saveDefaults}} we właściwościach kształtu. {{ui:workspace.useAppDefaults}} przywraca kształtowi wartości, z jakimi startuje w programie. Kształty z własnymi ustawieniami pokazują je w {{ui:workspace.shapeDetails}}. Wartości dotyczą nowych kształtów, a nie tych, które już stoją na płycie. {{ui:workspace.customLimit}} ustawia własny limit tego, jak duży mogą zrobić ten kształt uchwyty i właściwości. Gdy pole jest puste, zostają zwykłe limity.
 
 ### Zapisana historia
 

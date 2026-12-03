@@ -408,7 +408,10 @@ export function loftShapePatch(shape: WorkplaneShape, change: Partial<LoftMeasur
     THREE.MathUtils.degToRad(shape.rotationZ ?? 0),
     "XYZ",
   ));
-  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z };
+  // A loft tipped about x or z carries part of that move up or down: without it the foot rose or sank
+  // by that much. One standing upright keeps its patch free of a height, as it always was.
+  const lift = Math.abs(offset.y) > 1e-9 ? { elevation: (shape.elevation ?? 0) + offset.y } : {};
+  return { ...patch, size: Math.max(patch.width, patch.depth), x: shape.x + offset.x, z: shape.z + offset.z, ...lift };
 }
 
 export function loftFieldsFromMeasures(measures: LoftMeasures): Partial<WorkplaneShape> {
@@ -1140,6 +1143,101 @@ function chainSteps(chain: Piece[][], segments: number) {
 }
 
 /**
+ * One end of a transition on the walls' own rim points. Every section (round, rectangle, regular polygon) is
+ * convex, so the end is cut without a general triangulation, which dropped rim points lying in a straight line and
+ * left the body open, or gave triangles of no area that faced the wrong way (49 of 117 hollow transitions were no
+ * closed body). A full end is a fan from the middle of its rim points, taken in space so that a tilted end stays
+ * flat. An end with an opening is a band between the two rims: both are walked round once, each step taking the next
+ * point of the outer rim or of the opening, whichever the other rim sees, the shorter diagonal first.
+ * Outlines run counter-clockwise (x towards z); a triangle running that way faces down.
+ */
+function addLoftCap(positions: number[], indices: number[], contour: Point[], contourStart: number, hole: Point[] | null, holeStart: number, up: boolean) {
+  const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
+  const dist2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2;
+  const emit = (a: number, b: number, c: number) => {
+    if (!up) indices.push(a, b, c);
+    else indices.push(a, c, b);
+  };
+  const n = contour.length;
+  if (n < 3) return;
+  if (!hole) {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (let i = 0; i < n; i += 1) {
+      const base = (contourStart + i) * 3;
+      cx += positions[base];
+      cy += positions[base + 1];
+      cz += positions[base + 2];
+    }
+    const centerIndex = positions.length / 3;
+    positions.push(cx / n, cy / n, cz / n);
+    for (let i = 0; i < n; i += 1) emit(contourStart + i, contourStart + ((i + 1) % n), centerIndex);
+    return;
+  }
+  const m = hole.length;
+  if (m < 3) return;
+  // The opening's point to start at: the nearest one the outer rim's first point sees.
+  let j0 = 0;
+  let best = Infinity;
+  for (let k = 0; k < m; k += 1) {
+    if (cross(contour[0], hole[(k + 1) % m], hole[k]) <= 1e-12) continue;
+    const d = dist2(contour[0], hole[k]);
+    if (d < best) {
+      best = d;
+      j0 = k;
+    }
+  }
+  if (!Number.isFinite(best)) {
+    for (let k = 0; k < m; k += 1) {
+      const d = dist2(contour[0], hole[k]);
+      if (d < best) {
+        best = d;
+        j0 = k;
+      }
+    }
+  }
+  const oPt = (i: number) => contour[i % n];
+  const hPt = (j: number) => hole[(j0 + j) % m];
+  const oIdx = (i: number) => contourStart + (i % n);
+  const hIdx = (j: number) => holeStart + ((j0 + j) % m);
+  const seesVertex = (o: Point, j: number) => cross(o, hPt(j + 1), hPt(j)) > 1e-12 || cross(o, hPt(j), hPt(j + m - 1)) > 1e-12;
+  const firstSeesRest = (j: number) => {
+    for (let k = j; k < m; k += 1) {
+      if (cross(oPt(0), hPt(k + 1), hPt(k)) <= 1e-12) return false;
+    }
+    return true;
+  };
+  let i = 0;
+  let j = 0;
+  while (i < n || j < m) {
+    if (i === n) {
+      emit(oIdx(i), hIdx(j + 1), hIdx(j));
+      j += 1;
+      continue;
+    }
+    if (j === m) {
+      emit(oIdx(i), oIdx(i + 1), hIdx(j));
+      i += 1;
+      continue;
+    }
+    const canJ = cross(oPt(i), hPt(j + 1), hPt(j)) > 1e-12;
+    const canI = i < n - 1 ? seesVertex(oPt(i + 1), j) : firstSeesRest(j);
+    let advanceJ: boolean;
+    if (canJ !== canI) advanceJ = canJ;
+    else if (canJ && cross(oPt(i + 1), hPt(j + 1), hPt(j)) <= 1e-12) advanceJ = true;
+    else advanceJ = dist2(oPt(i), hPt(j + 1)) <= dist2(oPt(i + 1), hPt(j));
+    if (advanceJ) {
+      emit(oIdx(i), hIdx(j + 1), hIdx(j));
+      j += 1;
+    } else {
+      emit(oIdx(i), oIdx(i + 1), hIdx(j));
+      i += 1;
+    }
+  }
+}
+
+/**
  * The display mesh of a transition through more sections (#1034). Straight: every section sampled
  * at the same fractions of its pieces, rows between neighbours mixed evenly. Smooth: the smooth
  * sections the body is lofted through, each sampled the same way.
@@ -1251,8 +1349,13 @@ function createLoftChainGeometry(shape: LoftShapeFields): THREE.BufferGeometry {
         else indices.push(index(a), index(c), index(b));
       });
   };
+  if (hasSvgLoft(measures)) {
   addCap(outerRows[0].ring, outerStart.bottom, innerRows?.[0].ring ?? null, innerStart?.bottom ?? 0, false);
   addCap(outerRows[outerRows.length - 1].ring, outerStart.top, innerRows?.[innerRows.length - 1].ring ?? null, innerStart?.top ?? 0, true);
+  } else {
+  addLoftCap(positions, indices, outerRows[0].ring, outerStart.bottom, innerRows?.[0].ring ?? null, innerStart?.bottom ?? 0, false);
+  addLoftCap(positions, indices, outerRows[outerRows.length - 1].ring, outerStart.top, innerRows?.[innerRows.length - 1].ring ?? null, innerStart?.top ?? 0, true);
+  }
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
   indexed.setIndex(indices);
@@ -1331,8 +1434,14 @@ export function createLoftGeometry(shape: LoftShapeFields): THREE.BufferGeometry
         else indices.push(index(a), index(c), index(b));
       });
   };
+  if (hasSvgLoft(turn.measures)) {
   addCap(outerRings.bottom, outerStart.bottom, innerRings?.bottom ?? null, innerStart?.bottom ?? 0, false);
   addCap(outerRings.top, outerStart.top, innerRings?.top ?? null, innerStart?.top ?? 0, true);
+  } else {
+  // The two ends on the walls' own rim points, the opening as a hole: facing down at the bottom, up at the top.
+  addLoftCap(positions, indices, outerRings.bottom, outerStart.bottom, innerRings?.bottom ?? null, innerStart?.bottom ?? 0, false);
+  addLoftCap(positions, indices, outerRings.top, outerStart.top, innerRings?.top ?? null, innerStart?.top ?? 0, true);
+  }
 
   const indexed = new THREE.BufferGeometry();
   indexed.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
