@@ -1,4 +1,12 @@
 "use client";
+import {sideDriveStoryMeasures} from '@/lib/planetary/sideDriveModel';
+import {transferAxis} from '@/lib/planetary/sideDriveTransmission';
+import {carrierUsesOutsideCrank,carrierHandDriveMeasures} from '@/lib/planetary/carrierHandDriveModel';
+import {cartridgeSolverState} from '@/lib/planetary/axialCartridgeModel';
+import {wrapSideInput,bindSideDrive} from '@/lib/planetary/sideDrivePreview';
+import {sideDriveMeasures,sideDriveMechanism} from '@/lib/planetary/sideDriveModel';
+import {wrapPlanetaryPart,bindPlanetaryPreview,bindHousingInspection,bindCarrierRoles} from "@/lib/planetary/motionPreview";
+import {solvePlanetary,outerPlanetaryState} from "@/lib/planetary/model";
 
 import * as THREE from "three";
 import { ownerCoveringTriangle } from "@/lib/partColorCover";
@@ -2266,21 +2274,68 @@ export function createShapeObject(
       }
     }
     const content = new THREE.Group();
+    const cartridgeState=shape.axialCartridge?cartridgeSolverState(shape.axialCartridge):undefined,cartridgeSolution=cartridgeState?solvePlanetary(cartridgeState):undefined;
+    const cartridgePlanets:{orbit:THREE.Group;spin:THREE.Group}[]=[],cartridgeLayers:{object:THREE.Object3D;y:number;factor:number}[]=[];let cartridgeSun:THREE.Group|undefined,cartridgeCarrier:THREE.Group|undefined;const cartridgeSunAccessories:THREE.Group[]=[];
+    const handInputs:THREE.Group[]=[],handIdlers:{object:THREE.Group;direction:number}[]=[];
+    const carrierRoles:{object:THREE.Object3D;role:string}[]=[],coupledStages:THREE.Object3D[]=[],outputAccessories:THREE.Group[]=[],sliderArtwork:{object:THREE.Object3D;x:number}[]=[],motionCaps:{object:THREE.Object3D;x:number;index:number}[]=[];let motionSlider:THREE.Object3D|undefined,motionRod:THREE.Group|undefined;
+    const cartridgePlanetParts=shape.groupedShapes.filter(p=>p.axialCartridgeRole==='planet'),cartridgeCaps=shape.groupedShapes.filter(p=>p.axialCartridgeRole==='planet-cap');
+    const sideInputs:THREE.Group[]=[];let sideMechanism:THREE.Object3D|undefined;
+    const planetarySolution=shape.planetary?solvePlanetary(shape.planetary):undefined;
+    let planetaryRing:THREE.Group|undefined,planetarySun:THREE.Group|undefined;
+    const planetaryPlanets:{orbit:THREE.Group;spin:THREE.Group}[]=[];
+    const outerBinding=shape.planetary?.outerStage?{solution:solvePlanetary(outerPlanetaryState(shape.planetary)),ring:undefined as THREE.Group|undefined,planets:[] as {orbit:THREE.Group;spin:THREE.Group}[]}:undefined;
     content.userData.groupedShapeContent = true;
     shape.groupedShapes
       .filter((child) => !child.hidden)
       .forEach((child) => {
         const childShape = groupChildAppearance(shape, child);
-        const childObject = createShapeObject(childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
-        childObject.userData.groupChildId = child.id;
-        content.add(childObject);
+        const childObject = createShapeObject(shape.sideDrive&&child.sideDriveRole==='mechanism'?{...childShape,planetary:sideDriveMechanism(shape.sideDrive)}:childShape, showEdges, onTextureReady, acceleratedPicking, selectionOutlineColor);
+        childObject.userData.axialCartridgeRole=child.axialCartridgeRole;
+        childObject.userData.groupChildId = child.id;childObject.userData.sideDriveRole=child.sideDriveRole;
+        if(cartridgeSolution&&shape.axialCartridge?.layout==='assembled'){
+          const role=child.axialCartridgeRole;
+          if(role!=='stage')carrierRoles.push({object:childObject,role:role??''});
+          if(carrierUsesOutsideCrank(shape.axialCartridge)&&['drive-pinion','drive-cap','input-knob','crank-grip','grip-cap','drive-idler'].includes(role??'')){
+           const hand=carrierHandDriveMeasures(shape.axialCartridge),axis=shape.planetaryAxis??[0,0],idler=role==='drive-idler'||role==='idler-cap',index=idler?shape.groupedShapes!.filter(p=>p.axialCartridgeRole===role).indexOf(child)+1:4,wrapped=wrapPlanetaryPart(childObject,0,shape.axialCartridge.planets,cartridgeSolution,[axis[0]+index*hand.step,axis[1]]);
+           if(idler)handIdlers.push({object:wrapped.sun!,direction:index%2?-1:1});else handInputs.push(wrapped.sun!);content.add(wrapped.object);
+          }else if(role==='stage'){coupledStages.push(childObject);content.add(childObject);}
+          else if(role==='artwork'||role==='artwork-screw'){
+           const target=shape.axialCartridge.artwork?.find(a=>a.id===child.sideDriveAttachmentKey)?.target;
+           if(target==='output'||target==='intermediate'){const axis=shape.planetaryAxis??[0,0],wrapped=wrapPlanetaryPart(childObject,0,shape.axialCartridge.planets,cartridgeSolution,axis);outputAccessories.push(wrapped.sun!);content.add(wrapped.object);}
+           else if(target==='slider'){const wrapper=new THREE.Group();wrapper.add(childObject);sliderArtwork.push({object:wrapper,x:0});content.add(wrapper);}
+           else content.add(childObject);
+          }else if(role==='motion-slider'){const wrapper=new THREE.Group();wrapper.add(childObject);motionSlider=wrapper;content.add(wrapper);}
+          else if(role==='motion-rod'){
+           const axis=shape.planetaryAxis??[0,0],wrapper=new THREE.Group();wrapper.position.set(axis[0]+6,0,axis[1]);wrapper.userData.baseX=wrapper.position.x;wrapper.userData.baseZ=wrapper.position.z;childObject.position.x-=wrapper.position.x;childObject.position.z-=wrapper.position.z;childObject.updateMatrix();wrapper.add(childObject);motionRod=wrapper;content.add(wrapper);
+          }else if(role==='motion-cap'){const wrapper=new THREE.Group();wrapper.userData.baseZ=0;wrapper.add(childObject);motionCaps.push({object:wrapper,x:0,index:motionCaps.length});content.add(wrapper);}
+          else
+          if(role==='sun'||role==='planet'||role==='planet-cap'||role==='input-knob'||role==='input-cap'||role==='crank-grip'||role==='grip-cap'||role==='input-spacer'||role==='drive-wheel'||role==='wheel-bolt'){
+            const wrapped=wrapPlanetaryPart(childObject,['sun','input-knob','input-cap','crank-grip','grip-cap','input-spacer','drive-wheel','wheel-bolt'].includes(role!)?0:(role==='planet-cap'?cartridgeCaps:cartridgePlanetParts).indexOf(child)+2,shape.axialCartridge.planets,cartridgeSolution,shape.planetaryAxis);
+            if(wrapped.sun){if(role==='sun')cartridgeSun=wrapped.sun;else cartridgeSunAccessories.push(wrapped.sun);}if(wrapped.planet)cartridgePlanets.push(wrapped.planet);content.add(wrapped.object);
+          }else if(role==='carrier'){const axis=shape.planetaryAxis??[0,0];cartridgeCarrier=new THREE.Group();cartridgeCarrier.position.set(axis[0],0,axis[1]);childObject.position.x-=axis[0];childObject.position.z-=axis[1];childObject.updateMatrix();cartridgeCarrier.add(childObject);content.add(cartridgeCarrier);
+          }else{content.add(childObject);cartridgeLayers.push({object:childObject,y:childObject.position.y,factor:role==='lid'||role==='guide'?2:role==='bolt'||role==='guide-bolt'?3:0});}
+        }else if(planetarySolution&&shape.planetary){
+          const index=shape.groupedShapes!.indexOf(child);
+          const outer=outerBinding&&index>=shape.planetary.planets+2;
+          const wrapped=wrapPlanetaryPart(childObject,outer?index-shape.planetary.planets-1:index,outer?shape.planetary.outerStage!.planets:shape.planetary.planets,outer?outerBinding.solution:planetarySolution,shape.planetaryAxis);
+          if(outer){if(wrapped.ring)outerBinding.ring=wrapped.ring;if(wrapped.planet)outerBinding.planets.push(wrapped.planet);}
+          else{if(wrapped.sun)planetarySun=wrapped.sun;if(wrapped.ring)planetaryRing=wrapped.ring;if(wrapped.planet)planetaryPlanets.push(wrapped.planet);}
+          content.add(wrapped.object);
+        }else if(shape.sideDrive&&shape.sideDrive.layout==='assembled'&&(child.sideDriveRole==='upper-wave-arm'||child.sideDriveRole==='upper-second-wave-arm')){
+          const axis=shape.sideDriveAxis??[0,0],deck=sideDriveStoryMeasures(shape.sideDrive).deck+(shape.sideDrive.crankArrangement==='under-base'?22:0),wrapper=new THREE.Group();wrapper.position.set(axis[0]+(child.sideDriveRole==='upper-second-wave-arm'?-40:8),deck+44,axis[1]);childObject.position.sub(wrapper.position);childObject.updateMatrix();wrapper.add(childObject);wrapper.userData.sideDriveRole=child.sideDriveRole;content.add(wrapper);
+        }else if(shape.sideDrive&&shape.sideDrive.layout==='assembled'&&child.sideDriveRole==='upper-rod'){
+          const axis=shape.sideDriveAxis??[0,0],wrapper=wrapSideInput(childObject,axis[0]+6,axis[1]);wrapper.userData.sideDriveRole='upper-rod';content.add(wrapper);
+        }else if(shape.sideDrive&&shape.sideDrive.layout==='assembled'&&['shaft','arm','arm-nut','grip','grip-cap','coupler','clamp-screw','transfer-wheel','transfer-wheel-bolt','transfer-input','transfer-idler-1','transfer-idler-2','transfer-idler-3'].includes(child.sideDriveRole??'')){
+          const axis=shape.sideDriveAxis??[0,0],wrapper=wrapSideInput(childObject,axis[0]+transferAxis(shape.sideDrive,child.sideDriveRole??''),axis[1]);wrapper.userData.sideDriveRole=child.sideDriveRole;sideInputs.push(wrapper);content.add(wrapper);
+        }else{if(child.sideDriveRole==='mechanism')sideMechanism=childObject;content.add(childObject);}
       });
     // Measured on the real vertices: the box of a turned part's own bounding box is wider than
     // the part, which stretched the content to a smaller size (a bundle shrank, #152).
     const hasTerrainVectors=(part:WorkplaneShape):boolean=>Boolean(part.terrainVectors?.length||part.groupedShapes?.some(hasTerrainVectors));
     const contentBox = new THREE.Box3().setFromObject(content, true);
-    if(hasTerrainVectors(shape)){
-      // Geographic annotation lines are not solids and must never change a bundle's physical scale.
+    const hasMechanicalGuides=(part:WorkplaneShape):boolean=>Boolean(part.planetary||part.sideDrive||part.axialCartridge||part.groupedShapes?.some(hasMechanicalGuides));
+    if(hasTerrainVectors(shape)||hasMechanicalGuides(shape)){
+      // Annotation and motion-guide lines are not solids and must never change a bundle's physical scale.
       const bounds=boundsForShapesOfVertices(shape.groupedShapes);
       contentBox.set(new THREE.Vector3(bounds.minX,bounds.minY,bounds.minZ),new THREE.Vector3(bounds.maxX,bounds.maxY,bounds.maxZ));
     }
@@ -2300,6 +2355,17 @@ export function createShapeObject(
     );
     content.position.y = -shape.height / 2;
     group.add(content);
+    if(cartridgeState&&shape.axialCartridge?.layout==='assembled'){
+      bindPlanetaryPreview(group,shape.id,cartridgeState,undefined,cartridgePlanets,cartridgeSun);
+      group.userData.planetaryMotion.carrier=cartridgeCarrier;group.userData.planetaryMotion.sunAccessories=cartridgeSunAccessories;
+      group.userData.planetaryMotion.forcedDrive='sun';group.userData.planetaryMotion.extraLayers=cartridgeLayers;
+      group.userData.planetaryMotion.handInputs=handInputs;group.userData.planetaryMotion.handIdlers=handIdlers;group.userData.planetaryMotion.coupled=coupledStages;group.userData.planetaryMotion.outputAccessories=outputAccessories;
+      if(motionSlider)group.userData.planetaryMotion.mechanism={mode:shape.axialCartridge.outputMotion,slider:motionSlider,sliderX:0,rod:motionRod,caps:motionCaps,artwork:sliderArtwork};
+      if(!shape.axialCartridge.carrierOutput)bindHousingInspection(group,cartridgeLayers.filter(layer=>['housing','lid'].includes(layer.object.userData.axialCartridgeRole)).map(layer=>layer.object));
+    }
+    if(shape.axialCartridge?.carrierOutput&&shape.axialCartridge.layout==='assembled')bindCarrierRoles(group,carrierRoles);
+    if(shape.sideDrive&&shape.sideDrive.layout==='assembled')bindSideDrive(group,shape.id,shape.sideDrive,sideMechanism,sideInputs,content.children,{parent:content,axis:shape.sideDriveAxis??[0,0],parts:shape.groupedShapes});
+    if(shape.planetary)bindPlanetaryPreview(group,shape.id,shape.planetary,planetaryRing,planetaryPlanets,planetarySun,outerBinding,{parent:content,axis:shape.planetaryAxis??[0,0],parts:shape.groupedShapes});
     applyGroupedContentTaper(content, shape, contentBox);
     group.traverse((child) => {
       child.userData.shapeId = shape.id;

@@ -1,4 +1,6 @@
 "use client";
+import {placedPlanetary} from "@/lib/planetary/placement";
+import {needsPlanetaryReferenceRefresh,refreshPlanetaryReferences} from "@/lib/planetary/references";
 import { needsExtrudeSketchRefresh, refreshSketchReferences, validateSketchReferences, unlinkExtrudeSketch } from "@/lib/sketchReferences";
 import {highlightDependencyTarget} from "@/lib/highlightDependencyTarget";
 import { DependenciesPanel } from "@/components/workplane/DependenciesPanel";
@@ -5784,7 +5786,7 @@ export function LayerlingEditor({
         return;
       }
       try { validateSketchReferences(next); } catch(error) { reportRelationshipFailure(String(error)); return; }
-      if(needsExtrudeSketchRefresh(next)){
+      if(needsExtrudeSketchRefresh(next)||needsPlanetaryReferenceRefresh(next)){
         const start=shapesRef.current, variables=variablesRef.current;
         setNotice(t("status.buildingSketch"),true);
         void prepareSketchReferencesRef.current(next,start).then(prepared=>{
@@ -6158,7 +6160,7 @@ export function LayerlingEditor({
       let parameterized:SketchProfile;
       try{parameterized=resolveSketchVariableBindings(carriedConstraints,resolveProjectVariables(variablesRef.current));}
       catch(error){setNotice(error instanceof Error?error.message:String(error));return false;}
-      const solved = applySketchConstraints(parameterized, moved);
+      const solved = applySketchConstraints(parameterized, moved, latest);
       if (!solved.ok) {
         const attempted = (carriedConstraints.constraints ?? []).filter((rule) =>
           !latest?.constraints?.some((previous) => JSON.stringify(previous) === JSON.stringify(rule)));
@@ -7617,6 +7619,39 @@ export function LayerlingEditor({
         setQrCodePanelOpen(true);
         return;
       }
+      if(asset.id==='planetaryCarrierGearbox'){
+        const start=shapesRef.current;setNotice('Building Planetary Carrier Gearbox…',true);
+        void(async()=>{
+          const {axialCartridgeOffThread}=await import('@/lib/geometryWorker');
+          const created=makeShapeFromAsset(asset),result=await axialCartridgeOffThread(created.axialCartridge!,created.id);
+          if(shapesRef.current!==start)throw Error('The scene changed while generating. Please add the carrier gearbox again.');
+          const workplane=onFace??placementWorkplane;
+          const placed={...result,...placementPatchForNewShape(result,workplane,point??buildPlates.newShapeOrigin(workplane),sunk&&onFace!==undefined,libraryAssetTurnX(asset))};
+          commitShapes([...start,placed],placed.id,'Planetary Carrier Gearbox added');
+        })().catch(e=>setNotice(e instanceof Error?e.message:String(e)));return;
+      }
+      if(asset.id==='crankyDrive'){
+        const start=shapesRef.current;setNotice('Building Cranky Side Drive…',true);
+        void(async()=>{
+          const {sideDriveOffThread}=await import('@/lib/geometryWorker');
+          const created=makeShapeFromAsset(asset),result=await sideDriveOffThread(created.sideDrive!,created.id);
+          if(shapesRef.current!==start)throw Error('The scene changed while generating. Please add the side drive again.');
+          const workplane=onFace??placementWorkplane;
+          const placed={...result,...placementPatchForNewShape(result,workplane,point??buildPlates.newShapeOrigin(workplane),sunk&&onFace!==undefined,libraryAssetTurnX(asset))};
+          commitShapes([...start,placed],placed.id,'Cranky Side Drive added');
+        })().catch(e=>setNotice(e instanceof Error?e.message:String(e)));return;
+      }
+      if(asset.id==='planetaryGearSystem'){
+        const start=shapesRef.current;setNotice('Building Planetary Gear System…',true);
+        void(async()=>{
+          const {planetaryOffThread}=await import('@/lib/geometryWorker');
+          const created=makeShapeFromAsset(asset),result=await planetaryOffThread(created.planetary!,created.id);
+          if(shapesRef.current!==start)throw Error('The scene changed while generating. Please add the planetary system again.');
+          const workplane=onFace??placementWorkplane;
+          const placed={...result,...placementPatchForNewShape(result,workplane,point??buildPlates.newShapeOrigin(workplane),sunk&&onFace!==undefined,libraryAssetTurnX(asset))};
+          commitShapes([...start,placed],placed.id,'Planetary Gear System added');
+        })().catch(e=>setNotice(e instanceof Error?e.message:String(e)));return;
+      }
       if(asset.id==='svgShadowbox'){
         const start=shapesRef.current;
         setNotice('Building SVG Shadowbox…',true);
@@ -7902,7 +7937,7 @@ export function LayerlingEditor({
   );
 
   async function prepareSketchReferences(next:WorkplaneShape[], before:readonly WorkplaneShape[]) {
-    return refreshSketchReferences(next,before,async(shape,profile)=>rebuildVariableSketchBody(shape,profile,
+    const refreshed=await refreshSketchReferences(next,before,async(shape,profile)=>rebuildVariableSketchBody(shape,profile,
       async(source,updatedProfile)=>{
         const built=await cadShapeFromSketchProfile(updatedProfile,source.height,source);
         return {...built,x:source.x,z:source.z,elevation:source.elevation,rotation:source.rotation,rotationX:source.rotationX,rotationZ:source.rotationZ,sketchSourceId:shape.sketchSourceId};
@@ -7915,6 +7950,7 @@ export function LayerlingEditor({
       }),{children:restoreGroupedChildren,rebuild:async(group,children)=>{
         const rebuilt=await rebuildGroupFromParts(group,children);if(!rebuilt.group)throw Error(rebuilt.failure);return rebuilt.group;
       }});
+    return refreshPlanetaryReferences(refreshed,async(state,id)=>{const {planetaryOffThread}=await import("@/lib/geometryWorker");return planetaryOffThread(state,id);},async(state,id)=>{const {sideDriveOffThread}=await import("@/lib/geometryWorker");return sideDriveOffThread(state,id);},async(state,id)=>{const {axialCartridgeOffThread}=await import("@/lib/geometryWorker");return axialCartridgeOffThread(state,id);});
   }
 
   async function linkExtrudeSketch(id:string,sourceId:string|null,duplicate=false) {
@@ -7992,6 +8028,10 @@ export function LayerlingEditor({
         if(Math.abs(projectParameterValue(next,field,workspaceSettingsRef.current)-value)>1e-6)throw Error(`${t("variables.resultRange")} ${displayShapeName(next)}: ${field} = ${value} (actual ${projectParameterValue(next,field,workspaceSettingsRef.current)}).`);
       }
       for(const [field,binding] of Object.entries(shape.parameterBindings??{}))if(Math.abs(projectParameterValue(next,field,workspaceSettingsRef.current)-evaluateVariableExpression(binding,values))>1e-6)throw Error(t("variables.conflict"));
+      if(next.planetary&&next.planetary!==shape.planetary){
+        const {planetaryOffThread}=await import("@/lib/geometryWorker");const generated=await planetaryOffThread(next.planetary,next.id);
+        next={...next,...placedPlanetary(next,generated)};
+      }
       if(next.terrain?.source && next.terrain !== shape.terrain){
         const { terrainOffThread } = await import("@/lib/geometryWorker");
         const generated = await terrainOffThread(next.terrain, next.id);
@@ -15270,7 +15310,7 @@ export function LayerlingEditor({
       // Multicolor switched on or off stays so after Done; a group cut into one body lost it and turned one colour (#1323).
       ...(typeof original.multicolor === "boolean" ? { multicolor: original.multicolor } : {}),
       // A name tag, icon tag, QR code, SBC board or fan stays one, with its card (Discussion #1692).
-      ...groupMarksOf(original),
+      ...groupMarksOf(original, rebuilt),
     }, Boolean(original.hole))));
     // The group's own paint (paint.ts) goes over to the group built again, where it lay in the world.
     if (original.paint?.length && canPaintShape(group)) group.paint = rebasePaintStrokes(original.paint, original, group);
@@ -15339,6 +15379,17 @@ export function LayerlingEditor({
       setOpenGroupBusy(false);
     }
   }, [commitNotes, commitOpenGroupTransition, endOpenGroupLevelsWithoutStep, refuseOpenGroupStep, rebuildGroupFromParts]);
+
+  // Finish nested bundle edits in order; use the normal Done path so current part edits survive.
+  const returnToMechanismSettings = async () => {
+    const owner = openGroupsRef.current.findLast(level => Boolean(level.original.sideDrive || level.original.planetary || level.original.axialCartridge));
+    if (!owner) return;
+    while (openGroupsRef.current.includes(owner)) {
+      const before = openGroupsRef.current.at(-1);
+      const outcome = await finishOpenGroup();
+      if (!outcome.ok || openGroupsRef.current.at(-1) === before) return;
+    }
+  };
 
   /** Why a part cannot go into or out of a group from the object list right now, or null (Discussion #1338). */
   const groupPartsStepRefused = useCallback((): string | null => {
@@ -22764,6 +22815,24 @@ export function LayerlingEditor({
     void flushProjectSnapshot({ evenIfUnchanged: true }).finally(leave);
   }, [flushProjectSnapshot, onHome, saveProjectShapesNow, sketchActive, sketchProfile]);
 
+  const insertPlanetaryExample = useCallback(async (bytes:Uint8Array) => {
+    if(historyViewStateRef.current||liveSketchSessionRef.current.active)throw Error('Finish the sketch or leave history view before inserting an example.');
+    const project=projectInfoRef.current.projectId;
+    const {importLylProject}=await import('@/lib/lylProject');
+    const {preparePlanetaryExample}=await import('@/lib/planetary/insertExample');
+    const restored=await importLylProject(bytes);
+    if(projectInfoRef.current.projectId!==project||historyViewStateRef.current||liveSketchSessionRef.current.active)throw Error('Example insertion cancelled because the project changed.');
+    const prepared=preparePlanetaryExample(restored.shapes,restored.history[restored.historyIndex]?.variables??[],shapesRef.current,variablesRef.current);
+    const previous=variablesRef.current,wasApplying=applyingVariablesRef.current;
+    applyingVariablesRef.current=true;variablesRef.current=prepared.variables;
+    try{
+      commitShapes([...shapesRef.current,...prepared.shapes],prepared.shapes.map(s=>s.id),'Inserted planetary example');
+      if(!prepared.shapes.every(s=>shapesRef.current.some(p=>p.id===s.id)))throw Error('The editor could not insert this example.');
+      setProjectVariables(prepared.variables);
+      const assets=dedupeProjectAssets([...projectAssetsRef.current,...restored.assets]);projectAssetsRef.current=assets;setProjectAssets(assets);
+    }catch(error){variablesRef.current=previous;throw error;}finally{applyingVariablesRef.current=wasApplying;}
+  },[commitShapes]);
+
   const insertLylDesign = useCallback(async (file: File) => {
     if (await insertDesignFile(file)) setTopPanel(null);
   }, [insertDesignFile]);
@@ -22810,7 +22879,7 @@ export function LayerlingEditor({
       sketchFromProfile: async (profile, height) => canonicalizeShape(await cadShapeFromSketchProfile(profile, height)),
       svgAsSketch: async (mesh, profile) => {
         const closedBody = async (source: SketchProfile) => {
-          const body = await cadShapeFromSketchProfile(source, mesh.height).catch(() => null);
+          const body = await cadShapeFromSketchProfile(source, mesh.height).catch(error => { console.warn("SVG exact-body build failed", error); return null; });
           return body && svgSketchIsClosed(body) ? body : null;
         };
         let built = await closedBody(profile);
@@ -24346,6 +24415,8 @@ export function LayerlingEditor({
           </>
         ) : (
           <WorkplaneViewport
+          mechanismContext={(()=>{const owner=openGroups.findLast(level=>Boolean(level.original.sideDrive||level.original.planetary||level.original.axialCartridge));const selectedPart=owner&&openGroups.slice(openGroups.indexOf(owner)).some(level=>selectedIds.some(id=>level.childIds.includes(id)));return owner&&selectedPart?{name:displayShapeName(owner.original),busy:openGroupBusy,onReturn:()=>void returnToMechanismSettings()}:undefined;})()}
+          onInsertPlanetaryExample={insertPlanetaryExample}
           threadInsertPreview={threadInsertFaceCurrent && threadInsertTool?.face && threadInsertSizeSpec ? {
             origin:threadInsertTool.face.workplane.origin,
             normal:threadInsertTool.face.workplane.normal,

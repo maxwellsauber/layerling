@@ -17,6 +17,8 @@ import { TextChunks } from "@/lib/textChunks";
 
 export type ThreeMfExportMesh = {
   name: string;
+  /** Bodies with the same key form one arrangeable multipart object. */
+  assemblyGroup?: string;
   /** "#rrggbb"; anything else falls back to the default body colour. */
   color?: string;
   /** A colour per face, for a body whose parts keep their own colours (#153); wins over `color`. */
@@ -195,6 +197,30 @@ ${colorGroups}`);
 
   if (items.length === 0) {
     throw new Error("3MF export needs at least one body with triangles");
+  }
+
+  // Explicit groups keep print-in-place clearances while accessories remain
+  // independent build items. All coordinates stay in the original file frame.
+  if (!metadata.assembly) {
+    const groups = new Map<string, number[]>();
+    bodies.forEach(({mesh}, index) => {
+      if (mesh.assemblyGroup) {
+        const ids = groups.get(mesh.assemblyGroup) ?? [];
+        ids.push(index + 2); groups.set(mesh.assemblyGroup, ids);
+      }
+    });
+    let groupId = bodies.length + 2 + colors.length;
+    const emitted = new Set<string>();
+    const groupedItems: string[] = [];
+    bodies.forEach(({mesh}, index) => {
+      if (!mesh.assemblyGroup) { groupedItems.push(items[index]); return; }
+      if (emitted.has(mesh.assemblyGroup)) return;
+      emitted.add(mesh.assemblyGroup);
+      const id = groupId++;
+      model.write(`<object id="${id}" type="model" name="${escapeXml(mesh.assemblyGroup)}"><components>${groups.get(mesh.assemblyGroup)!.map(child => `<component objectid="${child}"/>`).join("")}</components></object>`);
+      groupedItems.push(`  <item objectid="${id}"/>`);
+    });
+    items.splice(0, items.length, ...groupedItems);
   }
 
   if (metadata.assembly) {

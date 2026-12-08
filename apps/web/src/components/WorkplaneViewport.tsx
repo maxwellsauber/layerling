@@ -1,4 +1,5 @@
 "use client";
+import {stepPlanetaryPreviews} from "@/lib/planetary/motionPreview";
 import { independentPositionPatch } from '@/lib/objectRelationships';
 import {ProjectVariablesContext} from "@/components/workplane/ProjectVariablesContext";
 import { pressedKey } from "@/lib/keyPressed";
@@ -172,6 +173,8 @@ const ROTATION_PROTRACTOR_OUTER_RADIUS = 94;
 const MODIFIER_EDGE_PICK_RADIUS_PX = 14;
 
 type WorkplaneViewportProps = {
+  mechanismContext?: {name:string;busy:boolean;onReturn:()=>void};
+  onInsertPlanetaryExample?: (bytes:Uint8Array)=>Promise<void>;
   shapes: WorkplaneShape[];
   selectedIds: string[];
   alignMode: boolean;
@@ -1907,6 +1910,8 @@ function mateFacePickKey(pick: LayFlatPick) {
 }
 
 export function WorkplaneViewport({
+  mechanismContext,
+  onInsertPlanetaryExample,
   shapes,
   selectedIds,
   alignMode,
@@ -4256,6 +4261,7 @@ export function WorkplaneViewport({
     const animate = () => {
       state.animationId = window.requestAnimationFrame(animate);
       const now = performance.now();
+      if(stepPlanetaryPreviews(state.shapeRecords.values(),(now-lastFrameAt)/1000,now))state.needsRender=true;
       const turning = stepCameraTurn(state, now);
       state.controls.dampingFactor = timedCameraDamping(now - lastFrameAt);
       lastFrameAt = now;
@@ -11138,8 +11144,10 @@ export function WorkplaneViewport({
       {selectedShape && !splitActive && !modifierActive && !tapeMode && !tapeDeleteMode && !tapeMoveMode ? (
         <TagSideViewContext.Provider value={showTagSide}>
         <ShapeInspector
+          mechanismContext={mechanismContext}
           sketchSources={shapes}
           onSelectSketchSource={id=>onSelectShape(id)}
+          onInsertPlanetaryExample={onInsertPlanetaryExample}
           shape={shapeWithParametricSource(selectedShape)}
           snap={snap}
           snapOpen={snapOpen}

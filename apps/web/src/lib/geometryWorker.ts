@@ -746,3 +746,38 @@ export function shadowboxOffThread(state:import('@/lib/shadowbox/model').Shadowb
   signal?.throwIfAborted();return buildShadowbox(state,parentId,await getManifoldRuntime());
  },()=>{throw Error('Shadowbox generation timed out. Simplify the outline.');},signal);
 }
+
+/** Planetary generation shares the worker transport and stale-request cancellation. */
+export function planetaryOffThread(state:import("@/lib/planetary/model").PlanetaryState,parentId:string,signal?:AbortSignal):Promise<WorkplaneShape>{
+ return runGeometryTask("planetary",{state,parentId},async()=>{const {buildPlanetary}=await import("@/lib/planetary/geometry");signal?.throwIfAborted();const {getManifoldRuntime}=await import("@/lib/editorMeshCore");return buildPlanetary(state,parentId,await getManifoldRuntime());},()=>{throw Error("Planetary generation timed out. Reduce overall diameter.");},signal);
+}
+
+export function planetaryCheckOffThread(shape:WorkplaneShape,options?:import("@/lib/planetary/analysis").PlanetaryMotionCheckOptions):Promise<ReturnType<typeof import("@/lib/planetary/analysis").inspectPlanetaryMotion>>{
+ return runGeometryTask("planetaryCheck",{shape,options},async()=>{const {inspectPlanetaryMotion}=await import("@/lib/planetary/analysis");const {getManifoldRuntime}=await import("@/lib/editorMeshCore");if(shape.sideDrive){const {inspectSideDrive}=await import("@/lib/planetary/sideDriveAnalysis");return inspectSideDrive(shape,await getManifoldRuntime());}return inspectPlanetaryMotion(shape,await getManifoldRuntime(),16,options);},()=>{throw Error("Motion inspection timed out. Simplify the artwork.");});
+}
+
+export function planetaryAxialCheckOffThread(shape:WorkplaneShape):Promise<ReturnType<typeof import("@/lib/planetary/analysis").inspectPlanetaryAxial>>{
+ return runGeometryTask("planetaryAxialCheck",shape,async()=>{const {inspectPlanetaryAxial}=await import("@/lib/planetary/analysis");const {getManifoldRuntime}=await import("@/lib/editorMeshCore");return inspectPlanetaryAxial(shape,await getManifoldRuntime());},()=>{throw Error("Axial inspection timed out. Simplify the artwork.");});
+}
+
+export function planetaryCalibrationOffThread(state:import("@/lib/planetary/model").PlanetaryState,parameter:import("@/lib/planetary/calibration").CalibrationParameter,from:number,to:number,step:number,output:"archive"|"project"="archive"):Promise<Uint8Array>{
+ return runGeometryTask("planetaryCalibration",{state,parameter,from,to,step,output},async()=>{const {planetaryCalibrationArchive,planetaryCalibrationProject}=await import("@/lib/planetary/calibration");return (output==="project"?planetaryCalibrationProject:planetaryCalibrationArchive)(state,parameter,from,to,step);},()=>{throw Error("Calibration generation timed out. Reduce the number of coupons.");});
+}
+
+export function planetaryExampleOffThread(example:import("@/lib/planetary/examples").PlanetaryExample,state?:import("@/lib/planetary/model").PlanetaryState,driveState?:import("@/lib/planetary/sideDriveModel").SideDriveState,cartridgeGap?:number):Promise<Uint8Array>{
+ return runGeometryTask("planetaryExample",{example,state,driveState,cartridgeGap},async()=>{const {planetaryExampleProject}=await import("@/lib/planetary/examples");return planetaryExampleProject(example,undefined,state,driveState,cartridgeGap);},()=>{throw Error("Example generation timed out.");});
+}
+
+export function sideDriveOffThread(state:import("@/lib/planetary/sideDriveModel").SideDriveState,parentId:string):Promise<WorkplaneShape>{
+ return runGeometryTask("sideDrive",{state,parentId},async()=>{const {buildSideDrive}=await import("@/lib/planetary/sideDrive"),{getManifoldRuntime}=await import("@/lib/editorMeshCore");return buildSideDrive(state,await getManifoldRuntime(),parentId);},()=>{throw Error("Side-drive generation timed out. Reduce the mechanism size.");});
+}
+
+export function axialCartridgePacketOffThread(state:import("@/lib/planetary/model").PlanetaryState,gap:number):Promise<Uint8Array>{
+ return runGeometryTask("axialCartridgePacket",{state,gap},async()=>{const {axialCartridgePacket}=await import("@/lib/planetary/axialCartridge"),{getManifoldRuntime}=await import("@/lib/editorMeshCore");return axialCartridgePacket(state,await getManifoldRuntime(),gap);},()=>{throw Error("Axial cartridge generation timed out.");});
+}
+
+export function axialCartridgeOffThread(state:import("@/lib/planetary/axialCartridgeModel").AxialCartridgeState,id:string):Promise<WorkplaneShape>{
+ return runGeometryTask("axialCartridge",{state,id},async()=>{const {buildAxialCartridgeShape}=await import("@/lib/planetary/axialCartridge"),{getManifoldRuntime}=await import("@/lib/editorMeshCore"),{loadTextFonts}=await import("@/lib/textFonts");await loadTextFonts();return buildAxialCartridgeShape(state,await getManifoldRuntime(),id);},()=>{throw Error("Axial cartridge generation timed out.");});
+}
+
+export function camLibraryOffThread():Promise<WorkplaneShape[]>{return runGeometryTask('camLibrary',{},async()=>{const {buildCamLibrary}=await import('@/lib/planetary/camLibrary'),{getManifoldRuntime}=await import('@/lib/editorMeshCore');return buildCamLibrary(await getManifoldRuntime());},()=>{throw Error('Cam library generation timed out.');});}

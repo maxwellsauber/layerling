@@ -858,7 +858,7 @@ type SketchConstraintGeometry =
   | { kind: "midpoint"; a: string; b: string; c: string; frameX?: undefined }
   | { kind: "point-on-line"; a: string; b: string; c: string; frameX?: undefined }
   // a/b are the first reflected pair; an optional second pair defines segment symmetry.
-  | { kind: "symmetry"; a: string; b: string; axis: [string, string]; pair?: [string, string]; frameX?: undefined }
+  | { kind: "symmetry"; a: string; b: string; axis: [string, string]; pair?: [string, string]; handles?: ["handleIn" | "handleOut", "handleIn" | "handleOut"][]; frameX?: undefined }
   | { kind: "concentric"; a: string; b: string; circles: [string[], string[]]; radialGap?: number; frameX?: undefined }
   | { kind: "circle-diameter" | "circle-center-distance"; a: string; b: string; outline: string[]; value: number; frameX?: undefined }
   | { kind: "outline-line-distance"; a: string; b: string; outline: string[]; side: 1 | -1; value: number; frameX?: undefined }
@@ -1228,6 +1228,15 @@ export type LoftMiddleSection = {
 export type GroupResizeMode = "stretch" | "keepParts";
 
 export type WorkplaneShape = {
+  planetaryAxis?: [number,number];
+  axialCartridge?: import("@/lib/planetary/axialCartridgeModel").AxialCartridgeState;
+  axialCartridgeRole?: import("@/lib/planetary/axialCartridgeModel").AxialCartridgeRole;
+  sideDrive?: import("@/lib/planetary/sideDriveModel").SideDriveState;
+  sideDriveAxis?: [number,number];
+  sideDriveRole?: import("@/lib/planetary/sideDrive").SideDriveRole;
+  sideDriveAttachmentKey?: string;
+  sideDriveContactTrack?: boolean;
+  planetary?: import("@/lib/planetary/model").PlanetaryState;
   /** Nonmanufacturing geographic vectors in this body’s local X/Y-up/Z frame; drawn by the normal viewport. */
   terrainVectors?: { color: string; segments: number[] }[];
   /** Geographic source data and manufacturing parameters, independent from generated children. */

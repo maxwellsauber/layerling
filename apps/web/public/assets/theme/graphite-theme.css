@@ -10126,6 +10126,39 @@ html[data-theme="dark"]:where([data-palette="graphite"]) .finish-hint {
   color: #909090;
 }
 
+:where(html[data-theme="dark"][data-palette="graphite"]) :is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) {
+  --accent: var(--primary);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) :is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) button:focus-visible {
+  outline: 2px solid var(--primary);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) :is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-note {
+  color: inherit;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .mechanism-fields {
+  border: 0;
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .mechanism-owner-context {
+  border-bottom: 1px solid var(--border-strong);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .mechanism-notice,
+:where(html[data-theme="dark"][data-palette="graphite"]) .planetary-scale-notice {
+  border: 1px solid var(--border-strong);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .axial-cartridge-controls [aria-pressed=true] {
+  outline: 1px solid var(--primary);
+}
+
+:where(html[data-theme="dark"][data-palette="graphite"]) .mechanism-print-settings {
+  border-top: 1px solid var(--border);
+}
+
 :where(html[data-theme="dark"][data-palette="graphite"]) .dashboard-welcome-hide {
   color: #717171;
   background: transparent;

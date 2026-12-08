@@ -243,9 +243,14 @@ export function validSketchConstraints(profile: SketchProfile): SketchConstraint
   const hasLine = (a: string, b: string) => profile.segments.some((segment) =>
     (segment.kind ?? "line") === "line" && sameSketchEndpoints(a, b, segment.startId, segment.endId));
   return (profile.constraints ?? []).filter((rule) => {
-    if (!ids.has(rule.a) || !ids.has(rule.b) || rule.a === rule.b) return false;
+    if (!ids.has(rule.a) || !ids.has(rule.b) || rule.a === rule.b && !(rule.kind==="symmetry"&&rule.handles?.length)) return false;
     if (rule.kind === "symmetry") {
       const refs = [...rule.axis, rule.a, rule.b, ...(rule.pair ?? [])];
+      if(rule.handles){
+        if(rule.pair||!rule.handles.length||rule.handles.length>2||rule.axis[0]===rule.axis[1])return false;
+        const a=profile.points.find(p=>p.id===rule.a)!,b=profile.points.find(p=>p.id===rule.b)!;
+        return refs.every(id=>ids.has(id))&&hasLine(...rule.axis)&&rule.handles.every(([x,y])=>["handleIn","handleOut"].includes(x)&&["handleIn","handleOut"].includes(y)&&Boolean(a[x]&&b[y]));
+      }
       return refs.every((id) => ids.has(id)) && new Set(refs).size === refs.length && hasLine(...rule.axis) &&
         (!rule.pair || (hasLine(rule.a, rule.pair[0]) && hasLine(rule.b, rule.pair[1])));
     }
@@ -279,7 +284,7 @@ export function validSketchConstraints(profile: SketchProfile): SketchConstraint
   });
 }
 
-function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySet<string> = new Set(), holdReferences = true): SolveResult {
+function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySet<string> = new Set(), holdReferences = true, previous?:SketchProfile): SolveResult {
   const constraints = validSketchConstraints(profile);
   if (!constraints.length) {
     return { ok: true, profile: profile.constraints?.length ? { ...profile, constraints: [] } : profile };
@@ -292,11 +297,27 @@ function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySe
   if (holdReferences && !preferred.size) {
     for (const rule of constraints) if (!("c" in rule) && !("outline" in rule) && rule.kind !== "concentric" && rule.kind !== "symmetry") preferred.add(rule.a);
   }
+  // Handles are transient solver DOFs owned by real sketch points. Only slot
+  // correspondence is persisted; helper IDs never enter the saved profile.
+  type Slot="handleIn"|"handleOut";
+  const handleOwners=new Map<string,{owner:SketchPoint;slot:Slot}>(),handlePoints=new Map<string,SketchPoint>();
+  const before=new Map(previous?.points.map(p=>[p.id,p]));
+  for(const rule of constraints)if(rule.kind==="symmetry")for(const slots of rule.handles??[])for(const [id,slot]of [[rule.a,slots[0]],[rule.b,slots[1]]] as [string,Slot][]){
+    const key=JSON.stringify([id,slot]);if(handlePoints.has(key))continue;
+    const owner=working.get(id)!,handle=owner[slot]!;
+    let virtualId=`@symmetry-handle:${key}`;while(working.has(virtualId))virtualId+='@';
+    const point={id:virtualId,x:handle.x,z:handle.z,locked:owner.locked};
+    working.set(virtualId,point);handlePoints.set(key,point);handleOwners.set(virtualId,{owner,slot});
+    const old=before.get(id)?.[slot],shared=constraints.some(r=>r.kind==="symmetry"&&r.a===id&&r.b===id&&r.handles?.length);
+    if(movedIds.has(id)&&(old?Math.hypot(handle.x-old.x,handle.z-old.z)>1e-9:!shared))preferred.add(virtualId);
+  }
   const strength = (point: SketchPoint) => point.locked || preferred.has(point.id) ? 0 : 1;
   const move = (point: SketchPoint, dx: number, dz: number) => {
     if (!dx && !dz) return;
     point.x += dx;
     point.z += dz;
+    const virtual=handleOwners.get(point.id);
+    if(virtual){virtual.owner[virtual.slot]={x:point.x,z:point.z};return;}
     // Bezier handles are absolute, not offsets.
     if (point.handleIn) point.handleIn = { x: point.handleIn.x + dx, z: point.handleIn.z + dz };
     if (point.handleOut) point.handleOut = { x: point.handleOut.x + dx, z: point.handleOut.z + dz };
@@ -420,8 +441,16 @@ function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySe
       ] },
     ];
   };
-  const symmetryPairs = (rule: Extract<SketchConstraint, { kind: "symmetry" }>) =>
-    [[rule.a, rule.b], ...(rule.pair ? [rule.pair] : [])].map(([p, q]) => [working.get(p)!, working.get(q)!]);
+  const symmetryPairs = (rule: Extract<SketchConstraint, { kind: "symmetry" }>) => {
+    const pairs=[[rule.a, rule.b], ...(rule.pair ? [rule.pair] : [])].map(([p,q])=>[working.get(p)!,working.get(q)!]);
+    for(const [a,b]of rule.handles??[]){
+      const pair=([ [rule.a,a], [rule.b,b] ] as [string,Slot][]).map(([id,slot])=>{
+        const point=handlePoints.get(JSON.stringify([id,slot]))!,value=working.get(id)![slot]!;
+        point.x=value.x;point.z=value.z;return point;
+      });pairs.push(pair);
+    }
+    return pairs;
+  };
 
   const outlineSegments = new Map(constraints.flatMap((rule) => "outline" in rule
     ? [[rule.id, sketchOutlineSegments(profile, rule.outline)!] as const] : []));
@@ -519,7 +548,7 @@ function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySe
         for (const [p, q] of symmetryPairs(rule)) {
           // Prefer the unheld counterpart on the first pass; an ordinary drag should
           // keep an otherwise established axis steady. Later passes can use all free DOF.
-          const draggedPair = movedIds.has(p.id) || movedIds.has(q.id);
+          const draggedPair = movedIds.has(p.id) || movedIds.has(q.id) || preferred.has(p.id) || preferred.has(q.id);
           const axisMoved = rule.axis.some((id) => movedIds.has(id));
           if (pass === 0 && !axisMoved && (!movedIds.size || draggedPair)) {
             const from = strength(q) ? p : q;
@@ -671,7 +700,7 @@ function applyBaseSketchConstraints(profile: SketchProfile, movedIds: ReadonlySe
   }
   // Default reference anchors are conveniences, not persisted constraints. When they
   // block a solvable edit, retry without them; explicit locks and drag targets remain fixed.
-  if (holdReferences && !movedIds.size && preferred.size) return applyBaseSketchConstraints(profile, movedIds, false);
+  if (holdReferences && !movedIds.size && preferred.size) return applyBaseSketchConstraints(profile, movedIds, false, previous);
   const unsatisfied = constraints.filter((rule) => !satisfied(rule));
   const conflicting = new Set<SketchConstraint>();
   for (const rule of unsatisfied) {
@@ -720,6 +749,7 @@ export function withSketchConstraint(profile: SketchProfile, rule: SketchConstra
     if ((rule.kind === "midpoint" || rule.kind === "point-on-line") && (existing.kind === "midpoint" || existing.kind === "point-on-line"))
       return existing.c === rule.c && sameSketchEndpoints(existing.a, existing.b, rule.a, rule.b);
     if (rule.kind === "symmetry" && existing.kind === "symmetry") {
+      if(JSON.stringify(rule.handles)!==JSON.stringify(existing.handles))return false;
       if (!sameSketchEndpoints(...rule.axis, ...existing.axis) || Boolean(rule.pair) !== Boolean(existing.pair)) return false;
       const pairs = (r: typeof rule) => [[r.a, r.b], ...(r.pair ? [r.pair] : [])];
       return pairs(rule).every(([a, b]) => pairs(existing).some(([c, d]) => sameSketchEndpoints(a, b, c, d)));
@@ -741,12 +771,12 @@ export function withSketchConstraint(profile: SketchProfile, rule: SketchConstra
 }
 
 /** Derived paths update around the existing constraint solve in one atomic operation. */
-export function applySketchConstraints(profile: SketchProfile, movedIds: ReadonlySet<string> = new Set()): SolveResult {
+export function applySketchConstraints(profile: SketchProfile, movedIds: ReadonlySet<string> = new Set(), previous?:SketchProfile): SolveResult {
   const prepared = updateSketchOffsets(profile, movedIds);
   const failure = (offsetError: { message: string; pointIds: string[]; offsetId: string }): SolveResult =>
     ({ ok: false, profile, failure: { unsatisfied: [], conflicting: [], attempted: [], offsetError } });
   if (!prepared.ok) return failure(prepared);
-  const solved = applyBaseSketchConstraints(prepared.profile, movedIds);
+  const solved = applyBaseSketchConstraints(prepared.profile, movedIds, true, previous);
   if (!solved.ok) return { ...solved, profile };
   const updated = updateSketchOffsets(solved.profile);
   return updated.ok ? { ok: true, profile: updated.profile } : failure(updated);

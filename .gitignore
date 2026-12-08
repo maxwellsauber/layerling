@@ -123,3 +123,6 @@ apps/web/public/veiledning/
 
 # Built Romanian user guide.
 apps/web/public/ghid/
+
+# Resumable upstream-sync receipts, logs and local baseline cache
+/.upstream-sync/

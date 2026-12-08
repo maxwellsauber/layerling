@@ -20,6 +20,21 @@ function edgeUseCounts(position: { count: number; getX: (index: number) => numbe
 }
 
 describe("gear geometry", () => {
+  it("keeps ordinary bore limits and supports an explicitly validated larger bore", () => {
+    const options = { width: 32, depth: 32, height: 10, teeth: 33, centerHoleSize: 23, gearType: "herringbone" as const, gearProfile: "involute" as const };
+    const native = createGearGeometry(options);
+    const exact = createGearGeometry({ ...options, centerHoleMinimumWall: 2 });
+    const minRadius = (geometry: typeof native) => {
+      const p = geometry.getAttribute("position");
+      return Math.min(...Array.from({ length: p.count }, (_, i) => Math.hypot(p.getX(i), p.getZ(i))));
+    };
+    try {
+      expect(2 * minRadius(native)).toBeCloseTo(gearCenterHoleLimits(32, 32, undefined, options).max, 4);
+      expect(2 * minRadius(exact)).toBeCloseTo(23, 4);
+    } finally { native.dispose(); exact.dispose(); }
+    expect(() => createGearGeometry({ ...options, centerHoleSize: 28, centerHoleMinimumWall: 2 })).toThrow(/tooth-root wall/);
+    expect(() => createGearGeometry({ ...options, centerHoleMinimumWall: NaN })).toThrow(/tooth-root wall/);
+  });
   it.each<GearType>(["spur", "helical", "bevel"])("creates a closed %s gear with the requested bounds", (gearType) => {
     const geometry = createGearGeometry({
       width: 30,

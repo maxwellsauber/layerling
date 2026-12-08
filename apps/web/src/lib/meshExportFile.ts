@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { disposeBoundsTree } from "three-mesh-bvh";
-import { colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
+import { restoreGroupedChildren, colorSeparatedExportMeshes, exportBodiesWithLooseHoles, exportColorOrder, exportFaceColors, multicolorExportSolids, resolvedExportColor, unionOverlappingExportMeshes } from "@/lib/editorBooleans";
 import type { MeshData } from "@/lib/editorMeshCore";
 import { exportMeshesToObjBytes } from "@/lib/objExport";
 import { paintedExportFaceColors } from "@/lib/paintMesh";
@@ -33,8 +33,28 @@ export type MeshExportFile = {
  * (meshExportFileOffThread in lib/geometryWorker.ts): on the page it held the editor for seconds on a large design.
  */
 export async function meshExportFile(shapes: readonly WorkplaneShape[], format: MeshExportFormat, title: string): Promise<MeshExportFile> {
-  const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(shapes, { painted: format !== "stl" });
-  const joined = await (format === "stl" ? unionOverlappingExportMeshes(cutSolids, meshes, wasCut) : colorSeparatedExportMeshes(cutSolids, meshes, wasCut));
+  // A print-layout drive is a coordinated editor bundle, but its accessories
+  // must be independent slicer objects. Expand only these explicit mechanical
+  // layouts, before the existing loose-hole/color pipeline; never edit the scene.
+  const mechanicalGroups=new Map<string,string>();
+  const exportShapes=format==='3mf'?shapes.flatMap((shape,index)=>{
+    if(shape.axialCartridge?.layout==='print'&&!shape.hidden&&!shape.hole&&shape.groupedShapes?.length)return restoreGroupedChildren(shape);
+    if(!shape.sideDrive||shape.sideDrive.layout!=='print'||shape.hidden||shape.hole||!shape.groupedShapes?.length)return [shape];
+    return restoreGroupedChildren(shape).flatMap(part=>{
+      if(part.sideDriveRole!=='mechanism'||!part.groupedShapes?.length)return [part];
+      const bodies=restoreGroupedChildren(part);
+      for(const body of bodies)mechanicalGroups.set(body.id,`${shape.name}: planetary mechanism ${index+1}`);
+      return bodies;
+    });
+  }):shapes;
+  const { solids: cutSolids, meshes, cut: wasCut, holeCutsFailed } = await exportBodiesWithLooseHoles(exportShapes, { painted: format !== "stl" });
+  // Preserve each registered gear body. The general color-overlap pipeline may
+  // combine disconnected same-color bodies; that would erase component identity.
+  const ordinaryIndices=cutSolids.flatMap((shape,index)=>mechanicalGroups.has(shape.id)?[]:[index]);
+  const mechanicalIndices=cutSolids.flatMap((shape,index)=>mechanicalGroups.has(shape.id)?[index]:[]);
+  const ordinaryShapes=ordinaryIndices.map(i=>cutSolids[i]),ordinaryMeshes=ordinaryIndices.map(i=>meshes[i]),ordinaryCuts=ordinaryIndices.map(i=>wasCut[i]);
+  const ordinary=await (format==='stl'?unionOverlappingExportMeshes(ordinaryShapes,ordinaryMeshes,ordinaryCuts):colorSeparatedExportMeshes(ordinaryShapes,ordinaryMeshes,ordinaryCuts));
+  const joined={...ordinary,meshes:[...ordinary.meshes,...mechanicalIndices.map(i=>meshes[i])],quellen:[...ordinary.quellen.map(i=>ordinaryIndices[i]),...mechanicalIndices]};
   const partFaceColors = (mesh: MeshData, sourceIndex: number) => {
     const source = cutSolids[sourceIndex];
     const painted = paintedExportFaceColors(mesh, source);
@@ -56,7 +76,7 @@ export async function meshExportFile(shapes: readonly WorkplaneShape[], format: 
     const bodies = joined.meshes.map((mesh, index) => {
       const source = cutSolids[joined.quellen[index]];
       // A Multicolor group of parts in one colour goes in that colour, as it is shown, not in its own hidden one.
-      return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), faceColors: partFaceColors(mesh, joined.quellen[index]) };
+      return { ...mesh, name: source?.name || mesh.name, color: resolvedExportColor(source), assemblyGroup: source?mechanicalGroups.get(source.id):undefined, faceColors: partFaceColors(mesh, joined.quellen[index]) };
     });
     // The colours in the order the export window lists them: the slicer's filaments 1, 2, 3 ...
     bytes = await exportMeshesTo3mfAsync(bodies, { title, colorOrder: exportColorOrder(shapes) });

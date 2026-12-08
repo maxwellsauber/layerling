@@ -1088,6 +1088,14 @@ export function workplaneShapesEqual(a: WorkplaneShape, b: WorkplaneShape) {
     JSON.stringify(a.fan ?? null) === JSON.stringify(b.fan ?? null) &&
     a.terrainVectors === b.terrainVectors &&
     a.terrain === b.terrain &&
+    a.sideDrive === b.sideDrive &&
+    a.sideDriveRole === b.sideDriveRole &&
+    a.sideDriveAxis === b.sideDriveAxis &&
+    a.axialCartridge === b.axialCartridge &&
+    a.axialCartridgeRole === b.axialCartridgeRole &&
+    a.sideDrive === b.sideDrive &&
+    a.sideDriveRole === b.sideDriveRole &&
+    a.planetary === b.planetary &&
     a.shadowbox === b.shadowbox &&
     a.displayFrame === b.displayFrame &&
     JSON.stringify(a.foldingHandle ?? null) === JSON.stringify(b.foldingHandle ?? null) &&

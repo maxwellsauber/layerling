@@ -1,3 +1,6 @@
+import {validateAxialCartridge} from './planetary/axialCartridgeModel';
+import {validateSideDrive} from "./planetary/sideDriveModel";
+import {validatePlanetary} from "@/lib/planetary/model";
 import { validateShadowbox } from "@/lib/shadowbox/model";
 import { validateDisplayFrame, compactDisplayFrameState } from "@/lib/displayFrame/model";
 import { validateTerrain } from "@/lib/terrain/model";
@@ -156,6 +159,8 @@ export type LylShapeNodeV1 = {
   groupedShapeNodeIds?: string[];
   /** Parametric frame source objects use normal mesh/sketch asset serialization. */
   displayFrameContentNodeIds?: string[];
+  planetarySourceNodeIds?: string[];
+  sideDriveSourceNodeIds?: string[];
   edgeTreatmentHistory?: Array<{
     id: string;
     createdAt: number;
@@ -956,6 +961,8 @@ async function serializeShapeNode(
   const {
     importedMesh,
     displayFrame,
+    planetary,
+    sideDrive,
     groupedShapes,
     edgeTreatmentHistory,
     cadBrep,
@@ -965,6 +972,24 @@ async function serializeShapeNode(
     ...baseDefinition
   } = canonicalizeShape(shape);
   const definition: Record<string, unknown> = await withSettingPicturesStored({ ...baseDefinition } as Record<string, unknown>, builder);
+  const sideDriveSourceNodeIds:string[]=[];
+  if(sideDrive){
+    const artwork=[];
+    for(const [index,a]of (sideDrive.artwork??[]).entries()){
+      sideDriveSourceNodeIds.push(await serializeShapeNode(a.source,`${nodeId}/side-drive-source/${index}`,nodes,builder,sourceAssetsByArchiveId));
+      const {importedMesh,...descriptor}=a.source;void importedMesh;artwork.push({...a,source:descriptor});
+    }
+    definition.sideDrive={...sideDrive,...(sideDrive.artwork?{artwork}:{})};
+  }
+  const planetarySourceNodeIds:string[]=[];
+  if(planetary){
+    const attachments=[];
+    for(const [index,a]of (planetary.attachments??[]).entries()){
+      planetarySourceNodeIds.push(await serializeShapeNode(a.source,`${nodeId}/planetary-source/${index}`,nodes,builder,sourceAssetsByArchiveId));
+      const {importedMesh,...descriptor}=a.source;void importedMesh;attachments.push({...a,source:descriptor});
+    }
+    definition.planetary={...planetary,...(planetary.attachments?{attachments}:{})};
+  }
   const displayFrameContentNodeIds:string[]=[];
   if(displayFrame){
     const compact=compactDisplayFrameState(displayFrame);
@@ -1081,6 +1106,8 @@ async function serializeShapeNode(
     ...(importedReference ? { importedMesh: importedReference } : {}),
     ...(groupedShapeNodeIds.length ? { groupedShapeNodeIds } : {}),
     ...(displayFrame ? { displayFrameContentNodeIds } : {}),
+    ...(planetary?.attachments?.length?{planetarySourceNodeIds}:{}),
+    ...(sideDrive?.artwork?.length?{sideDriveSourceNodeIds}:{}),
     ...(serializedEdgeHistory.length ? { edgeTreatmentHistory: serializedEdgeHistory } : {}),
     ...(cadBrepAssetId ? { cadBrepAssetId } : {}),
     ...(cadDisplayEdgesAssetId ? { cadDisplayEdgesAssetId } : {}),
@@ -1646,7 +1673,7 @@ function validateSketchProfile(value: unknown, label: string) {
       if (!noDimension.has(kind) && !withDimension.has(kind) && !betweenLines.has(kind)) throw new Error(`${ruleLabel}.kind is not supported`);
       const a = stringValue(rule.a, `${ruleLabel}.a`);
       const b = stringValue(rule.b, `${ruleLabel}.b`);
-      if (!pointIds.has(a) || !pointIds.has(b) || a === b) throw new Error(`${ruleLabel} references invalid points`);
+      if (!pointIds.has(a) || !pointIds.has(b) || a === b && !(kind==="symmetry"&&rule.handles!==undefined)) throw new Error(`${ruleLabel} references invalid points`);
       if (kind === "concentric") {
         if (rule.radialGap !== undefined) finiteNumber(rule.radialGap, `${ruleLabel}.radialGap`);
         const circles = rule.circles;
@@ -1673,11 +1700,15 @@ function validateSketchProfile(value: unknown, label: string) {
         throw new Error(`${ruleLabel} requires an existing straight reference line`);
       if (kind === "symmetry") {
         const pair = rule.pair;
+        if(rule.handles!==undefined){
+          const points=(profile as unknown as SketchProfile).points,pa=points.find(p=>p.id===a)!,pb=points.find(p=>p.id===b)!;
+          if(pair!==undefined||!Array.isArray(rule.handles)||!rule.handles.length||rule.handles.length>2||rule.handles.some(slots=>!Array.isArray(slots)||slots.length!==2||slots.some(slot=>slot!=="handleIn"&&slot!=="handleOut")||!pa[slots[0] as "handleIn"|"handleOut"]||!pb[slots[1] as "handleIn"|"handleOut"]))throw Error(`${ruleLabel} has invalid symmetry handles`);
+        }
         if (!Array.isArray(rule.axis) || rule.axis.length !== 2 || rule.axis.some((id) => typeof id !== "string" || !pointIds.has(id)) ||
           (pair !== undefined && (!Array.isArray(pair) || pair.length !== 2 || pair.some((id) => typeof id !== "string" || !pointIds.has(id)))))
           throw new Error(`${ruleLabel} has invalid symmetry references`);
         const refs = [a, b, ...rule.axis, ...(Array.isArray(pair) ? pair : [])];
-        if (new Set(refs).size !== refs.length) throw new Error(`${ruleLabel} has overlapping symmetry references`);
+        if (rule.handles===undefined&&new Set(refs).size !== refs.length || rule.axis[0]===rule.axis[1]) throw new Error(`${ruleLabel} has overlapping symmetry references`);
         if (!referenceLine(rule.axis[0] as string, rule.axis[1] as string) ||
           (Array.isArray(pair) && (!referenceLine(a, pair[0] as string) || !referenceLine(b, pair[1] as string))))
           throw new Error(`${ruleLabel} requires existing straight symmetry lines`);
@@ -1794,6 +1825,14 @@ function validateShapeDefinition(definition: Record<string, unknown>, label: str
     if(count>6_000_000)throw new Error("Geographic preview has too many segments");
   }
   if(definition.terrain!==undefined)validateTerrain(definition.terrain);
+  if(definition.axialCartridge!==undefined)validateAxialCartridge(definition.axialCartridge as import("./planetary/axialCartridgeModel").AxialCartridgeState);
+  if(definition.axialCartridgeRole!==undefined&&!(["housing","lid","sun","planet","bolt","label","carrier","planet-cap","input-knob","input-cap","crank-grip","grip-cap","stage","stage-bolt","display-frame","artwork","artwork-screw","motion-slider","motion-rod","motion-cap","guide","guide-bolt","drive-wheel","wheel-bolt","drive-pinion","drive-support","drive-bolt","drive-cap","drive-idler","idler-cap","input-spacer"] as unknown[]).includes(definition.axialCartridgeRole))throw Error("Invalid axial cartridge part role");
+  if(definition.sideDriveContactTrack!==undefined&&typeof definition.sideDriveContactTrack!=='boolean')throw Error('Invalid clicker tooth track marker');
+  if(definition.sideDriveAttachmentKey!==undefined&&(typeof definition.sideDriveAttachmentKey!=='string'||definition.sideDriveAttachmentKey.length>1024))throw Error('Invalid side drive artwork component key');
+  if(definition.sideDrive!==undefined)validateSideDrive(definition.sideDrive as import("./planetary/sideDriveModel").SideDriveState,true);
+  if(definition.sideDriveAxis!==undefined&&(!Array.isArray(definition.sideDriveAxis)||definition.sideDriveAxis.length!==2||!definition.sideDriveAxis.every((n:unknown)=>typeof n==="number"&&Number.isFinite(n))))throw Error("Invalid side drive axis");
+  if(definition.planetaryAxis!==undefined&&(!Array.isArray(definition.planetaryAxis)||definition.planetaryAxis.length!==2||definition.planetaryAxis.some(v=>typeof v!=="number"||!Number.isFinite(v)||Math.abs(v)>100000)))throw Error("Invalid planetary mechanical axis");
+  if(definition.planetary!==undefined)validatePlanetary(definition.planetary as import("@/lib/planetary/model").PlanetaryState,true);
   if(definition.shadowbox!==undefined)validateShadowbox(definition.shadowbox as import("@/lib/shadowbox/model").ShadowboxState);
   if(definition.displayFrame!==undefined)validateDisplayFrame(definition.displayFrame as import("@/lib/displayFrame/model").DisplayFrameState);
   if(definition.positionRelationships!==undefined)validatePositionRelationships(definition.positionRelationships);
@@ -2715,6 +2754,14 @@ async function validateDocumentAndAssets(raw: unknown, files: ArchiveFiles) {
         primaryObjectIds.add(node.objectId);
       }
       (node.groupedShapeNodeIds ?? []).forEach((child) => walk(child, primary));
+      if(node.sideDriveSourceNodeIds!==undefined){
+        const refs=stringArray(node.sideDriveSourceNodeIds,`node '${nodeId}'.sideDriveSourceNodeIds`),state=node.definition.sideDrive as WorkplaneShape['sideDrive'];
+        if(!state?.artwork||refs.length!==state.artwork.length||refs.length>24)throw Error('Invalid side drive source references');refs.forEach(child=>walk(child,false));
+      }else if((node.definition.sideDrive as WorkplaneShape['sideDrive'])?.artwork?.some(a=>!a.source.importedMesh))throw Error('Missing side drive source references');
+      if(node.planetarySourceNodeIds!==undefined){
+        const refs=stringArray(node.planetarySourceNodeIds,`node '${nodeId}'.planetarySourceNodeIds`),state=node.definition.planetary as WorkplaneShape['planetary'];
+        if(!state?.attachments||refs.length!==state.attachments.length||refs.length>24)throw Error('Invalid planetary source references');refs.forEach(child=>walk(child,false));
+      }else if((node.definition.planetary as WorkplaneShape['planetary'])?.attachments?.some(a=>!a.source.importedMesh))throw Error('Missing planetary source references');
       if(node.displayFrameContentNodeIds!==undefined){
         const refs=stringArray(node.displayFrameContentNodeIds,`node '${nodeId}'.displayFrameContentNodeIds`);
         const frame=node.definition.displayFrame as WorkplaneShape['displayFrame'];
@@ -2995,6 +3042,18 @@ async function restoreShapeFromNode(
     }));
   }
 
+  if(node.sideDriveSourceNodeIds!==undefined){
+    const sources=await Promise.all(node.sideDriveSourceNodeIds.map(childId=>restoreShapeFromNode(childId,nodeById,assetById,files,runtimeAssetByArchiveId,sourceMeshCache,derivedMeshCache,displayEdgeCache,sourceImporter,new Set(restoring))));
+    const state=definition.sideDrive as NonNullable<WorkplaneShape['sideDrive']>;
+    definition.sideDrive={...state,artwork:state.artwork!.map((a,i)=>({...a,source:sources[i]}))};
+    validateSideDrive(definition.sideDrive as NonNullable<WorkplaneShape['sideDrive']>);
+  }
+  if(node.planetarySourceNodeIds!==undefined){
+    const sources=await Promise.all(node.planetarySourceNodeIds.map(childId=>restoreShapeFromNode(childId,nodeById,assetById,files,runtimeAssetByArchiveId,sourceMeshCache,derivedMeshCache,displayEdgeCache,sourceImporter,new Set(restoring))));
+    const state=definition.planetary as NonNullable<WorkplaneShape['planetary']>;
+    definition.planetary={...state,attachments:state.attachments!.map((a,i)=>({...a,source:sources[i]}))};
+    validatePlanetary(definition.planetary as NonNullable<WorkplaneShape['planetary']>);
+  }
   if(node.displayFrameContentNodeIds!==undefined){
     const content=await Promise.all(node.displayFrameContentNodeIds.map(childId=>restoreShapeFromNode(childId,nodeById,assetById,files,runtimeAssetByArchiveId,sourceMeshCache,derivedMeshCache,displayEdgeCache,sourceImporter,new Set(restoring))));
     definition.displayFrame={...(definition.displayFrame as WorkplaneShape['displayFrame']),content};

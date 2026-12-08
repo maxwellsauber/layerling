@@ -21714,3 +21714,38 @@ html[data-theme="dark"] .finish-preset-swatch {
 html[data-theme="dark"] .finish-hint {
   color: #b9a68f;
 }
+
+/* Mechanism settings reuse the native inspector tabs, quick actions and footer. */
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls){--accent:var(--primary);}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) button:focus-visible{outline:2px solid var(--primary);outline-offset:2px;}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-fields>button{width:100%;min-height:32px;white-space:normal;padding:6px 10px;}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-actions>button{flex:1;min-width:0;white-space:normal;padding:6px 8px;}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) [role="status"]{font-size:11px;}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-note{font-size:11px;line-height:1.5;color:inherit;}
+.side-drive-controls:not(.side-drive-entry),.axial-cartridge-controls{padding:0;overflow:hidden;}
+.side-drive-controls.side-drive-entry{overflow:visible;flex:none;}
+.mechanism-scroll-body{flex:1;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:10px;overscroll-behavior:contain;scrollbar-width:thin;}
+.side-drive-entry .mechanism-scroll-body{overflow:visible;padding:0;flex:none;}
+.mechanism-page[hidden]{display:none;}
+.mechanism-tabs.terrain-tabs.shell-opening-options{grid-template-columns:repeat(5,minmax(0,1fr));}
+.mechanism-fields{display:contents;border:0;padding:0;margin:0;min-width:0;}
+/* Numbers stay compact; source names and option labels get the full row. */
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-field{grid-template-columns:minmax(0,1fr) minmax(76px,36%);}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-field:has(>select){grid-template-columns:minmax(0,1fr);gap:4px;}
+:is(.planetary-controls,.side-drive-controls,.axial-cartridge-controls) .terrain-field>select{height:auto;min-height:32px;}
+.mechanism-update-footer{flex:0 0 auto;}
+.mechanism-update-footer>button.primary{width:100%;min-height:36px;justify-content:center;}
+.mechanism-update-status{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px;margin-bottom:6px;}
+.mechanism-update-footer .mechanism-discard{display:inline-flex;align-items:center;gap:4px;min-height:26px;padding:3px 6px;font-size:11px;}
+.mechanism-entry-action{display:grid;gap:6px;margin-top:8px;}
+.mechanism-owner-context{padding:8px 10px;border-bottom:1px solid var(--border-strong);display:grid;gap:5px;flex:none;font-size:11px;}
+.mechanism-owner-context .edge-modifier-quick-actions{margin:0;}
+.mechanism-notice,.planetary-scale-notice{flex-shrink:0;padding:8px 10px;border:1px solid var(--border-strong);border-radius:6px;font-size:11px;line-height:1.5;}
+.planetary-scale-notice{display:block;margin:8px 10px;}
+.planetary-scale-notice button{width:100%;}
+/* Native active-choice treatment also applies to inspection view switches. */
+.axial-cartridge-controls [aria-pressed=true]{outline:1px solid var(--primary);outline-offset:-1px;}
+
+.mechanism-print-settings{display:grid;gap:6px;padding-top:8px;border-top:1px solid var(--border);}
+.mechanism-print-settings dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:0;}
+.mechanism-print-settings dd{margin:0;font-variant-numeric:tabular-nums;}

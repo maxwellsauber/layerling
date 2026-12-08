@@ -19,8 +19,8 @@ export function TerrainNumber({label,value,min,max,step=1,disabled=false,onChang
   const commit=()=>{const n=parseMeasurementInput(draft);if(draft.trim()&&Number.isFinite(n)){const v=Math.max(min,Math.min(max,n));onChange(v);setDraft(String(v));}else setDraft(String(value));};
   return <label className="terrain-field edge-modifier-field"><span>{label}{help?<TerrainHelp text={help} label={label}/>:null}</span><input type="text" inputMode="decimal" aria-label={label} min={min} max={max} step={step} value={draft} disabled={disabled} onChange={e=>setDraft(e.target.value)} onBlur={commit} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();e.currentTarget.blur();}}}/></label>;
 }
-export function TerrainSection({title,children,open=false,help}:{title:string;children:ReactNode;open?:boolean;help?:string}) {
-  return <details className="terrain-section" open={open}><summary>{title}{help?<TerrainHelp text={help} label={title}/>:null}</summary><div className="terrain-fields">{children}</div></details>;
+export function TerrainSection({title,children,open=false,help,name}:{title:string;children:ReactNode;open?:boolean;help?:string;name?:string}) {
+  return <details className="terrain-section" open={open} name={name}><summary>{title}{help?<TerrainHelp text={help} label={title}/>:null}</summary><div className="terrain-fields">{children}</div></details>;
 }
 /** Native file chooser, with the same compact button treatment as tool panels. */
 export function TerrainFileButton({label,inputLabel,accept,disabled,onFile}:{label:string;inputLabel:string;accept:string;disabled:boolean;onFile:(file:File)=>void}) {

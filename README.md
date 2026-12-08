@@ -434,6 +434,10 @@ One thing to remember when deploying: if you mirror the export with an option th
 
 Take this path if you want to change the code.
 
+For this fork, [project guidance](AGENTS.md) links the targeted
+[development map](docs/development-map.md) and [UI/UX guidelines](docs/ui-ux-guidelines.md).
+Consult only the relevant references; small changes do not require a new audit.
+
 ### What You Need
 
 - Node.js 22.18 or newer (the guide and font scripts load TypeScript files directly, which older versions cannot); 24 works too, the Docker image uses it

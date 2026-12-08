@@ -597,21 +597,24 @@ function planarRimCap(rim: number[], points: Vec3[], normal: Vec3): [number, num
  * on the edge that spans it, as a fan from that triangle's third corner. Null when a run has no such
  * triangle.
  */
-function withLeftOutPoints(corners: number[], count: number): number[] | null {
+export function withLeftOutPoints(corners: number[], count: number, holes: number[] = []): number[] | null {
+  const previous=new Uint32Array(count),following=new Uint32Array(count),ends=[0,...holes,count];
+  for(let r=0;r+1<ends.length;r++)for(let i=ends[r];i<ends[r+1];i++){previous[i]=i===ends[r]?ends[r+1]-1:i-1;following[i]=i+1===ends[r+1]?ends[r]:i+1;}
   const used = new Uint8Array(count);
   for (const corner of corners) used[corner] = 1;
   if (used.every(Boolean)) return corners;
   if (!used.some(Boolean)) return null;
+  for(let r=0;r+1<ends.length;r++)if(!used.slice(ends[r],ends[r+1]).some(Boolean))return null;
   const result = [...corners];
   for (let start = 0; start < count; start += 1) {
     // A run begins after a used point.
-    if (used[start] || !used[(start - 1 + count) % count]) continue;
-    const from = (start - 1 + count) % count;
+    if (used[start] || !used[previous[start]]) continue;
+    const from = previous[start];
     const run: number[] = [];
     let to = start;
     while (!used[to]) {
       run.push(to);
-      to = (to + 1) % count;
+      to = following[to];
     }
     let replaced = false;
     for (let corner = 0; corner < result.length && !replaced; corner += 3) {

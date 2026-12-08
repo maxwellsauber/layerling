@@ -61,3 +61,26 @@ describe("a mesh file made in one go", () => {
     expect(file).toMatchObject({ bodies: 0, triangles: 0 });
   });
 });
+
+it('keeps crank accessories arrangeable and the planetary mechanism registered through ordinary 3MF export',async()=>{
+ const {buildSideDrive}=await import('@/lib/planetary/sideDrive');const {defaultSideDrive}=await import('@/lib/planetary/sideDriveModel');
+ const runtime=await kernel.runtime as Awaited<ReturnType<typeof manifoldModule>>;
+ const shape=buildSideDrive({...defaultSideDrive(),layout:'print'},runtime,'main-export-drive'),before=JSON.stringify(shape);
+ const file=await meshExportFile([shape],'3mf','Cranky'),xml=strFromU8(unzipSync(file.bytes)['3D/3dmodel.model']);
+ const build=xml.match(/<build>([\s\S]*?)<\/build>/)![1];expect(build.match(/<item /g)).toHaveLength(13);
+ const groups=[...xml.matchAll(/<components>(.*?)<\/components>/g)];expect(groups).toHaveLength(1);expect(groups[0][1].match(/<component /g)).toHaveLength(8);
+ expect(JSON.stringify(shape)).toBe(before);expect(file.failed).toBe(0);
+},30_000);
+
+it('exports the native axial cartridge as independently arrangeable print objects',async()=>{
+ const {buildAxialCartridgeShape}=await import('@/lib/planetary/axialCartridge'),{defaultAxialCartridge}=await import('@/lib/planetary/axialCartridgeModel'),{loadTextFonts}=await import('@/lib/textFonts');await loadTextFonts();
+ const runtime=await kernel.runtime as Awaited<ReturnType<typeof manifoldModule>>,shape=buildAxialCartridgeShape({...defaultAxialCartridge(),layout:'print'},runtime,'toolbar-cartridge'),before=JSON.stringify(shape);
+ const result=await meshExportFile([shape],'3mf','Axial cartridge'),xml=strFromU8(unzipSync(result.bytes)['3D/3dmodel.model']);
+ expect(xml.match(/<item /g)).toHaveLength(13);expect(xml).not.toContain('<components>');expect(JSON.stringify(shape)).toBe(before);
+},30_000);
+
+it('keeps the removable clicker and its screws independently arrangeable in toolbar 3MF export',async()=>{
+ const {buildSideDrive}=await import('@/lib/planetary/sideDrive'),{defaultSideDrive}=await import('@/lib/planetary/sideDriveModel');
+ const runtime=await kernel.runtime as Awaited<ReturnType<typeof manifoldModule>>,shape=buildSideDrive({...defaultSideDrive(),layout:'print',clicker:{mode:'free',engagement:.2,wire:1.2}},runtime,'toolbar-clicker');
+ const result=await meshExportFile([shape],'3mf','Cranky clicker'),xml=strFromU8(unzipSync(result.bytes)['3D/3dmodel.model']);expect(xml.match(/<item /g)).toHaveLength(16);expect(result.failed).toBe(0);
+},30_000);

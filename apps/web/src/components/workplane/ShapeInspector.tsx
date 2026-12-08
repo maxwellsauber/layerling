@@ -1,4 +1,6 @@
 "use client";
+import {PLANETARY_PARAMETERS,planetaryParameterPatch} from "@/lib/planetary/model";
+import {PlanetaryInspectorBody} from "./PlanetaryControls";
 import {ShadowboxInspectorBody} from './ShadowboxControls';
 import type { ReactNode } from "react";
 import { DisplayFrameInspectorBody } from "./DisplayFrameControls";
@@ -5466,9 +5468,11 @@ function PartColorInput({ color, disabled, onCommit }: { color: string; disabled
 }
 
 export function ShapeInspector({
+  mechanismContext,
   shape,
   sketchSources,
   onSelectSketchSource,
+  onInsertPlanetaryExample,
   snap,
   snapOpen,
   workspace,
@@ -5527,9 +5531,11 @@ export function ShapeInspector({
   onBentTubeSegmentChange,
   onShapeDefaultsChange,
 }: {
+  mechanismContext?: {name:string;busy:boolean;onReturn:()=>void};
   shape: WorkplaneShape;
   sketchSources?: readonly WorkplaneShape[];
   onSelectSketchSource?: (id:string)=>void;
+  onInsertPlanetaryExample?: (bytes:Uint8Array)=>Promise<void>;
   snap: GridSize;
   snapOpen: boolean;
   workspace: WorkplaneWorkspaceSettings;
@@ -6056,7 +6062,7 @@ export function ShapeInspector({
     : [];
   const isSketchRevolve = shape.sketchOperation === "revolve" || Boolean(shape.sketchRevolve);
   // Docked at the right edge until its title bar is dragged; then it floats where it was dropped.
-  const movable = useMovablePanel<HTMLElement>((shape.terrain||shape.displayFrame||shape.shadowbox)?"layerling.editor.terrainPanelPosition":"layerling.editor.inspectorPosition",(shape.terrain||shape.displayFrame||shape.shadowbox)?TERRAIN_INSPECTOR_PANEL:INSPECTOR_PANEL);
+  const movable = useMovablePanel<HTMLElement>((shape.terrain||shape.displayFrame||shape.shadowbox||shape.planetary||shape.sideDrive||shape.axialCartridge)?"layerling.editor.terrainPanelPosition":"layerling.editor.inspectorPosition",(shape.terrain||shape.displayFrame||shape.shadowbox||shape.planetary||shape.sideDrive||shape.axialCartridge)?TERRAIN_INSPECTOR_PANEL:INSPECTOR_PANEL);
   const inspectorRef = movable.panelRef;
   const [propertiesOpen, setPropertiesOpen] = useInspectorCard("properties", true);
   const [textFillMoreOpen, setTextFillMoreOpen] = useState(false);
@@ -6134,9 +6140,9 @@ export function ShapeInspector({
   return (
     <ProjectVariablesContext.Provider value={{...variableContext,shape,allowPosition:!positionAtEdge}}>
     <SliderSnapContext.Provider value={snapGridStep(snap)}>
-    <InspectorFrame terrain={!!(shape.terrain||shape.displayFrame||shape.shadowbox)}
+    <InspectorFrame terrain={!!(shape.terrain||shape.displayFrame||shape.shadowbox||shape.planetary||shape.sideDrive||shape.axialCartridge)}
       panelRef={inspectorRef}
-      className={`${(shape.terrain||shape.displayFrame||shape.shadowbox) ? "terrain-inspector" : "shape-inspector"} ${isSketchRevolve ? "sketch-revolve-inspector" : ""} ${shape.kind === "gear" ? "gear-inspector" : ""} ${minimized ? "minimized" : ""} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
+      className={`${(shape.terrain||shape.displayFrame||shape.shadowbox||shape.planetary||shape.sideDrive||shape.axialCartridge) ? "terrain-inspector" : "shape-inspector"} ${isSketchRevolve ? "sketch-revolve-inspector" : ""} ${shape.kind === "gear" ? "gear-inspector" : ""} ${minimized ? "minimized" : ""} ${movable.moved ? "floating" : ""} ${movable.dragging ? "moving" : ""}`}
       style={movable.style}
       aria-label={t("inspector.settingsFor", { name: displayShapeName(shape) })}
       onPointerDown={(event) => event.stopPropagation()}
@@ -6198,6 +6204,8 @@ export function ShapeInspector({
 
       {!minimized ? (
         <>
+      {mechanismContext?<div className="mechanism-owner-context"><strong>Part of {mechanismContext.name}</strong><span>Gear and drive settings belong to the complete assembly.</span><div className="edge-modifier-quick-actions"><button type="button" disabled={mechanismContext.busy} onClick={mechanismContext.onReturn}>{mechanismContext.busy?'Finishing edits…':'Back to assembly settings'}</button></div></div>:null}
+      <PlanetaryInspectorBody key={shape.id} shape={shape} onUpdate={onUpdate} disabled={frozen} sources={sketchSources} onSelectSource={onSelectSketchSource} onInsertExample={onInsertPlanetaryExample}>
       <ShadowboxInspectorBody shape={shape} onUpdate={onUpdate} disabled={frozen} sketchSources={sketchSources}>
       <DisplayFrameInspectorBody shape={shape} onUpdate={onUpdate} disabled={frozen}>
       <TerrainInspectorBody key={`terrain-body-${shape.id}`} shape={shape} onUpdate={onUpdate} disabled={frozen}>
@@ -7123,6 +7131,7 @@ export function ShapeInspector({
       </TerrainInspectorBody>
       </DisplayFrameInspectorBody>
       </ShadowboxInspectorBody>
+      </PlanetaryInspectorBody>
       {!movable.moved ? (
         <div className="inspector-snap-dock">
           <SnapGridControl units={workspace.units} onUnitsChange={onUnitsChange} customGrids={workspace.customSnapGrids} snap={snap} snapOpen={snapOpen} onSnapChange={onSnapChange} onSnapOpenChange={onSnapOpenChange} objectSnap={workspace.objectSnap} onObjectSnapChange={onObjectSnapChange} />
@@ -11598,6 +11607,7 @@ export function SelectionInspector({
 
 export function projectParameterPatch(shape:WorkplaneShape,field:string,value:number,workspace:WorkplaneWorkspaceSettings):Partial<WorkplaneShape> {
  if(!supportsParameterField(shape,field)||!Number.isFinite(value))throw Error(t("variables.unsupported"));
+ if(shape.planetary&&field in PLANETARY_PARAMETERS)return planetaryParameterPatch(shape,field,value);
  if(shape.terrain&&field in TERRAIN_PARAMETERS)return terrainParameterPatch(shape,field,value);
  if(field.startsWith("position")){if(Math.abs(value)>POSITION_TYPED_LIMIT)throw Error(t("variables.positionRange"));return field==="positionX"?{x:value+plateOffsetOfShape(workspace,shape)}:field==="positionY"?{z:insideZ(value)+plateOffsetZOfShape(workspace,shape)}:{elevation:value-undersideOffset(shape)};}
  if(value<MIN_SHAPE_SIZE||value>1000000)throw Error(t("variables.dimensionRange"));
@@ -11608,6 +11618,7 @@ export function projectParameterPatch(shape:WorkplaneShape,field:string,value:nu
 }
 
 export function projectParameterValue(shape:WorkplaneShape,field:string,workspace:WorkplaneWorkspaceSettings){
+ if(shape.planetary&&field in PLANETARY_PARAMETERS)return parameterValue(shape,field);
  if(shape.terrain&&field in TERRAIN_PARAMETERS)return parameterValue(shape,field);
  if(field==="positionX")return shape.x-plateOffsetOfShape(workspace,shape);
  if(field==="positionY")return displayY(shape.z-plateOffsetZOfShape(workspace,shape));

@@ -227,3 +227,16 @@ it('combines registered terrain assemblies with upstream filament ordering',()=>
  const assembly=/<object id="(\d+)"[^>]*><components>/.exec(model)![1];
  expect(model).toContain(`<item objectid="${assembly}"/>`);
 });
+
+it('exports explicit mechanism groups beside independently arrangeable accessories',()=>{
+ const meshes=[{...cube('Sun','#ff0000'),assemblyGroup:'Mechanism'},cube('Base','#333333',10),{...cube('Ring','#ffff00',3),assemblyGroup:'Mechanism'},cube('Crank','#333333',20)];
+ const {model,names}=readPackage(exportMeshesTo3mf(meshes));
+ expect(model.match(/<build>([\s\S]*?)<\/build>/)![1].match(/<item /g)).toHaveLength(3);
+ const group=model.match(/<object id="(\d+)" type="model" name="Mechanism"><components>(.*?)<\/components><\/object>/)!;
+ expect(group).toBeTruthy();expect(group[2]).toBe('<component objectid="2"/><component objectid="4"/>');
+ expect(model).toContain(`<item objectid="${group[1]}"/>`);
+ expect(model).toContain('<item objectid="3"/>');expect(model).toContain('<item objectid="5"/>');
+ expect(new Set([...model.matchAll(/<(?:object|m:colorgroup|basematerials) id="(\d+)"/g)].map(m=>m[1])).size).toBe(9);
+ expect(names).toEqual(['3D/3dmodel.model','[Content_Types].xml','_rels/.rels']);
+ expect(model).not.toMatch(/hilbert|top_surface_pattern|enable_support/i);
+});

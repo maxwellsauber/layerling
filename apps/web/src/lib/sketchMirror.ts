@@ -214,6 +214,8 @@ export function mirrorSketchSelection(
   return {
     profile: next,
     pointIdMap,
+    reversedSegmentIds,
+    reversedPointIds,
     pointIds: next.points.filter((point) => !existingPointIds.has(point.id)).map((point) => point.id),
     segmentIds: firstNew < 0 ? [] : next.segments.slice(firstNew).map((segment) => segment.id),
   };

@@ -1,3 +1,5 @@
+import {buildPlanetary} from "@/lib/planetary/geometry";
+import type {PlanetaryState} from "@/lib/planetary/model";
 import { buildShadowbox } from "@/lib/shadowbox/geometry";
 import type { ShadowboxState } from "@/lib/shadowbox/model";
 /// <reference lib="webworker" />
@@ -50,7 +52,25 @@ self.onmessage = async (event: MessageEvent<GeometryWorkerRequest>) => {
     const received = new Map<unknown[], number>();
     const args = unpackValue(request.payload, request.buffers, [], received);
     let result: unknown;
-    if (request.task === "shadowbox") {
+    if(request.task==="axialCartridge"){
+      const {buildAxialCartridgeShape}=await import("@/lib/planetary/axialCartridge"),{loadTextFonts}=await import("@/lib/textFonts");await loadTextFonts();const p=args as {state:import("@/lib/planetary/axialCartridgeModel").AxialCartridgeState;id:string};result=buildAxialCartridgeShape(p.state,await getManifoldRuntime(),p.id);
+    }else if(request.task==="axialCartridgePacket"){
+      const {axialCartridgePacket}=await import("@/lib/planetary/axialCartridge");const p=args as {state:PlanetaryState;gap:number};result=await axialCartridgePacket(p.state,await getManifoldRuntime(),p.gap);
+    }else if(request.task==="camLibrary"){
+      const {buildCamLibrary}=await import("@/lib/planetary/camLibrary");result=buildCamLibrary(await getManifoldRuntime());
+    }else if(request.task==="sideDrive"){
+      const {buildSideDrive}=await import("@/lib/planetary/sideDrive");const p=args as {state:import("@/lib/planetary/sideDriveModel").SideDriveState;parentId:string};result=buildSideDrive(p.state,await getManifoldRuntime(),p.parentId);
+    }else if(request.task==="planetaryExample"){
+      const {planetaryExampleProject}=await import("@/lib/planetary/examples");const p=args as {example:import("@/lib/planetary/examples").PlanetaryExample;state?:PlanetaryState;driveState?:import("@/lib/planetary/sideDriveModel").SideDriveState;cartridgeGap?:number};result=await planetaryExampleProject(p.example,undefined,p.state,p.driveState,p.cartridgeGap);
+    }else if(request.task==="planetaryCalibration"){
+      const {planetaryCalibrationArchive,planetaryCalibrationProject}=await import("@/lib/planetary/calibration");const p=args as {state:PlanetaryState;parameter:import("@/lib/planetary/calibration").CalibrationParameter;from:number;to:number;step:number;output?:"archive"|"project"};result=await (p.output==="project"?planetaryCalibrationProject:planetaryCalibrationArchive)(p.state,p.parameter,p.from,p.to,p.step);
+    }else if(request.task==="planetaryAxialCheck"){
+      const {inspectPlanetaryAxial}=await import("@/lib/planetary/analysis");result=inspectPlanetaryAxial(args as WorkplaneShape,await getManifoldRuntime());
+    }else if(request.task==="planetaryCheck"){
+      const payload=args as {shape?:WorkplaneShape;options?:import("@/lib/planetary/analysis").PlanetaryMotionCheckOptions},shape=payload.shape??args as WorkplaneShape;if(shape.sideDrive){const {inspectSideDrive}=await import("@/lib/planetary/sideDriveAnalysis");result=inspectSideDrive(shape,await getManifoldRuntime());}else{const {inspectPlanetaryMotion}=await import("@/lib/planetary/analysis");result=inspectPlanetaryMotion(shape,await getManifoldRuntime(),16,payload.options);}
+    }else if (request.task === "planetary") {
+      const {state,parentId}=args as {state:PlanetaryState;parentId:string};result=buildPlanetary(state,parentId,await getManifoldRuntime());
+    } else if (request.task === "shadowbox") {
       const {state,parentId}=args as {state:ShadowboxState;parentId:string};result=buildShadowbox(state,parentId,await getManifoldRuntime());
     } else if (request.task === "terrain") {
       const { state, parentId } = args as { state: TerrainState; parentId: string };

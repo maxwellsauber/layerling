@@ -1455,6 +1455,9 @@ type GearGeometryOptions = {
   toothSize?: number;
   toothWidth?: number;
   centerHoleSize?: number;
+  /** Opt-in for generators that validate their own bore: preserve the requested size,
+   * rejecting a bore that leaves less than this radial wall at the tooth root. */
+  centerHoleMinimumWall?: number;
   gearType?: GearType;
   helixAngle?: number;
   helixQuality?: number;
@@ -1489,6 +1492,7 @@ export function createGearGeometry({
   toothSize: requestedToothSize,
   toothWidth: requestedToothWidth,
   centerHoleSize: requestedCenterHoleSize,
+  centerHoleMinimumWall,
   gearType: requestedType,
   helixAngle: requestedHelixAngle,
   helixQuality: requestedHelixQuality,
@@ -1536,7 +1540,17 @@ export function createGearGeometry({
   const profile: GearOutlineOptions = { teeth, toothSize: requestedToothSize, toothWidth: requestedToothWidth, gearProfile, gearPressureAngle, gearBacklash };
   const corners = gearOutlineCorners(safeWidth, safeDepth, profile);
   const involute = involuteOutlineStretch(safeWidth, safeDepth, profile);
-  const centerHoleSize = normalizeGearCenterHoleSize(requestedCenterHoleSize, safeWidth, safeDepth, toothSize, { ...profile, gearType: requestedType });
+  let centerHoleSize = normalizeGearCenterHoleSize(requestedCenterHoleSize, safeWidth, safeDepth, toothSize, { ...profile, gearType: requestedType });
+  if (centerHoleMinimumWall !== undefined) {
+    const rootRadius = gearRootRadius(safeWidth, safeDepth, toothSize, profile)
+      * (type === "bevel" ? BEVEL_GEAR_TOP_SCALE : 1);
+    if (!Number.isFinite(centerHoleMinimumWall) || centerHoleMinimumWall <= 0
+      || !Number.isFinite(requestedCenterHoleSize) || requestedCenterHoleSize! < 0
+      || rootRadius - requestedCenterHoleSize! / 2 < centerHoleMinimumWall - 1e-9) {
+      throw new Error("Requested gear bore does not leave the required tooth-root wall.");
+    }
+    centerHoleSize = requestedCenterHoleSize!;
+  }
   const hasCenterHole = centerHoleSize > 0;
   const gearType = normalizeGearType(requestedType);
   const helixQuality = normalizeGearHelixQuality(requestedHelixQuality);

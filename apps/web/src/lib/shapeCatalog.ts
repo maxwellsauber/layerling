@@ -1,3 +1,6 @@
+import {defaultCarrierGearbox} from '@/lib/planetary/axialCartridgeModel';
+import {defaultSideDrive} from '@/lib/planetary/sideDriveModel';
+import {defaultPlanetary} from "@/lib/planetary/model";
 import { defaultShadowbox } from "@/lib/shadowbox/model";
 import { defaultDisplayFrame } from "@/lib/displayFrame/model";
 import { defaultTerrain } from "@/lib/terrain/model";
@@ -520,7 +523,13 @@ export const displayFrameAsset: ToolbarShapeAsset = {id:"displayFrame",name:"Dis
 
 export const shadowboxAsset: ToolbarShapeAsset = {id:"svgShadowbox",name:"SVG Shadowbox",kind:"box",color:"#76543a",src:"assets/editor/shape-icons-gray/svg-shadowbox.svg",menuIcon:"assets/editor/shape-icons-gray/svg-shadowbox.svg"};
 
-export const libraryShapeAssets: ToolbarShapeAsset[] = [shadowboxAsset, terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
+export const planetaryAsset: ToolbarShapeAsset = {id:"planetaryGearSystem",name:"Planetary Gear System",kind:"box",color:"#8b68bd",src:"assets/editor/shape-icons-gray/gear.svg",menuIcon:"assets/editor/shape-icons-gray/gear.svg"};
+
+export const carrierGearboxAsset:ToolbarShapeAsset={id:"planetaryCarrierGearbox",name:"Planetary Carrier Gearbox",kind:"box",color:"#39a1bb",src:"assets/editor/shape-icons-gray/gear.svg",menuIcon:"assets/editor/shape-icons-gray/gear.svg"};
+
+export const crankyAsset: ToolbarShapeAsset = {id:"crankyDrive",name:"Cranky Side Drive",kind:"box",color:"#8b68bd",src:"assets/editor/shape-icons-gray/gear.svg",menuIcon:"assets/editor/shape-icons-gray/gear.svg"};
+
+export const libraryShapeAssets: ToolbarShapeAsset[] = [planetaryAsset, crankyAsset, carrierGearboxAsset, shadowboxAsset, terrainAsset, displayFrameAsset, threadInsertLibraryAsset, magnetPocketLibraryAsset, ...toolbarShapeAssets.flatMap((asset) => (asset.id === "text" ? [asset, nameTagAsset, iconTagAsset, qrCodeAsset] : asset.id === "port" ? [asset, sbcBoardAsset, fanAsset] : asset.id === "hinge" ? [asset, foldingHandleAsset] : asset.id === "vase" ? [asset, planterAsset, lampshadeAsset] : asset.id === "round-roof" ? [roofAsset, asset] :asset.id === "doubleCountersink" ? [] : [asset]))];
 
 /**
  * The colour a new shape of this asset starts with: the asset's own, unless the shape
@@ -1250,6 +1259,9 @@ export function makeShapeFromAsset(
   point?: { x: number; z: number; elevation?: number },
   customization: ShapeCustomization = {},
 ): WorkplaneShape {
+  if(asset.id==="planetaryCarrierGearbox"){const state=defaultCarrierGearbox();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.diameter+20,depth:state.diameter+20,height:40,size:state.diameter+20,rotation:0,locked:false,hidden:false,axialCartridge:state};}
+  if(asset.id==="crankyDrive"){const state=defaultSideDrive();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:130,depth:90,height:50,size:130,rotation:0,locked:false,hidden:false,sideDrive:state};}
+  if(asset.id==="planetaryGearSystem"){const state=defaultPlanetary();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.diameter,depth:state.diameter,height:state.height,size:state.diameter,rotation:0,locked:false,hidden:false,planetary:state};}
   if(asset.id==="svgShadowbox"){const state=defaultShadowbox();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.height,height:state.depth,size:state.width,rotation:0,locked:false,hidden:false,shadowbox:state};}
   if(asset.id==="displayFrame"){const state=defaultDisplayFrame();return {id:createLocalId(asset.id),name:asset.name,kind:"box",color:asset.color,x:point?.x??0,z:point?.z??0,elevation:point?.elevation??0,width:state.width,depth:state.depth,height:state.boardThickness,size:state.depth,rotation:0,locked:false,hidden:false,displayFrame:state};}
   if (asset.id === "topographicTerrain") {

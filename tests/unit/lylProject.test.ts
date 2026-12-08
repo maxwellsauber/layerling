@@ -96,6 +96,19 @@ describe("layerling .lyl project packages", () => {
     expect(restored.shapes[0].sketchProfile).toEqual(expect.objectContaining(mirrored.profile));
   });
 
+  it("round-trips linked curved handles including a shared endpoint and rejects malformed slots", async () => {
+    let id=0;
+    const mirrored=linkedMirrorSketchSelection({points:[{id:"a",x:0,z:0,handleOut:{x:12,z:8}},{id:"b",x:20,z:30,handleIn:{x:25,z:35}}],segments:[{id:"curve",kind:"bezier",startId:"a",endId:"b"}]},
+      {kind:"segment",id:"curve"},"vertical",prefix=>`${prefix}-${++id}`);
+    expect(mirrored.ok).toBe(true);if(!mirrored.ok)return;
+    const pad=shape("mesh","linked-curve",{sketchProfile:mirrored.profile});
+    const restored=await importLylProject(await exportLylProject(input([pad])));
+    expect(restored.shapes[0].sketchProfile?.constraints).toEqual(mirrored.profile.constraints);
+    const invalid=structuredClone(pad),rule=invalid.sketchProfile!.constraints!.find(r=>r.kind==="symmetry"&&r.handles)!;
+    (rule as unknown as {handles:string[][]}).handles=[["missing-handle","handleOut"]];
+    await expect(importLylProject(await exportLylProject(input([invalid])))).rejects.toThrow(/symmetry handles/);
+  });
+
   it("round-trips midpoint, point-on-line, and stored segment symmetry correspondence", async () => {
     const pad = shape("mesh", "relations", { sketchProfile: {
       points: [{id:"a",x:0,z:0},{id:"b",x:100,z:0},{id:"p",x:50,z:0},{id:"q",x:50,z:0},{id:"r",x:80,z:20},{id:"s",x:80,z:-20}],

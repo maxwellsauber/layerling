@@ -98,6 +98,8 @@ export const COMMAND_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
 
 /** The words of a shape, beyond its name: what people call it elsewhere. */
 export const SHAPE_KEYWORDS: Readonly<Record<string, readonly string[]>> = {
+  crankyDrive: ["crank", "cranky", "handle", "pinion", "motor", "gear", "side drive"],
+  planetaryGearSystem: ["planetary", "spinner", "fidget", "gear", "bearing", "herringbone"],
   svgShadowbox: ["shadowbox", "shadow box", "svg", "acrylic", "display", "bezel"],
   threadInsert: ["thread insert", "threaded insert", "heat set", "heat-set", "heat set insert", "brass insert", "insert nut", "screw insert", "m3 insert", "hole for insert", "gewindeeinsatz", "gewindeeinsätze", "gewindebuchse", "einpressmutter", "einschmelzmutter", "messingeinsatz", "schraubeneinsatz", "bohrung für einsatz"],
   magnetPocket: ["magnet", "magnets", "magnet pocket", "magnet hole", "neodymium", "top hat", "glue well", "joint magnet", "magnetic joint", "magnete", "magnettasche", "magnetloch", "zylinderhut", "aimant", "imán", "magneet", "magnes", "магнит", "磁铁", "磁鐵"],
