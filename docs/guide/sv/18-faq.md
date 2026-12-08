@@ -16,7 +16,7 @@ Mer: [Var dina designer bor](chapter:files-and-saving#var-dina-designer-bor)
 
 ### Mina designer är borta. Vad har hänt?
 
-Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder.
+Designer finns i en webbläsare på en dator. De är borta om webbläsarens data för sidan har rensats, och de syns inte i en annan webbläsare eller på en annan dator. Safari på Mac, iPhone och iPad raderar en sidas data efter sju dagar utan besök, om inte layerling är installerat som app. Har du en säkerhetskopia hämtar {{ui:dashboard.restoreBackup}} på startsidan tillbaka designerna, med deras mappar och bilder. Om ett designs kort finns kvar men innehållet är borta öppnar layerling det inte tomt, så att inget sparas över det; hämta tillbaka det med {{ui:dashboard.restoreBackup}} eller {{ui:backups.title}}. Har designer förlorat sitt innehåll nämner {{ui:dashboard.backupAll}} dem före säkerhetskopieringen, och säkerhetskopiemappen lämnas som den är, så att en äldre säkerhetskopia som fortfarande har dem inte skrivs över.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -29,6 +29,12 @@ Mer: [Tidigare versioner](chapter:files-and-saving#tidigare-versioner)
 ### Hur säkerhetskopierar jag till en mapp på iPhone eller iPad?
 
 På iPhone och iPad lämnar {{ui:dashboard.backupAll}} ZIP-filen till delningsmenyn. Välj ”Spara i Filer” där och en mapp, till exempel på iPaden eller i iCloud Drive. Tar packningen längre tid öppnar först ett tryck på {{ui:status.backupShareNow}} i meddelandet menyn, eftersom Safari kräver ett nytt tryck för det. Stänger du menyn utan att spara erbjuder meddelandet {{ui:status.saveAsDownload}}. Som nedladdning frågar Safari om filen ska laddas ned ”på layerling.com”; det betyder: från layerling.com.
+
+Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Filer från Dropbox saknas i layerling på en iPad. Vad göra?
+
+layerling ser bara det som appen Filer visar, eftersom fönstret för filer på en iPad är systemets. Saknas mappar eller filer där fast Dropbox-appen visar dem, öppna Dropbox på iPaden, gå till Account → Settings → Files och välj ”Convert all to classic integration”. Öppna sedan Filer och titta på Dropbox igen.
 
 Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 Designerna som finns i den webbläsaren tas bort, och även de tidigare versioner som layerling sparade där. En ZIP-fil från {{ui:dashboard.backupAll}}, dina .lyl-filer och en säkerhetskopieringsmapp på din hårddisk påverkas inte. Säkerhetskopiera först och rensa sedan.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
+
+### Mina inställningar följer inte med till nya designer. Vad gör jag?
+
+Ändringar i inställningsfönstret gäller designen som är öppen. För att varje ny design, och varje STL- eller 3MF-fil du öppnar, ska börja med dem trycker du på {{ui:workspace.makeDefault}} längst ner i inställningsfönstret; knappen visar sedan {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} i en forms egenskaper sparar bara storlek, inställningar och färg för den sortens form. En .lyl-fil har med sig sina egna inställningar; {{ui:workspace.useMyDefault}} ger en sådan design dina. På layerling.com ligger standarden i webbläsarens lagring, så om webbläsarens data rensas, även när den stängs, försvinner den.
+
+Mer: [Inställningsfönstret](chapter:view-and-workplane#instaellningsfoenstret)
+
+### Hur återanvänder jag delar i andra designer?
+
+En del som ska in i många designer sparar du under {{ui:myShapes.title}}: markera den, öppna formbiblioteket och klicka på {{ui:myShapes.saveSelection}}. Sedan sätter du in den i vilken design som helst med ett klick eller genom att dra. Ska de markerade delarna hellre bli en egen design att bygga vidare på, använd {{ui:newFromSelection.command}}; den öppna designen förblir som den är.
+
+Mer: [Egna former](chapter:shapes#egna-former), [Ny design från markering](chapter:shapes#ny-design-fran-markering)
 
 ### Hur kommer jag tillbaka till ett tidigare läge?
 
@@ -72,7 +90,7 @@ Mer: [Säkerhetskopiera och dela](chapter:files-and-saving#saekerhetskopiera-och
 
 ### Finns det en app att ladda ner?
 
-layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
+layerling installeras från webbläsaren: då får det en egen ikon och ett eget fönster och startar utan nätverk. Det finns inget installationsprogram att ladda ner, och det kommer inte heller något för Windows, macOS, iOS, iPadOS, Linux eller något annat system: webbläsarversionen fungerar redan på nästan alla plattformar, en version för varje system skulle behöva byggas om vid varje uppdatering, det kostar pengar, och appar för Apple-enheter kan bara byggas på Apple-enheter. Sådana versioner skulle inte ge några fördelar i prestanda, säkerhet eller något annat, snarare tvärtom: de skulle ge extra ballast, eftersom var och en måste leverera sin egen webbserver. Originalet finns bara på layerling.com. **Ladda inte ner och kör inte ett installationsprogram för ”layerling” för något system från någon annan webbplats:** det kommer inte från layerling och kan innehålla skadlig kod. För säkerhets skull ska du alltid hämta layerling bara från layerling.com. Vill du köra en egen kopia finns det en snabbstart för Windows och en Docker-avbildning.
 
 Mer: [Installera som app](chapter:offline-and-install#installera-som-app) och [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
@@ -178,7 +196,7 @@ Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer
 
 ### Designen sparas inte, fast lagringen är nästan tom. Vad gör jag nu?
 
-Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken.
+Då är webbläsarens lagring för layerling.com skadad: den vägrar varje skrivning fast det finns plats, och varken att ta bort designer eller en uppdatering hjälper. Spara först dina designer: den här genom att exportera som .lyl, de andra med {{ui:dashboard.backupAll}} på startsidan. Ta sedan bort webbplatsdata för layerling.com i webbläsarens inställningar (i Chrome under `chrome://settings/content/all`; det gäller även den installerade appen), öppna layerling igen och hämta tillbaka allt med {{ui:dashboard.restoreBackup}}. Kommer meddelandet tillbaka, kontrollera hur mycket ledigt utrymme som finns kvar på disken. Den röda notisen kan fällas ihop till en liten remsa med pilen uppe till höger och flyttas i titelraden.
 
 Mer: [Dina designer, din säkerhetskopia](chapter:files-and-saving#dina-designer-din-saekerhetskopia)
 
@@ -250,6 +268,12 @@ En SVG i flera färger kommer in som en kropp per färg, så dess fyllning går 
 
 Mer: [Importera](chapter:files-and-saving#importera)
 
+### Hur gör jag en ihålig importerad modell massiv?
+
+En modell som exporterats med vägg och tomt inre består av två ytor: det yttre och det inre skalet. Markera den och klicka på {{ui:inspector.separateParts}} (finns också i menyn med högerklick): det inre skalet blir en egen kropp. Markera det och radera det, så finns det yttre skalet kvar som en massiv kropp. Du behöver inte skära.
+
+Mer: [Dela upp delar](chapter:solids-and-holes#dela-upp-delar)
+
 ## Avrundningar och fasningar
 
 ### Hur rundar jag av hörnen på en låda eller platta?
@@ -278,6 +302,12 @@ STL, OBJ och 3MF innehåller bara trianglar, och kantverktygen fungerar på mesh
 
 Mer: [Göra en importerad mesh exakt](chapter:files-and-saving#goera-en-importerad-mesh-exakt)
 
+### Varför ligger kopiorna i ett cirkelmönster så långt från varandra?
+
+Ett cirkelmönster vrider kopiorna runt en mittpunkt, och delens avstånd till mittpunkten är radien. Har du inte angett någon rotationspunkt är mittpunkten mitt på plattan. En del som står vid sidan om mitten får därför en stor cirkel. För en tät ring sätter du {{ui:array.centerX}} och {{ui:array.centerY}} i mönstret till delens egen position, eller klickar på en yta på delen med {{ui:editor.tool.rotationPivot}} innan du öppnar mönstret.
+
+Mer: [Mönster: rad och cirkel](chapter:select-and-arrange#moenster-rad-och-cirkel)
+
 ## Grupper, hål och storlekar
 
 ### Varför blir hål ovala när jag sträcker ut en grupp?
@@ -301,6 +331,12 @@ Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 ### Varför försvann en del när jag grupperade?
 
 I en grupp skär hålen i varje solid kropp i gruppen som de rör vid. En del som hör hemma inuti ett hål, till exempel en bussning i ett borrhål, skärs också bort om du grupperar allt på en gång. Dela upp gruppen igen med [[Ctrl]]+[[Shift]]+[[G]], gruppera först kroppen med dess hål, markera sedan den gruppen tillsammans med delen och gruppera igen. Hålen i den första gruppen skär då bara i det som finns i den.
+
+Mer: [Gruppera](chapter:solids-and-holes#gruppera)
+
+### Varför kan jag inte lösa upp en grupp?
+
+Gruppen eller bunten är låst, eller så är formen låst (hänglåset eller skölden högst upp i inställningarna lyser och ett hänglås syns vid handtagen). Lås upp med [[Ctrl]]+[[L]] (eller [[Ctrl]]+[[Shift]]+[[L]] för formlåset), eller klicka på hänglåset eller skölden i inställningarna eller objektlistan; sedan fungerar {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) och {{ui:inspector.separateParts}} igen.
 
 Mer: [Gruppera](chapter:solids-and-holes#gruppera)
 
@@ -382,6 +418,14 @@ Ett liggande hål måste överbryggas upptill, och där hänger filamentet ned. 
 Mer: [Dropphål](chapter:threads-and-mechanics#dropphal)
 
 ## Om layerling
+
+### Hur byggs layerling, och vad kostar det?
+
+layerling utvecklas på heltid, varje dag, tillsammans med AI-agenter. En agent bygger en ändring, andra agenter granskar den oberoende av varandra, försöker hitta fel och testar den, och sedan går den tillbaka till den första för att rättas. Det går fram och tillbaka genom många varv, och varje varv tar lång tid, eftersom varje steg kontrolleras ordentligt innan något går ut. Moduler som andra har bidragit med till layerling går igenom exakt samma kontroller, och det gör även rapporter och pull requests från användare: AI:n arbetar med allt detta.
+
+layerling är gratis, kräver inget konto och kommer att förbli gratis. Att göra det är däremot inte gratis: AI-agenterna bakom kostar mycket pengar varje månad, och layerling är ett heltidsjobb som också måste gå att leva på. En [liten donation](support:) hjälper till att betala för allt detta: AI-arbetet, servern och utvecklarens tid.
+
+Mer: [Köra själv](chapter:offline-and-install#koera-sjaelv)
 
 ### Är layerling gratis, och får jag sälja det jag designar med det?
 

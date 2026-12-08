@@ -16,7 +16,7 @@ Več: [Kje ležijo tvoji načrti](chapter:datoteke-in-shranjevanje#kje-lezijo-tv
 
 ### Mojih načrtov ni več. Kaj se je zgodilo?
 
-Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami.
+Načrti so shranjeni v enem brskalniku na enem računalniku. Izginejo, če se podatki brskalnika za to stran izbrišejo, in v drugem brskalniku ali na drugem računalniku jih ne vidiš. Safari na Macu, iPhonu in iPadu izbriše podatke strani po sedmih dneh brez obiska, razen če je layerling nameščen kot aplikacija. Če imaš varnostno kopijo, jih {{ui:dashboard.restoreBackup}} na začetni strani vrne skupaj z mapami in slikami. Če je kartica načrta še tam, njegova vsebina pa je izginila, ga layerling ne odpre praznega, da se čezenj nič ne shrani; vrnite ga z {{ui:dashboard.restoreBackup}} ali {{ui:backups.title}}. Če so načrti izgubili vsebino, jih {{ui:dashboard.backupAll}} našteje pred varnostnim kopiranjem, mapa varnostnih kopij pa ostane, kakršna je, da starejša kopija, ki jih še vsebuje, ni prepisana.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -29,6 +29,12 @@ Več: [Prejšnje različice](chapter:datoteke-in-shranjevanje#prejsnje-razlicice
 ### Kako na iPhonu ali iPadu shranim varnostno kopijo v mapo?
 
 Na iPhonu in iPadu {{ui:dashboard.backupAll}} preda datoteko ZIP meniju za deljenje. Tam izberite »Shrani v Datoteke« in mapo, na primer na iPadu ali v iCloud Drive. Če pakiranje traja dlje, meni odpre šele dotik gumba {{ui:status.backupShareNow}} v sporočilu, ker Safari za to zahteva svež dotik. Če meni zaprete brez shranjevanja, sporočilo ponudi {{ui:status.saveAsDownload}}. Pri prenosu Safari vpraša, ali naj datoteko prenese »na layerling.com«; mišljeno je: z layerling.com.
+
+Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
+
+### Datoteke iz Dropboxa manjkajo v layerlingu na iPadu. Kaj naj naredim?
+
+layerling vidi samo tisto, kar prikaže aplikacija Datoteke, ker je okno za datoteke na iPadu sistemsko. Če tam manjkajo mape ali datoteke, čeprav jih aplikacija Dropbox prikaže, odpri Dropbox na iPadu, pojdi v Account → Settings → Files in izberi „Convert all to classic integration“. Nato odpri Datoteke in znova poglej Dropbox.
 
 Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnostno-kopiranje-in-deljenje)
 
@@ -49,6 +55,18 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 Načrti, shranjeni v tem brskalniku, se izbrišejo, prav tako prejšnje različice, ki jih je layerling tam hranil. Datoteka ZIP iz {{ui:dashboard.backupAll}}, tvoje datoteke .lyl in mapa z varnostnimi kopijami na disku ostanejo nedotaknjene. Najprej naredi kopijo, nato briši.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
+
+### Moje nastavitve ne ostanejo za nove načrte. Kaj naj naredim?
+
+Spremembe v oknu nastavitev veljajo za odprt načrt. Da se z njimi začne vsak nov načrt in vsaka odprta datoteka STL ali 3MF, pritisnite {{ui:workspace.makeDefault}} na dnu okna nastavitev; gumb nato pokaže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} v lastnostih oblike si zapomni le velikost, nastavitve in barvo te vrste oblike. Datoteka .lyl prinese svoje nastavitve; {{ui:workspace.useMyDefault}} takemu načrtu da vaše. Na layerling.com je privzeto shranjeno v shrambi brskalnika, zato ga brisanje podatkov brskalnika, tudi ob zapiranju, odstrani.
+
+Več: [Okno nastavitev](chapter:pogled-in-delovna-ravnina#okno-nastavitev)
+
+### Kako dele znova uporabim v drugih načrtih?
+
+Del, ki ga želite v veliko načrtov, shranite med {{ui:myShapes.title}}: izberite ga, odprite knjižnico oblik in kliknite {{ui:myShapes.saveSelection}}. Nato ga v kateri koli načrt vstavite s klikom ali z vlečenjem. Če naj izbrani deli raje postanejo samostojen načrt, iz katerega začnete nekaj novega, uporabite {{ui:newFromSelection.command}}; odprti načrt ostane, kakršen je.
+
+Več: [Oblike po meri](chapter:oblike#oblike-po-meri), [Nov načrt iz izbora](chapter:oblike#nov-nacrt-iz-izbora)
 
 ### Kako se vrnem na prejšnje stanje?
 
@@ -72,7 +90,7 @@ Več: [Varnostno kopiranje in deljenje](chapter:datoteke-in-shranjevanje#varnost
 
 ### Ali obstaja aplikacija za prenos?
 
-layerling se namesti iz brskalnika: potem ima svojo ikono in svoje okno ter se zažene brez omrežja. Namestitvenega programa za prenos ni, izvirnik pa je samo na layerling.com. **Ne prenašaj in ne zaganjaj namestitvenega programa »layerling« z nobene druge strani:** ne prihaja od layerlinga in lahko vsebuje zlonamerno programsko opremo. Za lastno kopijo sta na voljo hitri začetek za Windows in slika Docker.
+layerling se namesti iz brskalnika: potem ima svojo ikono in svoje okno ter se zažene brez omrežja. Namestitvenega programa za prenos ni in ga tudi ne bo za Windows, macOS, iOS, iPadOS, Linux ali kateri koli drug sistem: različica v brskalniku že deluje na skoraj vseh platformah, različico za vsak sistem bi bilo treba ob vsaki posodobitvi znova sestaviti, to stane denar, aplikacije za naprave Apple pa je mogoče sestaviti samo na napravah Apple. Take različice ne bi prinesle nobene prednosti pri zmogljivosti, varnosti ali čemer koli drugem, prej nasprotno: prinesle bi dodaten balast, ker bi moral vsak vključevati svoj spletni strežnik. Izvirnik je samo na layerling.com. **Ne prenašaj in ne zaganjaj namestitvenega programa »layerling« za noben sistem z nobene druge strani:** ne prihaja od layerlinga in lahko vsebuje zlonamerno programsko opremo. Za varnost layerling vedno dobi samo na layerling.com. Za lastno kopijo sta na voljo hitri začetek za Windows in slika Docker.
 
 Več: [Namestitev kot aplikacije](chapter:offline-in-namestitev#namestitev-kot-aplikacije) in [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
@@ -178,7 +196,7 @@ Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#
 
 ### Načrt se ne shrani, čeprav je shramba skoraj prazna. Kaj zdaj?
 
-Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku.
+Potem je shramba brskalnika za layerling.com poškodovana: zavrne vsako pisanje, čeprav je prostor, in ne pomaga ne brisanje načrtov ne posodobitev. Najprej si shrani načrte: tega z izvozom v .lyl, ostale z {{ui:dashboard.backupAll}} na začetni strani. Nato v nastavitvah brskalnika izbriši podatke spletnega mesta layerling.com (v Chromu pod `chrome://settings/content/all`; to velja tudi za nameščeno aplikacijo), znova odpri layerling in vse vrni z {{ui:dashboard.restoreBackup}}. Če se sporočilo vrne, preveri, koliko prostora je še prostega na disku. Rdeče obvestilo lahko s puščico zgoraj desno skrčite v majhen trak in ga premaknete za naslovno vrstico.
 
 Več: [Vaši projekti, vaša varnostna kopija](chapter:datoteke-in-shranjevanje#vasi-projekti-vasa-varnostna-kopija)
 
@@ -250,6 +268,12 @@ Večbarvni SVG pride kot eno telo za vsako barvo, zato njegovega polnila ni mogo
 
 Več: [Uvoz](chapter:datoteke-in-shranjevanje#uvoz)
 
+### Kako votel uvožen model naredim poln?
+
+Model, izvožen s steno in praznim notranjim delom, je sestavljen iz dveh površin: zunanje in notranje lupine. Izberi ga in klikni {{ui:inspector.separateParts}} (je tudi v meniju z desnim klikom): notranja lupina postane samostojno telo. Izberi jo in jo izbriši, zunanja lupina pa ostane kot polno telo. Rezanje ni potrebno.
+
+Več: [Ločevanje delov](chapter:telesa-in-luknje#locevanje-delov)
+
 ## Zaokrožitve in posnetja
 
 ### Kako zaokrožim vogale kvadra ali plošče?
@@ -278,6 +302,12 @@ STL, OBJ in 3MF prinesejo samo trikotnike, orodja za robove pa delujejo na mrež
 
 Več: [Uvoženo mrežo naredi natančno](chapter:datoteke-in-shranjevanje#uvozeno-mrezo-naredi-natancno)
 
+### Zakaj so kopije krožnega polja tako daleč narazen?
+
+Krožno polje vrti kopije okoli središča, razdalja dela do tega središča pa je polmer. Če ne nastaviš osi vrtenja, je središče sredina plošče. Del, ki stoji stran od sredine, zato dobi velik krog. Za tesen obroč nastavi {{ui:array.centerX}} in {{ui:array.centerY}} polja na položaj samega dela ali pa pred odpiranjem polja z {{ui:editor.tool.rotationPivot}} klikni ploskev dela.
+
+Več: [Polja: vrsta in krog](chapter:izbiranje-in-razporejanje#polja-vrsta-in-krog)
+
 ## Skupine, luknje in mere
 
 ### Zakaj luknje postanejo ovalne, ko raztegnem skupino?
@@ -301,6 +331,12 @@ Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 ### Zakaj je pri združevanju v skupino izginil del?
 
 V skupini luknje izrežejo vsako polno telo v njej, ki se ga dotikajo. Del, ki sodi v luknjo, na primer puša v izvrtino, se prav tako izreže, če vse združiš v enem koraku. Skupino znova razdruži s [[Ctrl]]+[[Shift]]+[[G]], najprej združi telo z njegovimi luknjami, nato izberi to skupino skupaj z delom in združi še enkrat. Luknje prve skupine potem režejo samo to, kar je v njej.
+
+Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
+
+### Zakaj ne morem razdružiti skupine?
+
+Skupina ali sveženj je zaklenjen ali pa je zaklenjena njegova oblika (ključavnica ali ščit na vrhu nastavitev sveti, ob ročicah pa je ključavnica). Odkleni ga s [[Ctrl]]+[[L]] (ali [[Ctrl]]+[[Shift]]+[[L]] za zaklep oblike) oziroma klikni ključavnico ali ščit v nastavitvah ali na seznamu objektov; nato {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) in {{ui:inspector.separateParts}} spet delujeta.
 
 Več: [Združevanje v skupino](chapter:telesa-in-luknje#zdruzevanje-v-skupino)
 
@@ -382,6 +418,14 @@ Vodoravno luknjo je treba zgoraj premostiti in tam se filament povesi. Luknja s 
 Več: [Kapljična izvrtina](chapter:navoji-in-mehanika#kapljicna-izvrtina)
 
 ## O programu layerling
+
+### Kako nastaja layerling in koliko stane?
+
+layerling razvijamo polni delovni čas, vsak dan, skupaj z agenti umetne inteligence. En agent zgradi spremembo, drugi agenti jo neodvisno pregledajo, poskusijo najti napake in jo preizkusijo, nato se vrne k prvemu, da jo popravi. To se ponavlja v številnih krogih in vsak krog traja dolgo, ker se vsak korak temeljito preveri, preden gre karkoli ven. Moduli, ki so jih drugi prispevali v layerling, gredo skozi popolnoma enaka preverjanja, prav tako prijave in pull requesti uporabnikov: umetna inteligenca dela na vsem tem.
+
+layerling je brezplačen, ne zahteva računa in bo ostal brezplačen. Ni pa brezplačno narediti ga: agenti umetne inteligence zanj vsak mesec stanejo veliko denarja, layerling pa je delo s polnim delovnim časom, ki mora tudi nekaj prinesti za preživetje. [Majhna donacija](support:) pomaga pokriti vse to: delo umetne inteligence, strežnik in razvijalčev čas.
+
+Več: [Lastno upravljanje](chapter:offline-in-namestitev#lastno-upravljanje)
 
 ### Ali je layerling brezplačen in ali smem prodajati, kar v njem oblikujem?
 

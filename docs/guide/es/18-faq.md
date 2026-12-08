@@ -16,7 +16,7 @@ Más información: [Dónde se guardan tus diseños](chapter:files-and-saving#don
 
 ### Mis diseños han desaparecido. ¿Qué ha pasado?
 
-Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes.
+Los diseños están en un solo navegador de un solo ordenador. Desaparecen si se han borrado los datos que el navegador guardaba de la página, y no aparecen en otro navegador ni en otro ordenador. Safari en Mac, iPhone y iPad borra los datos de una página después de siete días sin visitarla, a menos que layerling esté instalado como aplicación. Si tienes una copia de seguridad, {{ui:dashboard.restoreBackup}} en la página de inicio recupera los diseños, con sus carpetas e imágenes. Si la tarjeta de un diseño sigue ahí pero su contenido ha desaparecido, layerling no lo abre vacío, para que no se guarde nada encima; recupéralo con {{ui:dashboard.restoreBackup}} o {{ui:backups.title}}. Si hay diseños que perdieron su contenido, {{ui:dashboard.backupAll}} los nombra antes de hacer la copia, y la carpeta de copias se queda como está, para no sobrescribir una copia anterior que aún los contiene.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -29,6 +29,12 @@ Más información: [Versiones anteriores](chapter:files-and-saving#versiones-ant
 ### ¿Cómo hago una copia de seguridad en una carpeta en iPhone o iPad?
 
 En iPhone y iPad, {{ui:dashboard.backupAll}} pasa el archivo ZIP al menú de compartir. Elige allí «Guardar en Archivos» y una carpeta, por ejemplo en el iPad o en iCloud Drive. Si empaquetar tarda más, un toque en {{ui:status.backupShareNow}} en el mensaje abre el menú, porque Safari exige un toque reciente. Si cierras el menú sin guardar, el mensaje ofrece {{ui:status.saveAsDownload}}. Como descarga, Safari pregunta si quieres descargar el archivo «en layerling.com»; quiere decir: desde layerling.com.
+
+Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Faltan archivos de Dropbox en layerling en un iPad. ¿Qué hago?
+
+layerling solo ve lo que muestra la app Archivos, porque la ventana de archivos de un iPad es la del sistema. Si allí faltan carpetas o archivos aunque la app de Dropbox los muestre, abre Dropbox en el iPad, ve a Account → Settings → Files y elige «Convert all to classic integration». Después abre Archivos y mira Dropbox otra vez.
 
 Más información: [Hacer copias de seguridad y compartir](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 Se eliminan los diseños guardados en ese navegador, y también las versiones anteriores que layerling conservaba allí. Un ZIP de {{ui:dashboard.backupAll}}, tus archivos .lyl y una carpeta de copias de seguridad en tu disco no se tocan. Primero haz la copia de seguridad y después borra.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
+
+### Mis ajustes no se mantienen en los diseños nuevos. ¿Qué hago?
+
+Los cambios en la ventana de ajustes se aplican al diseño abierto. Para que cada diseño nuevo, y cada archivo STL o 3MF que abras, empiece con ellos, pulsa {{ui:workspace.makeDefault}} abajo en la ventana de ajustes; el botón muestra entonces {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} en las propiedades de una forma solo guarda el tamaño, los ajustes y el color de ese tipo de forma. Un archivo .lyl trae sus propios ajustes; {{ui:workspace.useMyDefault}} le da a ese diseño los tuyos. En layerling.com el valor por defecto se guarda en el almacenamiento del navegador, así que borrar los datos del navegador, también al cerrarlo, lo elimina.
+
+Más información: [La ventana de ajustes](chapter:view-and-workplane#la-ventana-de-ajustes)
+
+### ¿Cómo reutilizo piezas en otros diseños?
+
+Una pieza que quieras usar en muchos diseños va a {{ui:myShapes.title}}: selecciónala, abre la biblioteca de formas y haz clic en {{ui:myShapes.saveSelection}}. Después la insertas en cualquier diseño con un clic o arrastrándola. Si las piezas seleccionadas deben ser más bien un diseño propio del que partir, usa {{ui:newFromSelection.command}}; el diseño abierto queda como está.
+
+Más información: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Nuevo diseño desde la selección](chapter:shapes#nuevo-diseno-desde-la-seleccion)
 
 ### ¿Cómo vuelvo a un estado anterior?
 
@@ -72,7 +90,7 @@ Más información: [Hacer copias de seguridad y compartir](chapter:files-and-sav
 
 ### ¿Hay una aplicación para descargar?
 
-layerling se instala desde el navegador: entonces tiene su propio icono y su propia ventana y arranca sin red. No hay ningún instalador para descargar, y el original solo está en layerling.com. **No descargues ni ejecutes un instalador de "layerling" desde ningún otro sitio:** no procede de layerling y puede contener software malicioso. Para tener tu propia copia hay un inicio rápido para Windows y una imagen de Docker.
+layerling se instala desde el navegador: entonces tiene su propio icono y su propia ventana y arranca sin red. No hay ningún instalador para descargar, y tampoco lo habrá para Windows, macOS, iOS, iPadOS, Linux ni ningún otro sistema: la versión del navegador ya funciona en casi todas las plataformas, habría que volver a compilar una versión para cada sistema con cada actualización, cuesta dinero y las aplicaciones para dispositivos Apple solo se pueden compilar en dispositivos Apple. Esas versiones no aportarían ninguna ventaja en rendimiento, seguridad ni en nada más; más bien lo contrario: traerían lastre adicional, porque cada una tendría que incluir su propio servidor web. El original solo está en layerling.com. **No descargues ni ejecutes un instalador de "layerling" para ningún sistema desde ningún otro sitio:** no procede de layerling y puede contener software malicioso. Para estar seguro, obtén layerling siempre solo en layerling.com. Para tener tu propia copia hay un inicio rápido para Windows y una imagen de Docker.
 
 Más información: [Instalar como aplicación](chapter:offline-and-install#instalar-como-aplicacion) y [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
@@ -178,7 +196,7 @@ Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-savin
 
 ### El diseño no se guarda, aunque el almacenamiento está casi vacío. ¿Y ahora qué?
 
-Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco.
+Entonces el almacenamiento del navegador para layerling.com está dañado: rechaza cualquier escritura aunque haya sitio, y no sirve ni eliminar diseños ni actualizar. Pon primero tus diseños a salvo: este exportando como .lyl, los demás con {{ui:dashboard.backupAll}} en la página de inicio. Después elimina los datos del sitio layerling.com en la configuración del navegador (en Chrome en `chrome://settings/content/all`; esto incluye la app instalada), abre layerling de nuevo y recupéralo todo con {{ui:dashboard.restoreBackup}}. Si el mensaje vuelve, comprueba cuánto espacio libre queda en el disco. El aviso rojo se puede plegar a una tira pequeña con la flecha de arriba a la derecha y mover desde su barra de título.
 
 Más información: [Tus diseños, tu copia de seguridad](chapter:files-and-saving#tus-disenos-tu-copia-de-seguridad)
 
@@ -250,6 +268,12 @@ Un SVG de varios colores entra como un cuerpo por color, así que su relleno no 
 
 Más información: [Importar](chapter:files-and-saving#importar)
 
+### ¿Cómo hago macizo un modelo importado hueco?
+
+Un modelo exportado con pared e interior vacío consta de dos superficies: la cáscara exterior y la interior. Selecciónalo y haz clic en {{ui:inspector.separateParts}} (también está en el menú del clic derecho): la cáscara interior se convierte en un cuerpo propio. Selecciónala y bórrala, y la cáscara exterior queda como cuerpo macizo. No hace falta cortar.
+
+Más información: [Separar piezas](chapter:solids-and-holes#separar-piezas)
+
 ## Redondeos y chaflanes
 
 ### ¿Cómo redondeo las esquinas de una caja o una placa?
@@ -278,6 +302,12 @@ STL, OBJ y 3MF solo traen triángulos, y las herramientas de aristas trabajan co
 
 Más información: [Hacer exacta una malla importada](chapter:files-and-saving#hacer-exacta-una-malla-importada)
 
+### ¿Por qué las copias de un patrón circular quedan tan separadas?
+
+Un patrón circular gira las copias alrededor de un centro, y la distancia de la pieza a ese centro es el radio. Si no fijas un punto de giro, el centro es el medio de la placa. Una pieza alejada del medio obtiene por eso un círculo grande. Para un anillo ajustado pon {{ui:array.centerX}} y {{ui:array.centerY}} del patrón en la posición de la propia pieza, o haz clic en una cara de la pieza con {{ui:editor.tool.rotationPivot}} antes de abrir el patrón.
+
+Más: [Patrones: fila y círculo](chapter:select-and-arrange#patrones-fila-y-circulo)
+
 ## Grupos, orificios y medidas
 
 ### ¿Por qué los orificios se vuelven ovalados cuando estiro un grupo?
@@ -301,6 +331,12 @@ Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 ### ¿Por qué ha desaparecido una pieza al agrupar?
 
 En un grupo, los agujeros cortan todos los sólidos del grupo que tocan. Una pieza que va dentro de un agujero, por ejemplo un casquillo en un taladro, también se recorta si lo agrupas todo de una vez. Deshaz el grupo con [[Ctrl]]+[[Shift]]+[[G]], agrupa primero el cuerpo con sus agujeros, selecciona después ese grupo junto con la pieza y agrupa de nuevo. Así los agujeros del primer grupo solo cortan lo que hay en él.
+
+Más información: [Agrupar](chapter:solids-and-holes#agrupar)
+
+### ¿Por qué no puedo desagrupar un grupo?
+
+El grupo o el paquete está bloqueado, o su forma está bloqueada (el candado o el escudo en la parte superior de sus ajustes está iluminado y aparece un candado junto a los tiradores). Desbloquéalo con [[Ctrl]]+[[L]] (o [[Ctrl]]+[[Shift]]+[[L]] para el bloqueo de forma), o haz clic en el candado o el escudo en sus ajustes o en la lista de objetos; entonces {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) y {{ui:inspector.separateParts}} vuelven a funcionar.
 
 Más información: [Agrupar](chapter:solids-and-holes#agrupar)
 
@@ -382,6 +418,14 @@ Un agujero tumbado tiene que puentearse por arriba, y ahí el filamento se descu
 Más información: [Orificio en lágrima](chapter:threads-and-mechanics#orificio-en-lagrima)
 
 ## Sobre layerling
+
+### ¿Cómo se desarrolla layerling y cuánto cuesta?
+
+layerling se desarrolla a tiempo completo, todos los días, junto con agentes de IA. Un agente construye un cambio, otros agentes lo revisan de forma independiente, intentan encontrar errores y lo prueban, y después vuelve al primero para que lo corrija. Eso va y viene durante muchas rondas, y cada ronda lleva mucho tiempo, porque cada paso se comprueba a fondo antes de que salga nada. Los módulos que otras personas han aportado a layerling pasan exactamente por las mismas comprobaciones, y lo mismo ocurre con los informes y las pull requests de los usuarios: la IA trabaja en todo ello.
+
+layerling es gratuito, no necesita cuenta y seguirá siendo gratuito. Hacerlo no es gratis: los agentes de IA que hay detrás cuestan mucho dinero cada mes, y layerling es un trabajo a tiempo completo que también tiene que dar para vivir. Una [pequeña donación](support:) ayuda a pagar todo eso: el trabajo de la IA, el servidor y el tiempo del desarrollador.
+
+Más información: [Alojarlo tú mismo](chapter:offline-and-install#alojarlo-tu-mismo)
 
 ### ¿Es gratis layerling? ¿Puedo vender lo que diseño con él?
 

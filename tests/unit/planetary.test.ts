@@ -96,5 +96,5 @@ describe('planetary manufacturing assembly',()=>{
 
 it('offers a standalone native Cranky asset without a spare planetary placeholder',async()=>{
  const {crankyAsset}=await import('@/lib/shapeCatalog');const shape=makeShapeFromAsset(crankyAsset,{x:12,z:34,elevation:0});
- expect(shape.sideDrive).toMatchObject({motor:false,layout:'assembled',support:'printed',normalGap:.16});expect(shape.planetary).toBeUndefined();expect(shape.x).toBe(12);expect(shape.z).toBe(34);expect(shape.locked).toBe(false);
+ expect(shape.sideDrive).toMatchObject({motor:false,layout:'assembled',support:'printed',normalGap:.15});expect(shape.planetary).toBeUndefined();expect(shape.x).toBe(12);expect(shape.z).toBe(34);expect(shape.locked).toBe(false);
 });

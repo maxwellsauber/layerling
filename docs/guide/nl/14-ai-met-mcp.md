@@ -102,7 +102,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_add_font` | voegt een eigen lettertype voor tekst toe uit een TrueType-, OpenType- of WOFF-bestand; het blijft in de browser, een ontwerp bewaart alleen A tot Z, a tot z en de andere letters die het gebruikt |
 | `layerling_list_fonts` | somt de ingebouwde en de eigen lettertypen op, met id en naam |
 | `layerling_import_mesh` | brengt een driehoeksmesh in het ontwerp |
-| `layerling_update_object` | wijzigt maten, positie, kleur, naam, lichaam of gat en al het andere wat de vorm bepaalt, de letterrand van een tekst inbegrepen |
+| `layerling_update_object` | wijzigt maten, positie, kleur, naam, lichaam of gat en al het andere wat de vorm bepaalt, de letterrand van een tekst inbegrepen; de map in de objectlijst |
 | `layerling_align_objects` | lijnt objecten ten opzichte van elkaar uit |
 | `layerling_scale_objects` | schaalt objecten met een percentage, samen of elk op zijn plek, of naar een modelschaal zoals 1:87 |
 | `layerling_lay_flat` | legt een object met één vlak op de plaat |
@@ -148,6 +148,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_text_block` | maakt een tekstblok: een tekst wordt de eerste van meerdere regels, elk een eigen tekst onder de vorige, links, gecentreerd of rechts uitgelijnd, elke regel even groot of kleiner |
 | `layerling_layer_icon` | maakt van een SVG-pictogram (de tekst van het bestand, of een geëxtrudeerd schetslichaam) een gelaagd pictogramlabel voor een meerkleurenprint - het pictogram, bredere randen, een plaat zonder gaten - of bouwt er een opnieuw op met een nieuwe breedte of nieuwe lagen; met een aantal vult het de plaat met kopieën; `flush` laat de lagen in de onderste zakken zodat alle kleuren op één vlak oppervlak eindigen (true, false of een diepte van 0,2 tot 5 mm) |
 | `layerling_create_qr_code` | maakt van een tekst of webadres een QR-code, zoals {{ui:shape.qrCode}} in de vormenbibliotheek - alleen de code, verhoogd op een plaat of gegraveerd, met foutcorrectie, breedte, hoogte, stille zone en desgewenst als gat; waarschuwt als een module kleiner wordt dan 0,8 mm |
+| `layerling_create_tool_insert` | maakt een inleg met uitsparingen die op gereedschap passen, zoals {{ui:shape.toolInsert}} in de vormenbibliotheek - uit een foto van het gereedschap op een vel papier (A4, Letter en andere formaten, of met opgegeven hoeken van het vel) of uit een SVG-tekening, met de ruimte rond het gereedschap, diepte van de uitsparingen, bodem, greepuitsparingen, en als blok voor een kist of lade of als Gridfinity-bak |
 | `layerling_create_sbc_board` | plaatst een SBC-bord op ware grootte, zoals {{ui:shape.sbcBoard}} in de vormenbibliotheek - Raspberry Pi 5, 4, 3 B+, Zero 2 W of BIGTREETECH Pi, met gaten en aansluitingen, de speling rond de randaansluitingen, de positie en als gat voor een behuizing |
 | `layerling_create_fan` | plaatst een ventilator op ware grootte, zoals {{ui:shape.fan}} in de vormenbibliotheek - de 5015-radiaalventilator of de 30 x 10 axiaalventilator; inlaat, uitlaat en schroefgaten kunnen naar buiten reiken om door een wand te snijden |
 | `layerling_create_folding_handle` | plaatst een klapgreep, zoals {{ui:shape.foldingHandle}} in de vormenbibliotheek: kant-en-klaar geprint met lagers en pennen, op een vlak of verzonken in een eigen bak |
@@ -175,6 +176,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_simplify_mesh` | verlaagt het aantal driehoeken van een geïmporteerde mesh, tot een deel in procenten of tot een aantal driehoeken |
 | `layerling_make_exact` | maakt van een geïmporteerde mesh een exact CAD-lichaam: vlakken, cilinders, kegels, bollen en tori worden echte vlakken, zodat randen netjes afronden en STEP ze draagt |
 | `layerling_save_custom_shape` | bewaart lichamen als eigen vorm, op de server of in de browser, om ze in andere ontwerpen in te voegen |
+| `layerling_new_design_from_selection` | maakt een nieuw ontwerp met alleen de geselecteerde lichamen (of `ids`), zonder het geopende ontwerp te wijzigen |
 | `layerling_list_custom_shapes` | somt de eigen vormen op de server en in de browser op |
 | `layerling_insert_custom_shape` | voegt een eigen vorm in het geopende ontwerp in, desgewenst op een plek x/z |
 | `layerling_delete_custom_shape` | verwijdert een eigen vorm; ingevoegde lichamen blijven staan |
@@ -184,7 +186,7 @@ De AI werkt met dezelfde functies als jij, via dezelfde weg als jouw bediening i
 | `layerling_set_section_view` | snijdt de weergave open langs een vlak om naar binnen te kijken (alleen de weergave, er wordt niets doorgesneden) |
 | `layerling_measurements` | toont of verbergt de metingen van het meetlint en somt ze op met hun lengtes, en verbergt of toont de maten rond de selectie zoals [[Q]], en typt een lengte voor een ervan, die het lichaam aan het uiteinde verschuift zoals een klik op het getal |
 | `layerling_measure_angle` | meet een hoek zoals de gradenboog: in het hoekpunt van drie punten of tussen twee platte vlakken, en toont hem in de weergave |
-| `layerling_saved_view` | slaat de huidige weergave op onder de toets 7, 8, 9 of 0 en gaat ernaar terug, zoals Shift+toets en de toets (alleen de weergave); stelt ook de startweergave van nieuwe ontwerpen in |
+| `layerling_saved_view` | slaat de huidige weergave op onder de toets 7, 8, 9 of 0 en gaat ernaar terug, zoals Shift+toets en de toets (alleen de weergave); stelt ook de startweergave van nieuwe ontwerpen in; met frame zoomt hij zo dat de opgegeven objecten, of alle zichtbare, de weergave vullen, zoals F |
 | `layerling_build_plates` | toont, voegt toe, benoemt, ordent en verwijdert de bouwplaten, zet objecten op een plaat en verdeelt ze over de platen, zoals de platenbalk |
 | `layerling_clear_history` | verwijdert definitief elke stap voor ongedaan maken, zoals de knop "Geschiedenis verwijderen" van de geschiedenisweergave; vereist `confirm: true` |
 | `layerling_delete_history_steps` | verwijdert losse toestanden van de geschiedenis definitief, nooit de huidige, zoals de prullenbak naast een stap in de lijst van de geschiedenisweergave; vraagt `steps` en `confirm: true` |

@@ -102,7 +102,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_add_font` | fügt eine eigene Schrift für Text hinzu, aus einer TrueType-, OpenType- oder WOFF-Datei; sie bleibt im Browser, ein Entwurf behält nur A bis Z, a bis z und die übrigen benutzten Buchstaben |
 | `layerling_list_fonts` | listet die mitgelieferten und die eigenen Schriften, mit Id und Name |
 | `layerling_import_mesh` | bringt ein Dreiecksnetz in den Entwurf |
-| `layerling_update_object` | ändert Maße, Lage, Farbe, Name, Körper oder Aussparung und alles, was die Form sonst ausmacht, bei einem Text auch die Buchstabenkante |
+| `layerling_update_object` | ändert Maße, Lage, Farbe, Name, Körper oder Aussparung und alles, was die Form sonst ausmacht, bei einem Text auch die Buchstabenkante; der Ordner in der Objektliste |
 | `layerling_align_objects` | richtet Objekte aneinander aus |
 | `layerling_scale_objects` | skaliert Objekte um einen Prozentwert, zusammen oder jedes für sich, oder auf einen Modellbau-Maßstab wie 1:87 |
 | `layerling_lay_flat` | legt ein Objekt mit einer Fläche auf die Platte |
@@ -148,6 +148,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_text_block` | macht einen Textblock: Ein Text wird die erste von mehreren Zeilen, jede ein eigener Text unter der darüber, links, mittig oder rechts ausgerichtet, jede Zeile gleich groß oder kleiner |
 | `layerling_layer_icon` | macht aus einem SVG-Symbol (dem Text der Datei oder einem extrudierten Skizzenkörper) ein Symbolschild in Schichten für den Mehrfarbdruck - Symbol, breitere Ränder, Platte ohne Löcher - oder baut eines mit neuer Breite oder neuen Schichten neu; mit einer Anzahl füllt es die Platte mit Kopien; `flush` senkt die Schichten in die unterste ein, sodass alle Farben auf einer ebenen Fläche enden (true, false oder eine Tiefe von 0,2 bis 5 mm) |
 | `layerling_create_qr_code` | erzeugt aus einem Text oder einer Webadresse einen QR-Code wie {{ui:shape.qrCode}} in der Formenbibliothek - den Code allein, erhaben auf einer Platte oder graviert, mit Fehlerkorrektur, Breite, Höhe, Ruhezone und auf Wunsch als Aussparung; warnt, wenn ein Modul unter 0,8 mm kommt |
+| `layerling_create_tool_insert` | baut eine Einlage mit passenden Mulden für Werkzeuge, wie {{ui:shape.toolInsert}} in der Formenbibliothek - aus einem Foto der Werkzeuge auf einem Blatt Papier (A4, Letter und andere Formate, oder mit angegebenen Ecken des Blatts) oder aus einer SVG-Zeichnung, mit Platz rundum, Tiefe der Mulden, Boden, Griffmulden, und als Block für Kiste oder Schublade oder als Gridfinity-Behälter |
 | `layerling_create_sbc_board` | setzt eine SBC-Platine in echter Größe, wie {{ui:shape.sbcBoard}} in der Formenbibliothek - Raspberry Pi 5, 4, 3 B+, Zero 2 W oder BIGTREETECH Pi, mit Löchern und Anschlüssen, dem Spiel um die Randanschlüsse, der Position und als Aussparung für ein Gehäuse |
 | `layerling_create_fan` | setzt einen Lüfter in echter Größe, wie {{ui:shape.fan}} in der Formenbibliothek - den 5015-Radiallüfter oder den 30 x 10 Axiallüfter; Einlass, Auslass und Schraubenlöcher können hinausreichen, um eine Wand zu durchschneiden |
 | `layerling_create_folding_handle` | setzt einen Klappgriff, wie {{ui:shape.foldingHandle}} in der Formenbibliothek: mit Lagern und Stiften fertig gedruckt, auf einer Fläche oder versenkt in einer eigenen Mulde |
@@ -175,6 +176,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_simplify_mesh` | verringert die Dreieckszahl eines importierten Netzes, auf einen Anteil in Prozent oder auf eine Anzahl Dreiecke |
 | `layerling_make_exact` | macht aus einem importierten Netz einen exakten CAD-Körper: Ebenen, Zylinder, Kegel, Kugeln und Tori werden echte Flächen, damit Kanten sauber abrunden und STEP sie trägt |
 | `layerling_save_custom_shape` | legt Körper als eigene Form ab, auf dem Server oder im Browser, um sie in andere Entwürfe einzusetzen |
+| `layerling_new_design_from_selection` | legt einen neuen Entwurf nur aus den ausgewählten Körpern (oder `ids`) an; der offene Entwurf bleibt unverändert |
 | `layerling_list_custom_shapes` | listet die eigenen Formen auf dem Server und im Browser |
 | `layerling_insert_custom_shape` | setzt eine eigene Form in den offenen Entwurf, wahlweise an eine Stelle x/z |
 | `layerling_delete_custom_shape` | entfernt eine eigene Form; eingesetzte Körper bleiben |
@@ -184,7 +186,7 @@ Die KI arbeitet mit denselben Funktionen wie du, sie läuft über denselben Weg 
 | `layerling_set_section_view` | schneidet die Ansicht entlang einer Ebene auf, um ins Innere zu sehen (nur die Ansicht, nichts wird zerteilt) |
 | `layerling_measurements` | blendet die Messungen des Maßbands ein oder aus und listet sie mit ihren Längen auf; dazu die Maße um die Auswahl, wie [[Q]]; tippt auch eine Länge für eine Messung ein, die den Körper an ihrem Ende verschiebt wie ein Klick auf ihre Zahl |
 | `layerling_measure_angle` | misst einen Winkel wie der Winkelmesser: an der Ecke von drei Punkten oder zwischen zwei ebenen Flächen, und zeigt ihn in der Ansicht |
-| `layerling_saved_view` | speichert die aktuelle Ansicht unter der Taste 7, 8, 9 oder 0 und holt sie zurück, wie Umschalt+Taste und die Taste (nur die Ansicht); setzt auch die Startansicht neuer Entwürfe |
+| `layerling_saved_view` | speichert die aktuelle Ansicht unter der Taste 7, 8, 9 oder 0 und holt sie zurück, wie Umschalt+Taste und die Taste (nur die Ansicht); setzt auch die Startansicht neuer Entwürfe; mit frame zoomt sie so, dass die genannten Objekte oder alle sichtbaren die Ansicht füllen, wie F |
 | `layerling_build_plates` | listet, fügt hinzu, benennt, sortiert und entfernt die Druckplatten, setzt Objekte auf eine Platte und verteilt sie auf die Platten, wie die Plattenleiste |
 | `layerling_clear_history` | löscht jeden Rückgängig-Schritt endgültig, wie der Knopf „Verlauf löschen“ im Verlaufsblick; verlangt `confirm: true` |
 | `layerling_delete_history_steps` | löscht einzelne Stände des Verlaufs endgültig, nie den aktuellen, wie der Papierkorb neben einem Schritt in der Liste der Verlaufsansicht; braucht `steps` und `confirm: true` |

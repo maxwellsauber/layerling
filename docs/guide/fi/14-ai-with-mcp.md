@@ -102,7 +102,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_add_font` | lisää oman fontin tekstiä varten TrueType-, OpenType- tai WOFF-tiedostosta; fontti säilyy selaimessa, ja suunnitelma säilyttää vain käyttämänsä kirjaimet |
 | `layerling_list_fonts` | luettelee sisäänrakennetut ja omat fontit tunnisteineen ja nimineen |
 | `layerling_import_mesh` | tuo kolmioverkon suunnitelmaan |
-| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan |
+| `layerling_update_object` | muuttaa mittoja, sijaintia, väriä, nimeä, tilaa (kiinteä tai reikä) ja kaikkea muuta, mikä muotoon kuuluu, myös tekstin kirjainreunan; kappaleluettelon kansio |
 | `layerling_align_objects` | tasaa kohteita toisiinsa nähden |
 | `layerling_scale_objects` | skaalaa kohteita prosenttiarvolla, yhdessä tai kunkin paikallaan, tai pienoismallin mittakaavaan kuten 1:87 |
 | `layerling_lay_flat` | asettaa kohteen yhdellä pinnallaan tulostusalustalle |
@@ -148,6 +148,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_text_block` | tekee tekstilohkon: tekstistä tulee ensimmäinen useammasta rivistä, joista jokainen on oma tekstinsä edellisen alla, tasattuna vasemmalle, keskelle tai oikealle, ja kukin rivi saman kokoisena tai pienempänä |
 | `layerling_layer_icon` | tekee SVG-kuvakkeesta (tiedoston tekstistä tai pursotetusta luonnoskappaleesta) kerrostetun kuvakekyltin moniväritulostukseen – kuvakkeen, leveämmät reunukset ja reiättömän pohjalevyn – tai rakentaa sellaisen uudelleen uudella leveydellä tai uusilla kerroksilla; määrän avulla se täyttää tulostusalustan kopioilla; `flush` upottaa kerrokset alimpaan kerrokseen niin, että kaikki värit päättyvät samalle tasaiselle pinnalle (true, false tai syvyys 0,2–5 mm) |
 | `layerling_create_qr_code` | luo tekstistä tai verkko-osoitteesta QR-koodin, kuten muotokirjaston muoto {{ui:shape.qrCode}} – pelkän koodin, kohokuviona laatalla tai kaiverrettuna – virheenkorjauksella, leveydellä, korkeudella, suoja-alueella ja pyydettäessä reikänä; varoittaa, jos moduuli jää alle 0,8 mm:n |
+| `layerling_create_tool_insert` | tekee kaukalon, jossa on työkaluihin sovitetut taskut, kuten muotokirjaston muoto {{ui:shape.toolInsert}} – paperiarkilla olevien työkalujen valokuvasta (A4, Letter ja muut koot tai annetut arkin kulmat) tai SVG-piirroksesta, väljyydellä työkalujen ympärillä, taskujen syvyydellä, pohjalla ja sormikoloilla sekä umpinaisena kappaleena laatikkoon tai vetolaatikkoon tai Gridfinity-rasiana |
 | `layerling_create_sbc_board` | asettaa SBC-piirilevyn todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.sbcBoard}} – Raspberry Pi 5, 4, 3 B+, Zero 2 W tai BIGTREETECH Pi – reikineen ja liittimineen, reunaliittimien välyksineen, annettuun paikkaan sekä tarvittaessa reikänä kotelon leikkaamista varten |
 | `layerling_create_fan` | asettaa tuulettimen todellisessa koossaan, kuten muotokirjaston muoto {{ui:shape.fan}} – 5015-radiaalipuhaltimen tai 30 x 10 -aksiaalituulettimen; sen imuaukko, poistoaukko ja ruuvinreiät voivat ulottua ulos leikkaamaan seinämän läpi |
 | `layerling_create_folding_handle` | asettaa taittuvan kantokahvan, kuten muotokirjaston muoto {{ui:shape.foldingHandle}}: paikalleen tulostuvana korvakkeineen ja tappeineen, pinnalle tai omaan kaukaloonsa upotettuna |
@@ -175,6 +176,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_simplify_mesh` | vähentää tuodun verkon kolmiomäärää prosenttiosuuteen tai tiettyyn kolmiomäärään |
 | `layerling_make_exact` | muuntaa tuodun verkon tarkaksi CAD-kappaleeksi: tasoista, sylintereistä, kartioista, palloista ja toruksista tulee oikeita pintoja, jotta särmät pyöristyvät siististi ja STEP-vienti säilyttää ne |
 | `layerling_save_custom_shape` | tallentaa kappaleita omaksi muodoksi palvelimelle tai selaimeen muihin suunnitelmiin lisättäväksi |
+| `layerling_new_design_from_selection` | luo uuden mallin vain valituista kappaleista (tai `ids`) ja jättää avoimen mallin ennalleen |
 | `layerling_list_custom_shapes` | luettelee palvelimella ja selaimessa olevat omat muodot |
 | `layerling_insert_custom_shape` | lisää oman muodon avoinna olevaan suunnitelmaan, halutessasi tiettyyn x/z-kohtaan |
 | `layerling_delete_custom_shape` | poistaa oman muodon; suunnitelmiin lisätyt kappaleet säilyvät |
@@ -184,7 +186,7 @@ Tekoäly toimii samoilla toiminnoilla kuin sinä ja kulkee samaa reittiä kuin o
 | `layerling_set_section_view` | leikkaa näkymän auki tasoa pitkin sisään katsomista varten (koskee vain näkymää, mitään ei leikata poikki) |
 | `layerling_measurements` | näyttää tai piilottaa mittanauhan mittaukset ja luettelee ne pituuksineen, piilottaa tai näyttää valinnan ympärillä olevat mitat kuten [[Q]] ja kirjoittaa johonkin niistä pituuden, mikä siirtää sen päässä olevaa kappaletta samalla tavalla kuin luvun napsauttaminen |
 | `layerling_measure_angle` | mittaa kulman kuten kulmamitta: kolmen pisteen kärjestä tai kahden tasaisen pinnan väliltä, ja näyttää sen näkymässä |
-| `layerling_saved_view` | tallentaa nykyisen näkymän numeronäppäimeen 7, 8, 9 tai 0 ja palaa siihen kuten Shift+näppäin ja kyseinen näppäin (koskee vain näkymää); asettaa myös uusien suunnitelmien aloitusnäkymän |
+| `layerling_saved_view` | tallentaa nykyisen näkymän numeronäppäimeen 7, 8, 9 tai 0 ja palaa siihen kuten Shift+näppäin ja kyseinen näppäin (koskee vain näkymää); asettaa myös uusien suunnitelmien aloitusnäkymän; frame zoomaa näkymää niin, että annetut objektit tai kaikki näkyvät täyttävät sen, kuten F |
 | `layerling_build_plates` | luettelee, lisää, nimeää, järjestää ja poistaa tulostusalustoja, siirtää kohteita tulostusalustalle ja järjestelee niitä alustoille kuten tulostusalustapalkki |
 | `layerling_clear_history` | poistaa jokaisen kumousaskeleen lopullisesti kuten Historia-näkymän ”Poista historia” -painike; vaatii arvon `confirm: true` |
 | `layerling_delete_history_steps` | poistaa yksittäisiä historian tiloja lopullisesti, ei koskaan nykyistä, kuten Historia-näkymän luettelossa askeleen vieressä oleva roskakori; vaatii parametrin `steps` ja arvon `confirm: true` |

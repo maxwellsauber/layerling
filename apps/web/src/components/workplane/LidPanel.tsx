@@ -15,6 +15,7 @@ import { lidTurnsWithHinge } from "@/lib/lidGroup";
 import {
   LID_FITS,
   LID_HANDLES,
+  LID_NOTCH_COUNTS,
   LID_HINGE_SIDES,
   LID_HINGE_STYLES,
   LID_HINGE_TYPES,
@@ -934,6 +935,20 @@ export function LidPanel({
               <span>{t("lid.latchBack")}</span>
             </label>
           )}
+          {/* Latches on the left and right sides too, as many on each of their own (Discussion #2401); not with a hinge. */}
+          {settings.hinge ? null : (
+            <EdgeModifierSlider
+              label={t("lid.latchSides")}
+              value={settings.latchSides}
+              min={0}
+              max={MAX_LID_LATCHES}
+              step={1}
+              workspace={workspace}
+              decimals={0}
+              disabled={busy}
+              onChange={(value) => onChange({ latchSides: normalizeLidOptions({ latchSides: value }).latchSides })}
+            />
+          )}
           {settings.latchStyle === "bolt" ? (<>
             <EdgeModifierSlider label={t("lid.boltDiameter")} value={settings.boltDiameter} min={MIN_LID_BOLT_DIAMETER} max={MAX_LID_BOLT_DIAMETER} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ boltDiameter: value })} />
             <EdgeModifierSlider label={t("lid.boltTravel")} value={settings.boltTravel} min={MIN_LID_BOLT_TRAVEL} max={MAX_LID_BOLT_TRAVEL} step={0.5} workspace={workspace} length disabled={busy} onChange={(value) => onChange({ boltTravel: value })} />
@@ -1050,6 +1065,29 @@ export function LidPanel({
           <span className="shell-openings-summary">{t(slide ? (handle === "tab" ? "lid.handleHint.tabSlide" : "lid.handleHint.notchSlide") : `lid.handleHint.${handle}`)}</span>
         ) : null}
       </div>
+
+      {/* How many finger notches (Discussion #2378): a tight lid without a hinge may take one on two or all four sides. */}
+      {handle === "notch" && !slide && !(settings.hinge && hingeFits) ? (
+        <div className="edge-modifier-field shell-openings" role="radiogroup" aria-label={t("lid.notches")} data-testid="lid-notches">
+          <span>{t("lid.notches")}</span>
+          <div className="shell-opening-options">
+            {LID_NOTCH_COUNTS.map((count) => (
+              <button
+                key={count}
+                type="button"
+                role="radio"
+                aria-checked={settings.notches === count}
+                className={settings.notches === count ? "active" : ""}
+                disabled={busy}
+                onClick={() => onChange({ notches: count })}
+              >
+                {count}
+              </button>
+            ))}
+          </div>
+          {settings.notches > 1 ? <span className="shell-openings-summary">{t(`lid.notchesHint.${settings.notches as 2 | 4}`)}</span> : null}
+        </div>
+      ) : null}
 
       {/* A label for each compartment, cut into the plate: outside on its top, inside over the compartment. */}
       {lidLabelsFit(settings) ? (

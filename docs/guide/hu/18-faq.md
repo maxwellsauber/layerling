@@ -16,7 +16,7 @@ Bővebben: [Hol vannak a terveid](chapter:files-and-saving#hol-vannak-a-terveid)
 
 ### Eltűntek a terveim. Mi történt?
 
-A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt.
+A tervek egy számítógép egyetlen böngészőjében vannak. Eltűnnek, ha a böngészőben törölték az oldal adatait, és másik böngészőben vagy másik számítógépen nem jelennek meg. A Safari Macen, iPhone-on és iPaden hét látogatás nélküli nap után törli egy oldal adatait, kivéve, ha a layerling alkalmazásként van telepítve. Ha van biztonsági mentésed, a kezdőlapon a {{ui:dashboard.restoreBackup}} visszahozza a terveket a mappáikkal és képeikkel együtt. Ha egy terv kártyája még megvan, de a tartalma eltűnt, a layerling nem nyitja meg üresen, így semmi sem mentődik rá; hozza vissza a(z) {{ui:dashboard.restoreBackup}} vagy a(z) {{ui:backups.title}} segítségével. Ha tervek elvesztették a tartalmukat, a(z) {{ui:dashboard.backupAll}} mentés előtt felsorolja őket, a biztonsági mentések mappája pedig változatlan marad, hogy egy régebbi mentés, amely még tartalmazza őket, ne íródjon felül.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -29,6 +29,12 @@ Bővebben: [Korábbi változatok](chapter:files-and-saving#korabbi-valtozatok)
 ### Hogyan menthetek mappába iPhone-on vagy iPaden?
 
 iPhone-on és iPaden a(z) {{ui:dashboard.backupAll}} a ZIP-fájlt a megosztás menünek adja át. Ott válaszd a „Mentés a Fájlokba” lehetőséget és egy mappát, például az iPaden vagy az iCloud Drive-on. Ha a csomagolás tovább tart, a menüt csak az üzenetben a(z) {{ui:status.backupShareNow}} gombra koppintás nyitja meg, mert a Safari ehhez friss koppintást kér. Ha mentés nélkül bezárod a menüt, az üzenet felajánlja: {{ui:status.saveAsDownload}}. Letöltésként a Safari megkérdezi, letöltse-e a fájlt „a layerling.com-on”; ez azt jelenti: a layerling.com-ról.
+
+Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
+
+### A Dropbox fájljai hiányoznak a layerlingben iPaden. Mit tegyek?
+
+A layerling csak azt látja, amit a Fájlok app mutat, mert az iPad fájlablaka a rendszeré. Ha ott hiányoznak mappák vagy fájlok, bár a Dropbox app mutatja őket, nyisd meg a Dropboxot az iPaden, menj az Account → Settings → Files menübe, és válaszd a „Convert all to classic integration” lehetőséget. Ezután nyisd meg a Fájlok appot, és nézd meg újra a Dropboxot.
 
 Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#bizto
 Az abban a böngészőben tárolt tervek törlődnek, és azok a korábbi változatok is, amelyeket a layerling ott őrzött. A {{ui:dashboard.backupAll}} által készített ZIP, a .lyl-fájljaid és a lemezeden lévő mentési mappa érintetlen marad. Először ments, aztán törölj.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
+
+### A beállításaim nem maradnak meg az új terveknél. Mit tegyek?
+
+A beállítások ablakában tett változtatások a nyitott tervre vonatkoznak. Hogy minden új terv és minden megnyitott STL- vagy 3MF-fájl ezekkel induljon, nyomd meg a beállítások ablakának alján a {{ui:workspace.makeDefault}} gombot; ezután a gomb ezt mutatja: {{ui:workspace.defaultSaved}}. Egy forma tulajdonságainál a {{ui:inspector.saveDefaults}} csak az adott formafajta méretét, beállításait és színét jegyzi meg. Egy .lyl-fájl a saját beállításait hozza; a {{ui:workspace.useMyDefault}} az ilyen tervnek a tiédet adja. A layerling.com-on az alapértelmezés a böngésző tárhelyén van, ezért a böngészőadatok törlése, bezáráskor is, eltünteti.
+
+Bővebben: [A beállítások ablaka](chapter:view-and-workplane#a-beallitasok-ablaka)
+
+### Hogyan használhatom újra az alkatrészeket más tervekben?
+
+Amit sok tervbe be szeretnél tenni, azt mentsd a {{ui:myShapes.title}} közé: jelöld ki, nyisd meg az alakzattárat, és kattints erre: {{ui:myShapes.saveSelection}}. Ezután bármelyik tervbe egy kattintással vagy húzással beteheted. Ha a kijelölt részekből inkább külön terv legyen, amelyből valami újat kezdesz, használd ezt: {{ui:newFromSelection.command}}; a megnyitott terv nem változik.
+
+Bővebben: [Saját alakzatok](chapter:shapes#sajat-alakzatok), [Új terv a kijelölésből](chapter:shapes#uj-terv-a-kijeloelesbol)
 
 ### Hogyan térhetek vissza egy korábbi állapothoz?
 
@@ -72,7 +90,7 @@ Bővebben: [Biztonsági mentés és továbbadás](chapter:files-and-saving#bizto
 
 ### Van letölthető alkalmazás?
 
-A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. Saját példány futtatásához Windowshoz gyors indítás, valamint Docker-image áll rendelkezésre.
+A layerling a böngészőből telepíthető: ekkor saját ikonja és ablaka van, és hálózat nélkül is elindul. Letölthető telepítőprogram nincs, és nem is lesz sem Windowshoz, macOS-hez, iOS-hez, iPadOS-hez, Linuxhoz, sem más rendszerhez: a böngészős változat már szinte minden platformon fut, minden rendszerhez minden frissítésnél újra kellene építeni egy változatot, ez pénzbe kerül, az Apple-eszközökre szánt alkalmazások pedig csak Apple-eszközön építhetők. Az ilyen változatok sem teljesítményben, sem biztonságban, sem másban nem hoznának előnyt, inkább az ellenkezőjét: többletterhet hoznának magukkal, mert mindegyiknek saját webszervert kellene mellékelnie. Az eredeti csak a layerling.com-on található. **Ne tölts le és ne futtass „layerling” telepítőt semmilyen rendszerhez semmilyen más oldalról:** nem a layerlingtől származik, és kártevőt tartalmazhat. A biztonság kedvéért a layerlinget mindig csak a layerling.com-ról szerezd be. Saját példány futtatásához Windowshoz gyors indítás, valamint Docker-image áll rendelkezésre.
 
 Bővebben: [Telepítés alkalmazásként](chapter:offline-and-install#telepites-alkalmazaskent) és [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
@@ -178,7 +196,7 @@ Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-te
 
 ### Nem mentődik a terv, pedig a tárhely szinte üres. Mit tegyek?
 
-Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen.
+Ilyenkor a böngésző tárhelye a layerling.com számára megsérült: minden írást elutasít, pedig van hely, és sem a tervek törlése, sem egy frissítés nem segít. Először mentsd el a terveidet: ezt .lyl-exporttal, a többit a kezdőlapon a(z) {{ui:dashboard.backupAll}} gombbal. Aztán töröld a layerling.com webhelyadatait a böngésző beállításaiban (Chrome-ban: `chrome://settings/content/all`; ez a telepített alkalmazásra is vonatkozik), nyisd meg újra a layerlinget, és hozz vissza mindent a(z) {{ui:dashboard.restoreBackup}} gombbal. Ha az üzenet visszatér, nézd meg, mennyi szabad hely maradt a lemezen. A piros üzenet a jobb felső nyíllal kis sávvá hajtható össze, és a címsoránál fogva áthelyezhető.
 
 Bővebben: [A terveid, a te biztonsági mentésed](chapter:files-and-saving#a-terveid-a-te-biztonsagi-mentesed)
 
@@ -250,6 +268,12 @@ A többszínű SVG színenként egy testként érkezik, ezért a kitöltése nem
 
 Bővebben: [Importálás](chapter:files-and-saving#importalas)
 
+### Hogyan tehetek tömörré egy üreges importált modellt?
+
+A fallal és üres belsővel exportált modell két felületből áll: a külső és a belső héjból. Jelöld ki, és kattints a(z) {{ui:inspector.separateParts}} gombra (a jobb gombos menüben is megtalálod): a belső héj önálló testté válik. Jelöld ki és told ki: a külső héj tömör testként marad meg. Vágásra nincs szükség.
+
+Bővebben: [Részek szétválasztása](chapter:solids-and-holes#reszek-szetvalasztasa)
+
 ## Lekerekítések és letörések
 
 ### Hogyan kerekítem le egy doboz vagy lap sarkait?
@@ -278,6 +302,12 @@ Az STL, az OBJ és a 3MF csak háromszögeket hoz magával, az éleszközök ped
 
 Bővebben: [Importált háló pontossá tétele](chapter:files-and-saving#importalt-halo-pontossa-tetele)
 
+### Miért vannak a körminta másolatai ilyen messze egymástól?
+
+A körminta a másolatokat egy középpont körül forgatja, és a darab távolsága ettől a ponttól a sugár. Ha nem adsz meg forgatási pontot, a középpont a lap közepe. A középtől távol álló darab ezért nagy kört kap. Szoros gyűrűhöz állítsd a minta {{ui:array.centerX}} és {{ui:array.centerY}} mezőjét a darab saját helyére, vagy a minta megnyitása előtt kattints a darab egy lapjára a {{ui:editor.tool.rotationPivot}} paranccsal.
+
+Továbbiak: [Ismétlés: sor és kör](chapter:select-and-arrange#ismetles-sor-es-koer)
+
 ## Csoportok, lyukak és méretek
 
 ### Miért lesznek oválisak a lyukak, amikor megnyújtok egy csoportot?
@@ -301,6 +331,12 @@ Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 ### Miért tűnt el egy alkatrész a csoportosításkor?
 
 Egy csoportban a furatok minden olyan tömör testet kivágnak a csoportból, amelyhez hozzáérnek. Az az alkatrész, amelynek egy furatban a helye, például egy persely egy lyukban, szintén kivágódik, ha mindent egy lépésben csoportosítasz. Bontsd fel a csoportot ezzel: [[Ctrl]]+[[Shift]]+[[G]], csoportosítsd először a testet a furataival, majd jelöld ki ezt a csoportot az alkatrésszel együtt, és csoportosíts újra. Az első csoport furatai ekkor csak azt vágják, ami benne van.
+
+Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
+
+### Miért nem tudok felbontani egy csoportot?
+
+A csoport vagy köteg zárolva van, vagy az alakja zárolva van (a beállítások tetején világít a lakat vagy a pajzs, és a fogantyúk mellett is látszik a lakat). Oldd fel a [[Ctrl]]+[[L]] billentyűvel (vagy az alak zárolását a [[Ctrl]]+[[Shift]]+[[L]] billentyűvel), illetve kattints a lakatra vagy pajzsra a beállításokban vagy az objektumlistában; ezután a {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) és a {{ui:inspector.separateParts}} újra működik.
 
 Bővebben: [Csoportosítás](chapter:solids-and-holes#csoportositas)
 
@@ -382,6 +418,14 @@ A vízszintes lyukat felül át kell hidalni, és ott a filament belóg. A felü
 Bővebben: [Csepp alakú lyuk](chapter:threads-and-mechanics#csepp-alaku-lyuk)
 
 ## A layerlingről
+
+### Hogyan készül a layerling, és mennyibe kerül?
+
+A layerlinget teljes munkaidőben fejlesztik, minden nap, MI-ügynökökkel együtt. Az egyik ügynök elkészít egy módosítást, más ügynökök függetlenül megnézik, hibákat keresnek benne és tesztelik, majd visszakerül az elsőhöz javításra. Ez sok körön át megy oda-vissza, és minden kör sokáig tart, mert minden lépést alaposan ellenőriznek, mielőtt bármi kikerülne. A layerlingbe mások által készített modulok pontosan ugyanezeken az ellenőrzéseken mennek át, ahogy a felhasználók hibabejelentései és pull requestjei is: az MI mindezen dolgozik.
+
+A layerling ingyenes, nem kér fiókot, és ingyenes is marad. Elkészíteni viszont nem ingyen lehet: a mögötte álló MI-ügynökök havonta sok pénzbe kerülnek, és a layerling teljes munkaidős munka, amelyből a fejlesztőnek meg is kell élnie. Egy [kis adomány](support:) segít mindezt kifizetni: az MI munkáját, a szervert és a fejlesztő idejét.
+
+Bővebben: [Saját üzemeltetés](chapter:offline-and-install#sajat-uezemeltetes)
 
 ### Ingyenes a layerling, és eladhatom, amit benne tervezek?
 

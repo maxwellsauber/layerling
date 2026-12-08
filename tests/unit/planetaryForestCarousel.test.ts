@@ -18,7 +18,7 @@ import {unzipSync,strFromU8} from 'fflate';
 let r:ManifoldToplevel;beforeAll(async()=>{r=await manifoldModule();r.setup();await loadTextFonts();});
 it('builds a real stationary tree with six individually editable spinning dancers',()=>{
  const [shape,figure,tree]=buildForestCarousel(r,false);expect(sideDriveIsComplete(shape)).toBe(true);
- expect(shape.sideDrive!.artwork!.map(a=>a.target)).toEqual(['planet-1','planet-2','planet-3','planet-4','planet-5','planet-6','centerpiece','base','base','base','base']);
+ expect(shape.sideDrive!.artwork!.map(a=>a.target)).toEqual(['planet-1','planet-2','planet-3','planet-4','planet-5','planet-6','centerpiece','backdrop','backdrop','backdrop','backdrop']);
  const m=sideDriveMeasures(shape.sideDrive!),q=solvePlanetary(sideDriveMechanism(shape.sideDrive!));
  expect(m.axis-shape.sideDrive!.reach-18).toBeGreaterThan(q.orbit+12);
  expect(figure.rotationX).toBe(90);expect(tree.height).toBeGreaterThan(30);

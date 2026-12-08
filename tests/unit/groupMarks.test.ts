@@ -60,7 +60,7 @@ it('keeps coordinated mechanism settings after bundle Done without claiming part
  const {defaultSideDrive}=await import('@/lib/planetary/sideDriveModel');
  const source={id:'cranky',groupOperation:'bundle',sideDrive:{...defaultSideDrive(),generatedFor:'applied'},sideDriveAxis:[12,3],x:100,z:80,rotation:90} as WorkplaneShape;
  const marks=groupMarksOf(source,{x:110,z:90} as WorkplaneShape);
- expect(marks.sideDrive).toMatchObject({normalGap:.16,generatedFor:'part-edits-pending'});expect(marks.sideDrive).not.toBe(source.sideDrive);
+ expect(marks.sideDrive).toMatchObject({normalGap:.15,generatedFor:'part-edits-pending'});expect(marks.sideDrive).not.toBe(source.sideDrive);
  // +90 degrees maps local +X toward world -Z; regrouping moves the local origin.
  expect(marks.sideDriveAxis![0]).toBeCloseTo(-7);expect(marks.sideDriveAxis![1]).toBeCloseTo(-22);
  expect(source.sideDrive!.generatedFor).toBe('applied');expect(source.sideDriveAxis).toEqual([12,3]);

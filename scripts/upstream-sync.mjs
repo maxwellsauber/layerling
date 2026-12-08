@@ -5,6 +5,7 @@ import {readFileSync, mkdirSync, openSync, closeSync, unlinkSync, existsSync, cp
 import {resolve, join, dirname} from 'node:path';
 import {hostname, tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
+import {assertExpectationOnly,assertRecoveryInputs,verifyFilteredRetry} from './upstream-sync-recovery.mjs';
 import {hash, digest, save, read, fileHash, tree, snapshot, artifacts, reusable, environment} from './upstream-sync-receipt.mjs';
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8',maxBuffer:64*1024*1024,stdio:['ignore','pipe','pipe']}).trimEnd();
 const root=git('rev-parse','--show-toplevel');process.chdir(root);
@@ -108,15 +109,25 @@ function testReport(path){
  const failed=assertions.filter(a=>a.status==='failed');
  return {report,failed,assertions};
 }
-function testRun(files,maxWorkers,label){
+function testRun(files,maxWorkers,label,{filter,filtered=false}={}){
  const path=join(home,'logs',`${Date.now()}-${label}.json`);
- const result=command('npm',['test','--',...files,`--maxWorkers=${maxWorkers}`,'--reporter=json',`--outputFile=${path}`],{allowFailure:true});
+ const progress=path.replace(/\.json$/,'.progress.jsonl'),reporter=join(dirname(fileURLToPath(import.meta.url)),'upstream-sync-progress.mjs');
+ const beforeProgress=process.env.UPSTREAM_SYNC_PROGRESS_FILE;process.env.UPSTREAM_SYNC_PROGRESS_FILE=progress;
+ let result;try{result=command('npm',['test','--',...files,...(filter?['--testNamePattern',filter]:[]),`--maxWorkers=${maxWorkers}`,'--reporter=json',`--reporter=${reporter}`,`--outputFile=${path}`],{allowFailure:true});}finally{if(beforeProgress===undefined)delete process.env.UPSTREAM_SYNC_PROGRESS_FILE;else process.env.UPSTREAM_SYNC_PROGRESS_FILE=beforeProgress;}
+
  if(result.signal||result.error)throw Error(`Interrupted test process; never reusable. See ${result.log}`);
- const parsed=testReport(path);if(result.status!==0){state.lastFailedTestPath=path;persist();}return {...parsed,...result,path};
+ const parsed=filtered?{report:read(path),assertions:[],failed:[]}:testReport(path);if(result.status!==0){state.lastFailedTestPath=path;persist();}return {...parsed,...result,path};
 }
 function tests(files,full){
  metric(full?'fullValidationExecutions':'targetedExecutions');
- const result=testRun(files,workers,full?'full':'targeted');
+ let selection=files;
+ if(full){const receipt=read(receiptFile),current=takeSnapshot();if(reusable(receipt,'targeted',current)){
+   const covered=receipt.stages.targeted.coveredFiles??(receipt.stages.targeted.reports??[]).flatMap(p=>testReport(p).report.testResults.map(s=>s.name));
+   const excluded=[...new Set(covered.map(p=>p.startsWith(root+'/')?p.slice(root.length+1):p).filter(p=>/^tests\/unit\/.*\.test\.ts$/.test(p)))];
+   selection=excluded.flatMap(p=>['--exclude',p]);state.fullTestExclusions=excluded;persist();
+   console.log(`Full validation: reusing ${excluded.length} already-validated test files; running the remaining standard suite.`);
+ }}
+ const result=testRun(selection,workers,full?'full':'targeted');
  if(result.status===0&&result.report.success===true&&result.failed.length===0)return [result.path];
  const timeout=a=>/timed out|timeout/i.test((a.failureMessages??[]).join('\n'));
  if(!result.failed.length||!result.failed.every(timeout)){
@@ -132,6 +143,26 @@ function tests(files,full){
  }
  return reports;
 }
+
+function repairExpectations(){
+ init();sanity();const receipt=read(receiptFile),before=receipt?.snapshot,current=takeSnapshot();
+ if(!before||receipt.stages.targeted?.status!=='failed')throw Error('Requires a completed failed targeted stage.');
+ const reportPath=state.lastFailedTestPath,original=testReport(reportPath),files=[...new Set(original.failed.map(a=>a.file.startsWith(root+'/')?a.file.slice(root.length+1):a.file))];
+ const tooling=['AGENTS.md','UPSTREAM_SYNC.md','scripts/upstream-sync.mjs','scripts/upstream-sync-recovery.mjs','scripts/upstream-sync-progress.mjs','tests/maintenance/upstream-sync-recovery.test.mjs'];
+ const changed=assertRecoveryInputs(before,current,files,tooling);
+ for(const file of files){const old=execFileSync('git',['show',`${state.checkpoint}:${file}`],{encoding:'utf8',maxBuffer:64*1024*1024});if(hash(old)!==before.source[file])throw Error('The original test input is not recoverable from the checkpoint: '+file);assertExpectationOnly(old,readFileSync(join(root,file),'utf8'));}
+ const escaped=original.failed.map(a=>a.fullName.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+ save(join(home,'expectation-recovery-before.json'),receipt);
+ metric('targetedExecutions');const retry=testRun(files,1,'expectation-retry',{filter:'^(?:'+escaped.join('|')+')$',filtered:true});
+ if(retry.status!==0)throw Error('Expectation retry failed: '+retry.path);
+ const coverage=verifyFilteredRetry(original.report,retry.report),after=takeSnapshot();if(current.keys.targeted!==after.keys.targeted)throw Error('Inputs changed during the retry.');
+ const audit=join(home,'expectation-recovery.json');save(audit,{checkpoint:state.checkpoint,target:state.target,changed,coverage,original:{path:reportPath,hash:fileHash(reportPath)},retry:{path:retry.path,hash:fileHash(retry.path)},before,after});
+ const evidence=[...new Set([reportPath,retry.path,audit,join(home,'expectation-recovery-before.json')])].map(path=>({path,hash:fileHash(path)}));
+ if(reusable(receipt,'typecheck',before))receipt.stages.typecheck={...receipt.stages.typecheck,key:after.keys.typecheck,recoveredFromKey:receipt.stages.typecheck.key,evidence:[...receipt.stages.typecheck.evidence,...evidence]};
+ receipt.snapshot=after;receipt.stages.targeted={status:'passed',exitCode:0,key:after.keys.targeted,finished:new Date().toISOString(),reports:[reportPath,retry.path],coveredFiles:coverage.coveredFiles,recovery:audit,evidence};
+ save(receiptFile,receipt);state.failure=null;state.phase='merging';state.metrics.reusedAssertions=coverage.reused;persist();console.log(`Reused ${coverage.reused} passing assertions; ${coverage.retried} corrected expectations passed. Run validate for the remaining suite/build.`);
+}
+
 function validate(){
  init();sanity();
  const lock=fileHash(join(root,'package-lock.json'));
@@ -286,6 +317,7 @@ try{
   if(mode==='start'||mode==='run'){start();if(mode==='run'&&state.phase!=='done'){validate();finish();}}
   else if(mode==='resume')resume();
   else if(mode==='validate')validate();
+  else if(mode==='repair-expectations')repairExpectations();
   else if(mode==='finish'||mode==='finalize')finish();
   else if(mode==='targeted'){init();sanity();tests([ref,...extra],false);}
   else if(mode==='baseline')baseline(ref==='upstream/main'?[]:[ref,...extra]);

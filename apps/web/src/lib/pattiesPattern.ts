@@ -8,84 +8,16 @@
  * than the gap, so a plate with the figures cut out stays in one piece and its bars can be printed.
  */
 
-import { DEFAULT_PATTIES_MOTIF, PATTIES_MOTIFS, normalizePattiesMotifLoops, pattiesMotifOutlines } from "@/lib/pattiesMotifShapes";
+import { pattiesMotifOutlines } from "@/lib/pattiesMotifShapes";
+import { PATTIES_MIN_GAP, normalizePatties } from "@/lib/pattiesSettings";
 import type { PattiesAlternate, PattiesCell, PattiesLayout, PattiesMode, PattiesMotif, PattiesOutline, PattiesPattern, PattiesSettings } from "@/types/layerling";
 
 export type { PattiesAlternate, PattiesCell, PattiesLayout, PattiesMode, PattiesMotif, PattiesOutline, PattiesPattern, PattiesSettings };
-export { PATTIES_MOTIFS };
+export * from "@/lib/pattiesSettings";
 
 export type PattiesPoint = { x: number; y: number };
 export type PattiesLoop = PattiesPoint[];
 
-export const PATTIES_PATTERNS = ["warp", "dots", "petals", "scales", "waves", "cells", "bricks", "triangles", "diamonds", "weave", "herringbone", "rays", "pegboard", "motif"] as const satisfies readonly PattiesPattern[];
-export const PATTIES_OUTLINES = ["rectangle", "round", "polygon", "star", "fan"] as const satisfies readonly PattiesOutline[];
-export const PATTIES_LAYOUTS = ["straight", "polar"] as const satisfies readonly PattiesLayout[];
-export const PATTIES_MODES = ["stencil", "raised", "sunk", "pieces"] as const satisfies readonly PattiesMode[];
-export const PATTIES_CELLS = ["pill", "ellipse"] as const satisfies readonly PattiesCell[];
-export const PATTIES_ALTERNATES = ["none", "mirror", "turn"] as const satisfies readonly PattiesAlternate[];
-
-export const DEFAULT_PATTIES_WIDTH = 80;
-export const DEFAULT_PATTIES_DEPTH = 80;
-export const DEFAULT_PATTIES_HEIGHT = 1.6;
-
-export const DEFAULT_PATTIES: PattiesSettings = {
-  motifAlternate: "none", motifAlternateStyle: "rotate", motifMirrorX: false, motifMirrorY: false, motifStagger: 50, motifScale: 100,
-  wallTaper: 0,
-  pattern: "warp",
-  outline: "rectangle",
-  corners: 6,
-  layout: "straight",
-  mode: "stencil",
-  cell: "pill",
-  count: 9,
-  rows: 0,
-  gap: 1.2,
-  bulge: 40,
-  focusX: 0,
-  focusY: 0,
-  turn: 0,
-  roundness: 100,
-  sides: 6,
-  amount: 50,
-  seed: 1,
-  frame: 3,
-  base: 0.8,
-  seamless: false,
-  cutEdge: false,
-  hub: 20,
-  fanTop: 80,
-  fanBottom: 60,
-  fanSide: 90,
-  motif: DEFAULT_PATTIES_MOTIF,
-  alternate: "none",
-  tilt: 0,
-  chamfer: 0,
-  shakeMove: 0,
-  shakeTurn: 0,
-  shakeSize: 0,
-};
-
-export const PATTIES_MIN_COUNT = 1;
-export const PATTIES_MAX_COUNT = 60;
-export const PATTIES_MAX_ROWS = 60;
-/** The thinnest bar a 0.4 mm nozzle lays down in one line. */
-export const PATTIES_MIN_GAP = 0.4;
-export const PATTIES_MAX_GAP = 20;
-export const PATTIES_MAX_FRAME = 50;
-export const PATTIES_MIN_BASE = 0.2;
-export const PATTIES_MAX_BASE = 50;
-export const PATTIES_MAX_SIDES = 12;
-export const PATTIES_MIN_CORNERS = 3;
-export const PATTIES_MAX_CORNERS = 12;
-export const PATTIES_MAX_SEED = 9999;
-export const PATTIES_MAX_HUB = 90;
-export const PATTIES_MIN_FAN = 1;
-export const PATTIES_MAX_FAN = 1000;
-/** The steepest the openings slope through the plate, in degrees either way: the same as the hole pattern's. */
-export const PATTIES_MAX_TILT = 60;
-export const PATTIES_MAX_CHAMFER = 50;
-/** The farthest a figure turns at random, in degrees either way. */
-export const PATTIES_MAX_SHAKE_TURN = 180;
 /**
  * The pegboard: upright slots on the grid the common pegboards share, so their hooks and holders fit. The slots are
  * `step` apart both ways and every second place is left out, so two slots in a row are 40 mm apart and the next row
@@ -112,193 +44,6 @@ function finite(value: unknown): value is number {
 
 function clamp(value: number, min: number, max: number) {
   return Math.max(min, Math.min(max, value));
-}
-
-function numberIn(value: unknown, fallback: number, min: number, max: number, step: number) {
-  if (!finite(value)) return fallback;
-  return clamp(Math.round(value / step) * step, min, max);
-}
-
-function oneOf<T extends string>(value: unknown, list: readonly T[], fallback: T): T {
-  return typeof value === "string" && (list as readonly string[]).includes(value) ? (value as T) : fallback;
-}
-
-export function normalizePattiesPattern(value: unknown): PattiesPattern {
-  return oneOf(value, PATTIES_PATTERNS, DEFAULT_PATTIES.pattern);
-}
-export function normalizePattiesOutline(value: unknown): PattiesOutline {
-  return oneOf(value, PATTIES_OUTLINES, DEFAULT_PATTIES.outline);
-}
-export function normalizePattiesCorners(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.corners, PATTIES_MIN_CORNERS, PATTIES_MAX_CORNERS, 1);
-}
-export function normalizePattiesLayout(value: unknown): PattiesLayout {
-  return oneOf(value, PATTIES_LAYOUTS, DEFAULT_PATTIES.layout);
-}
-export function normalizePattiesMode(value: unknown): PattiesMode {
-  return oneOf(value, PATTIES_MODES, DEFAULT_PATTIES.mode);
-}
-export function normalizePattiesCell(value: unknown): PattiesCell {
-  return oneOf(value, PATTIES_CELLS, DEFAULT_PATTIES.cell);
-}
-export function normalizePattiesCount(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.count, PATTIES_MIN_COUNT, PATTIES_MAX_COUNT, 1);
-}
-export function normalizePattiesRows(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.rows, 0, PATTIES_MAX_ROWS, 1);
-}
-export function normalizePattiesGap(value: unknown): number {
-  return Math.round(numberIn(value, DEFAULT_PATTIES.gap, PATTIES_MIN_GAP, PATTIES_MAX_GAP, 0.1) * 10) / 10;
-}
-export function normalizePattiesBulge(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.bulge, -100, 100, 1);
-}
-export function normalizePattiesFocus(value: unknown): number {
-  return numberIn(value, 0, -100, 100, 1);
-}
-export function normalizePattiesTurn(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.turn, -180, 180, 1);
-}
-export function normalizePattiesPercent(value: unknown, fallback: number): number {
-  return numberIn(value, fallback, 0, 100, 1);
-}
-export function normalizePattiesSides(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.sides, 1, PATTIES_MAX_SIDES, 1);
-}
-export function normalizePattiesSeed(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.seed, 0, PATTIES_MAX_SEED, 1);
-}
-export function normalizePattiesFrame(value: unknown): number {
-  return Math.round(numberIn(value, DEFAULT_PATTIES.frame, 0, PATTIES_MAX_FRAME, 0.1) * 10) / 10;
-}
-export function normalizePattiesBase(value: unknown): number {
-  return Math.round(numberIn(value, DEFAULT_PATTIES.base, PATTIES_MIN_BASE, PATTIES_MAX_BASE, 0.1) * 10) / 10;
-}
-export function normalizePattiesHub(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.hub, 0, PATTIES_MAX_HUB, 1);
-}
-export function normalizePattiesFan(value: unknown, fallback: number): number {
-  return Math.round(numberIn(value, fallback, PATTIES_MIN_FAN, PATTIES_MAX_FAN, 0.1) * 10) / 10;
-}
-
-export function normalizePattiesTilt(value: unknown): number {
-  return numberIn(value, DEFAULT_PATTIES.tilt, -PATTIES_MAX_TILT, PATTIES_MAX_TILT, 1);
-}
-export function normalizePattiesChamfer(value: unknown): number {
-  return Math.round(numberIn(value, DEFAULT_PATTIES.chamfer, 0, PATTIES_MAX_CHAMFER, 0.1) * 10) / 10;
-}
-
-export function normalizePattiesShakeTurn(value: unknown): number {
-  return numberIn(value, 0, 0, PATTIES_MAX_SHAKE_TURN, 1);
-}
-
-export function normalizePatties(input: Partial<Record<keyof PattiesSettings, unknown>> | null | undefined): PattiesSettings {
-  const raw = input ?? {};
-  // Playground 1.172 stored the depth taper as `chamfer`. Its custom motif
-  // fields distinguish it from upstream's planar chamfer in older files.
-  const legacyTaper = raw.wallTaper === undefined && raw.chamfer !== undefined &&
-    (raw.motifAlternate !== undefined || raw.motifMirrorX !== undefined || raw.motifStagger !== undefined);
-  const settings: PattiesSettings = {
-    motifAlternate: oneOf(raw.motifAlternate, ["none","columns","rows","checkerboard"] as const, "none"),
-    motifAlternateStyle: oneOf(raw.motifAlternateStyle, ["rotate","mirror"] as const, "rotate"),
-    motifMirrorX: raw.motifMirrorX === true,
-    motifMirrorY: raw.motifMirrorY === true,
-    motifStagger: numberIn(raw.motifStagger,50,0,100,1),
-    motifScale: numberIn(raw.motifScale,100,10,100,1),
-    pattern: normalizePattiesPattern(raw.pattern),
-    outline: normalizePattiesOutline(raw.outline),
-    corners: normalizePattiesCorners(raw.corners),
-    layout: normalizePattiesLayout(raw.layout),
-    mode: normalizePattiesMode(raw.mode),
-    cell: normalizePattiesCell(raw.cell),
-    count: normalizePattiesCount(raw.count),
-    rows: normalizePattiesRows(raw.rows),
-    gap: normalizePattiesGap(raw.gap),
-    bulge: normalizePattiesBulge(raw.bulge),
-    focusX: normalizePattiesFocus(raw.focusX),
-    focusY: normalizePattiesFocus(raw.focusY),
-    turn: normalizePattiesTurn(raw.turn),
-    roundness: normalizePattiesPercent(raw.roundness, DEFAULT_PATTIES.roundness),
-    sides: normalizePattiesSides(raw.sides),
-    amount: normalizePattiesPercent(raw.amount, DEFAULT_PATTIES.amount),
-    seed: normalizePattiesSeed(raw.seed),
-    frame: normalizePattiesFrame(raw.frame),
-    base: normalizePattiesBase(raw.base),
-    wallTaper: Math.round(numberIn(raw.wallTaper ?? (legacyTaper ? raw.chamfer : 0), 0, 0, 100, 0.1) * 10) / 10,
-    seamless: raw.seamless === true,
-    cutEdge: raw.cutEdge === true,
-    hub: normalizePattiesHub(raw.hub),
-    fanTop: normalizePattiesFan(raw.fanTop, DEFAULT_PATTIES.fanTop),
-    fanBottom: normalizePattiesFan(raw.fanBottom, DEFAULT_PATTIES.fanBottom),
-    fanSide: normalizePattiesFan(raw.fanSide, DEFAULT_PATTIES.fanSide),
-    motif: oneOf(raw.motif, PATTIES_MOTIFS, DEFAULT_PATTIES.motif),
-    alternate: oneOf(raw.alternate, PATTIES_ALTERNATES, DEFAULT_PATTIES.alternate),
-    tilt: normalizePattiesTilt(raw.tilt),
-    chamfer: normalizePattiesChamfer(legacyTaper ? 0 : raw.chamfer),
-    shakeMove: normalizePattiesPercent(raw.shakeMove, 0),
-    shakeTurn: normalizePattiesShakeTurn(raw.shakeTurn),
-    shakeSize: normalizePattiesPercent(raw.shakeSize, 0),
-  };
-  // A figure of one's own travels with the plate whatever is shown, so choosing a ready one does not lose it.
-  const own = normalizePattiesMotifLoops((raw as { motifLoops?: unknown }).motifLoops);
-  if (own) settings.motifLoops = own;
-  return settings;
-}
-
-/** Whether two shapes carry the same pattern; settings that are missing count as their defaults. */
-export function pattiesSettingsEqual(a: Partial<PattiesSettings> | null | undefined, b: Partial<PattiesSettings> | null | undefined) {
-  if (a === b || (!a && !b)) return true;
-  const first = normalizePatties(a);
-  const second = normalizePatties(b);
-  return (Object.keys(first) as (keyof PattiesSettings)[]).every((key) => key === "motifLoops" || first[key] === second[key])
-    && JSON.stringify(first.motifLoops ?? null) === JSON.stringify(second.motifLoops ?? null);
-}
-
-/**
- * What is wrong with settings read from a file, as the end of a sentence, or null. A file may hold fewer settings
- * than there are and numbers outside their range - both are put right where they are read - but not a text where a
- * number belongs, nor a choice nobody knows: that file was not written by this program.
- */
-export function pattiesSettingsProblem(value: unknown): string | null {
-  if (!value || typeof value !== "object" || Array.isArray(value)) return " must be an object of settings";
-  const source = value as Record<string, unknown>;
-  const choices: Record<string, readonly string[]> = {
-    motifAlternate: ["none","columns","rows","checkerboard"], motifAlternateStyle: ["rotate","mirror"],
-    pattern: PATTIES_PATTERNS, outline: PATTIES_OUTLINES, layout: PATTIES_LAYOUTS, mode: PATTIES_MODES, cell: PATTIES_CELLS, motif: PATTIES_MOTIFS, alternate: PATTIES_ALTERNATES,
-  };
-  for (const [key, entry] of Object.entries(source)) {
-    if (entry === undefined) continue;
-    if (key in choices) {
-      if (typeof entry !== "string" || !choices[key].includes(entry)) return `.${key} must be one of ${choices[key].join(", ")}`;
-    } else if (key === "seamless" || key === "cutEdge" || key === "motifMirrorX" || key === "motifMirrorY") {
-      if (typeof entry !== "boolean") return `.${key} must be true or false`;
-    } else if (key === "motifLoops") {
-      if (!Array.isArray(entry) || !entry.every((loop) => Array.isArray(loop) && loop.every((number) => typeof number === "number" && Number.isFinite(number)))) {
-        return ".motifLoops must be lists of numbers";
-      }
-    } else if (key in DEFAULT_PATTIES) {
-      if (typeof entry !== "number" || !Number.isFinite(entry)) return `.${key} must be a number`;
-    }
-  }
-  return null;
-}
-
-/**
- * Settings as they come from outside - a saved default, the AI bridge - as a plain object: the object itself, or
- * its JSON text, which is how a bridge client may send it. Anything else is no settings.
- */
-export function pattiesSettingsInput(value: unknown): Partial<Record<keyof PattiesSettings, unknown>> | null {
-  let candidate = value;
-  if (typeof candidate === "string") {
-    try {
-      candidate = JSON.parse(candidate);
-    } catch {
-      return null;
-    }
-  }
-  return candidate && typeof candidate === "object" && !Array.isArray(candidate)
-    ? (candidate as Partial<Record<keyof PattiesSettings, unknown>>)
-    : null;
 }
 
 /**
@@ -1654,15 +1399,34 @@ export function pattiesMotifDirection(loop:readonly PattiesPoint[],settings:Patt
 
 function motifFigures(context: Context): PattiesLoop[] {
   const { settings, region } = context;
-  const full = (context.pitch - settings.gap) / 2;
   const outlines = pattiesMotifOutlines(settings.motif, settings.motifLoops);
-  const shifted = Math.min(settings.motifStagger,100-settings.motifStagger)/100;
-  // Keep the nearest figures at least one pitch apart, even with aligned rows.
+  const fitOutlines=outlines.map(loop=>pattiesMotifDirection(loop,settings,false));
+  const alternateSettings=settings.motifAlternate==='none'&&settings.alternate!=='none'?{...settings,motifAlternateStyle:settings.alternate==='mirror'?'mirror' as const:'rotate' as const}:settings;
+  const others=settings.motifAlternate==='none'&&settings.alternate==='none'?fitOutlines:outlines.map(loop=>pattiesMotifDirection(loop,alternateSettings,true));
+  // Each figure is as large as lets it come no closer than a bar to the figures round it, whatever its outline. That
+  // holds on a flat plate with every figure at full size; round a ring, on a fan or with a bulge the figures are bent
+  // or shrunk on the way, so there they stay in their circle.
+  const flat = region.period === null && region.grow === SAME_SIZE && settings.bulge === 0 && settings.motifStagger===50;
+  const room = region.maxV - region.minV;
+  const reachX = Math.max(1e-9, ...fitOutlines.flat().map((p) => Math.abs(p.x)), ...others.flat().map((p) => Math.abs(p.x)));
+  const reachY = Math.max(1e-9, ...fitOutlines.flat().map((p) => Math.abs(p.y)), ...others.flat().map((p) => Math.abs(p.y)));
+  const fitted = (bar: number) => {
+    const circle = (context.pitch - bar) / 2;
+    if (!flat) return circle;
+    // The even and the odd rows fit alike: the neighbours of one are the mirror image of the other's. Where the
+    // plate's edge does not cut the figures, none may grow beyond its own column or taller than the plate.
+    const cap = settings.cutEdge ? circle * 2 : Math.max(circle, Math.min(circle * 2, circle / reachX, room / 2 / reachY));
+    return motifFitRadius(fitOutlines, others, context.pitch, bar, cap);
+  };
+  const full = fitted(settings.gap);
+  // With the plate's edge cutting the figures, the rows keep the room of a circle; otherwise the tallest figure's.
+  const tall = settings.cutEdge ? context.pitch - settings.gap : Math.max(context.pitch - settings.gap, 2 * full * reachY);
+  const shifted=Math.min(settings.motifStagger,100-settings.motifStagger)/100;
   const rowStep=context.pitch*Math.sqrt(1-shifted*shifted);
   const figures: PattiesLoop[] = [];
-  for (const centre of staggeredCentres(context, Math.max(full * 2, 0), rowStep, settings.motifStagger)) {
+  for (const centre of staggeredCentres(context, Math.max(tall, 0), rowStep, settings.motifStagger)) {
     const k = context.shrink(centre.v - context.pitch / 2, centre.v + context.pitch / 2);
-    const r = ((context.pitch - settings.gap * k) / 2) * bulgeScale(settings, region, centre.u, centre.v);
+    const r = (k === 1 ? full : (context.pitch - settings.gap * k) / 2) * bulgeScale(settings, region, centre.u, centre.v);
     if (r < MIN_FIGURE * k) continue;
     const selected=settings.motifAlternate==='none' ? centre.odd && settings.alternate!=='none' : settings.motifAlternate==='columns'?centre.column%2!==0:settings.motifAlternate==='rows'?centre.row%2!==0:settings.motifAlternate==='checkerboard'?(centre.column+centre.row)%2!==0:false;
     const parts = outlines.map((outline) => placed(pattiesMotifDirection(outline,settings.motifAlternate==='none'&&settings.alternate!=='none'?{...settings,motifAlternateStyle:settings.alternate==='mirror'?'mirror':'rotate'}:settings,selected), centre.u, centre.v, r*settings.motifScale/100));
@@ -1674,6 +1438,73 @@ function motifFigures(context: Context): PattiesLoop[] {
     for (const part of parts) MOTIF_PARTS.set(part, parts);
   }
   return figures;
+}
+
+const MOTIF_FITS = new Map<string, number>();
+
+/**
+ * The scale at which a figure of a honeycomb lattice stands `bar` from the figures round it at its closest point:
+ * the two in its row are `own`, the four in the rows above and below are `other`, and the next ring is checked too,
+ * as a long figure reaches past the first. A circle of that radius would leave the same bar; a hexagon or a heart
+ * is larger than the circle and its sides are a bar apart too. The loops stay inside the unit circle, or the
+ * circle's radius is returned.
+ */
+function motifFitRadius(own: readonly PattiesLoop[], other: readonly PattiesLoop[], pitch: number, bar: number, cap: number) {
+  const key = `${pitch}:${bar}:${cap}:${own.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}#${other === own ? "" : other.map((l) => l.map((p) => `${p.x.toFixed(4)},${p.y.toFixed(4)}`).join(" ")).join("|")}`;
+  const known = MOTIF_FITS.get(key);
+  if (known !== undefined) return known;
+  const step = (pitch * Math.sqrt(3)) / 2;
+  const neighbours: { dx: number; dy: number; loops: readonly PattiesLoop[] }[] = [
+    { dx: pitch, dy: 0, loops: own },
+    { dx: -pitch, dy: 0, loops: own },
+    { dx: 0, dy: 2 * step, loops: own },
+    { dx: 0, dy: -2 * step, loops: own },
+    ...[1, -1].flatMap((sign) => [
+      { dx: pitch / 2, dy: sign * step, loops: other },
+      { dx: -pitch / 2, dy: sign * step, loops: other },
+      { dx: 1.5 * pitch, dy: sign * step, loops: other },
+      { dx: -1.5 * pitch, dy: sign * step, loops: other },
+    ]),
+  ];
+  const clear = (radius: number) => {
+    const here = own.map((loop) => loop.map((p) => ({ x: p.x * radius, y: p.y * radius })));
+    return neighbours.every(({ dx, dy, loops }) =>
+      groupsApart(here, loops.map((loop) => loop.map((p) => ({ x: dx + p.x * radius, y: dy + p.y * radius }))), bar - 1e-9));
+  };
+  const circle = (pitch - bar) / 2;
+  let result = circle;
+  if (clear(circle)) {
+    // Walk outwards to the first radius that no longer keeps the bar, so a figure that passes its neighbour at a
+    // larger size is not taken for clear; then close in on the limit.
+    const limit = Math.max(circle, Math.min(circle * 2, cap));
+    let low = circle, high = limit;
+    const stepSize = circle / 8;
+    let broke = false;
+    for (let radius = circle + stepSize; radius < limit - 1e-9; radius += stepSize) {
+      if (clear(radius)) low = radius;
+      else {
+        high = radius;
+        broke = true;
+        break;
+      }
+    }
+    // Where the walk ends at the limit, the limit itself has to be clear too, or the search goes on below it.
+    if (!broke && limit > low) {
+      if (clear(limit)) low = high = limit;
+      else high = limit;
+    }
+    if (high > low) {
+      for (let i = 0; i < 14; i += 1) {
+        const middle = (low + high) / 2;
+        if (clear(middle)) low = middle;
+        else high = middle;
+      }
+    }
+    result = low;
+  }
+  if (MOTIF_FITS.size > 200) MOTIF_FITS.clear();
+  MOTIF_FITS.set(key, result);
+  return result;
 }
 
 /** The parts of a motif that stands in one place, for each of them: the plate's edge keeps them all or none. */

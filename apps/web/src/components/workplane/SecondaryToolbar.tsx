@@ -8,10 +8,13 @@ import { setFavoriteToolLabels, useFavoriteTools } from "@/lib/favoriteTools";
 import { ProjectNameField } from "@/components/workplane/ProjectNameField";
 import { comboLabel } from "@/lib/keyNames";
 import { pressedKey } from "@/lib/keyPressed";
+import { copiedSurfaceTexture } from "@/lib/surfaceTextureMemory";
+import { editorKeysHeld } from "@/lib/editorKeyTargets";
+import { markEscapeHandled } from "@/lib/escapeHandled";
 import { FOCUS_MODE_CHANGE_EVENT, FOCUS_MODE_SHORTCUT } from "@/lib/focusMode";
 import { ShapeMenuPanel } from "@/components/workplane/ShapeMenuPanel";
 import { ShapeLibraryList } from "@/components/workplane/ShapeLibraryList";
-import { AlertTriangle, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, Hexagon as HexagonIcon, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
+import { AlertTriangle, ClipboardPaste, Copy, PanelLeft, ArchiveRestore, ArrowDownToLine, ArrowLeftRight, BookmarkPlus, ArrowUpFromLine, BookOpen, Check, CircleHelp, Percent, Circle as CircleIcon, Eye, EyeOff, FilePlus2, Hexagon as HexagonIcon, FolderPlus, ListTree, Maximize2, Minimize2, Palette, Pentagon as PentagonIcon, Pin, PinOff, Rotate3d, Route as RouteIcon, ScanEye, Search, Sparkles, Square as SquareIcon, Star as StarIcon, Triangle as TriangleIcon, X } from "lucide-react";
 import { OPEN_FILE_BACKUPS_EVENT } from "@/lib/fileBackups";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
@@ -41,7 +44,7 @@ import { ThemeSwitch } from "@/components/ThemeSwitch";
 import { libraryShapeAssets, shapeAssetColor, shapeAssetLabel, shapeAssetMenuLabel, type ToolbarShapeAsset } from "@/lib/shapeCatalog";
 import type { CadModifierKind } from "@/lib/cadModifierTypes";
 import type { ShapeAsset, SketchOperation, WorkplaneWorkspaceSettings } from "@/types/layerling";
-import { TopPanel } from "./TopActionPanel";
+import type { TopPanel } from "./TopActionPanel";
 import { useToolbarCollapse } from "./useToolbarCollapse";
 import { createHoverOpener, type HoverOpener } from "@/lib/hoverOpen";
 
@@ -202,6 +205,8 @@ export type SelectionFacts = {
   locked: boolean;
   /** Something selected is a group, or was one before its edges were treated. */
   hasGroup: boolean;
+  /** Something selected holds nested groups that Ungroup all levels would open. */
+  hasNestedGroups?: boolean;
   /** One imported mesh with enough triangles to simplify. */
   isMesh: boolean;
   /** Two sketch or SVG bodies a loft can join. */
@@ -257,6 +262,7 @@ export function SecondaryToolbar({
   canAlign,
   canModifySelection,
   canEdgeModify,
+  canOffset,
   edgeModifierKind,
   canGroup,
   canIntersect,
@@ -391,6 +397,9 @@ export function SecondaryToolbar({
   canSurfaceTexture,
   onSurfaceTextureTool,
   surfaceTextureActive,
+  canCopySurfaceTexture = false,
+  onCopySurfaceTexture,
+  onPasteSurfaceTexture,
   canPaint,
   onPaint,
   paintActive,
@@ -411,6 +420,8 @@ export function SecondaryToolbar({
   onInvertSelection,
   onSelectSameColor,
   onKeepSelection,
+  onNewListFolder,
+  onNewDesignFromSelection,
   selectionSetNames,
   onSelectSet,
   onToggleHidden,
@@ -455,6 +466,8 @@ export function SecondaryToolbar({
   /** Something is selected and none of it is locked: the Modify and Arrange tools may act on it. */
   canModifySelection: boolean;
   canEdgeModify: boolean;
+  /** One body or several that Offset can take, each on its own. */
+  canOffset: boolean;
   edgeModifierKind: CadModifierKind | null;
   canGroup: boolean;
   canIntersect: boolean;
@@ -607,6 +620,12 @@ export function SecondaryToolbar({
   /** Opens or closes the selected body's surface texture card. */
   onSurfaceTextureTool: () => void;
   surfaceTextureActive: boolean;
+  /** One textured body selected, whose texture can be copied (Discussion #2333). */
+  canCopySurfaceTexture?: boolean;
+  /** Copies the selected body's texture, as the card's "Copy texture" does. */
+  onCopySurfaceTexture?: () => void;
+  /** Pastes the texture copied last onto every selected body that can take it. */
+  onPasteSurfaceTexture?: () => void;
   /** One solid body selected that can be painted (paint.ts). */
   canPaint: boolean;
   /** Opens or closes the paint tool for the selected body. */
@@ -632,6 +651,8 @@ export function SecondaryToolbar({
   onSelectSameColor: () => void;
   /** Named selections (Discussion #1472). */
   onKeepSelection: () => void;
+  onNewListFolder: () => void;
+  onNewDesignFromSelection?: () => void;
   selectionSetNames: string[];
   onSelectSet: (name: string) => void;
   onToggleHidden: () => void;
@@ -841,7 +862,8 @@ export function SecondaryToolbar({
       }
       return;
     }
-    onAddShape({ ...shape, name: shapeAssetLabel(shape) });
+    // A building part keeps the plain name: it is then called after the part it is, not after its style's tile.
+    onAddShape({ ...shape, name: shape.kind === "archPart" ? shape.name : shapeAssetLabel(shape) });
     closeShapesAfterPick();
   };
   const addSketchShapeFromMenu = (primitive: SketchPrimitive) => {
@@ -944,6 +966,8 @@ export function SecondaryToolbar({
     // bar) is not worth keeping here.
     const openOnShortcut = (event: KeyboardEvent) => {
       if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || pressedKey(event) !== "k") return;
+      // Not over a dialog that holds the keys, nor behind the start page (Antigravity, round 20).
+      if (editorKeysHeld()) return;
       event.preventDefault();
       openPaletteRef.current();
     };
@@ -964,7 +988,7 @@ export function SecondaryToolbar({
     const runOwnKey = (event: KeyboardEvent) => {
       runCustomShortcutKey(event, () => buildPaletteCommandsRef.current(), {
         blocked: splitActiveRef.current,
-        unavailable: (command) => onNoticeRef.current?.(t("customKeys.unavailable", { command: command.label })),
+        unavailable: (command) => onNoticeRef.current?.(command.reason || t("customKeys.unavailable", { command: command.label })),
       });
     };
     window.addEventListener("keydown", runOwnKey, true);
@@ -1006,17 +1030,20 @@ export function SecondaryToolbar({
     const closeOnPointerDown = (event: PointerEvent) => {
       if (!visibilityMenuRef.current?.contains(event.target as Node)) setVisibilityOpen(false);
     };
+    // Ahead of the editor, which would otherwise take the selection away with the same key (Antigravity, round 20).
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setVisibilityOpen(false);
+      if (event.key !== "Escape" || event.isComposing) return;
+      markEscapeHandled(event);
+      setVisibilityOpen(false);
     };
     const closeOnViewportChange = () => setVisibilityOpen(false);
     window.addEventListener("pointerdown", closeOnPointerDown);
-    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("keydown", closeOnEscape, true);
     window.addEventListener("resize", closeOnViewportChange);
     window.addEventListener("scroll", closeOnViewportChange, true);
     return () => {
       window.removeEventListener("pointerdown", closeOnPointerDown);
-      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("keydown", closeOnEscape, true);
       window.removeEventListener("resize", closeOnViewportChange);
       window.removeEventListener("scroll", closeOnViewportChange, true);
     };
@@ -1116,7 +1143,7 @@ export function SecondaryToolbar({
     { id: "hollow", section: "edges", label: t("editor.tool.hollow"), icon: ToolbarHollowIcon, action: onHollow, enabled: canEdgeModify, active: hollowActive, needs: need("oneBody") },
     { id: "lid", section: "edges", label: t("editor.tool.lid"), icon: ToolbarLidIcon, action: onLid, enabled: canLid || lidActive, active: lidActive, needs: need("solid") },
     { id: "cableChannel", section: "edges", label: t("editor.tool.cableChannel"), icon: ToolbarCableChannelIcon, action: onCableChannel, enabled: canCableChannel || cableChannelActive, active: cableChannelActive, needs: need("oneSolid") },
-    { id: "offset", section: "edges", label: t("editor.tool.offset"), icon: ToolbarOffsetIcon, action: onOffset, enabled: canEdgeModify, active: offsetActive, needs: need("oneBody") },
+    { id: "offset", section: "edges", label: t("editor.tool.offset"), icon: ToolbarOffsetIcon, action: onOffset, enabled: canOffset, active: offsetActive, needs: need("body") },
     { id: "deleteFace", section: "edges", label: t("editor.tool.deleteFace"), icon: ToolbarDeleteFaceIcon, action: onDeleteFace, enabled: canEdgeModify, active: deleteFaceActive, needs: need("oneBody") },
     { id: "simplify", section: "surface", label: t("editor.tool.simplify"), icon: ToolbarSimplifyIcon, action: onSimplify, enabled: canSimplify, active: simplifyActive, needs: need("mesh") },
     { id: "makeExact", section: "surface", label: t("editor.tool.makeExact"), icon: ToolbarMakeExactIcon, action: onMakeExact, enabled: canMakeExact && !makeExactBusy, active: makeExactBusy, needs: need("exactMesh") },
@@ -1252,7 +1279,7 @@ export function SecondaryToolbar({
         title={`${hint ? `${label}: ${hint}` : label}${COMMAND_SHORTCUTS[id] ? ` (${comboLabel(COMMAND_SHORTCUTS[id])})` : ""}`}
         onPointerEnter={onHover}
         onFocus={onHover}
-        onClick={enabled ? action : undefined}
+        onClick={enabled ? action : missing && onNotice ? () => onNotice(missing) : undefined}
         aria-disabled={enabled ? undefined : true}
       >
         <Icon />
@@ -1269,7 +1296,9 @@ export function SecondaryToolbar({
     const ownKeys = readCustomShortcuts();
     return buildAllPaletteCommands().map((command) => {
       const shown = ownKeys[command.id] ? { ...command, shortcut: ownKeys[command.id].combo } : command;
-      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id) ? { ...shown, enabled: false } : shown;
+      return historyViewActive && !HISTORY_VIEW_COMMANDS.has(command.id)
+        ? { ...shown, enabled: false, reason: t("editor.needs.historyView") }
+        : shown;
     });
   };
   // Opens or closes the shapes panel, as its button does: a command of its own, so it can go on a key (#1399).
@@ -1279,7 +1308,7 @@ export function SecondaryToolbar({
   };
   const buildAllPaletteCommands = (): PaletteCommand[] => {
     const fromTool = (
-      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean },
+      tool: { id: string; label: string; icon: PaletteCommand["icon"]; action: () => void; enabled: boolean; active?: boolean; needs?: ToolNeed; hint?: string | null },
       group: string,
     ): PaletteCommand => ({
       id: tool.id,
@@ -1289,6 +1318,7 @@ export function SecondaryToolbar({
       shortcut: COMMAND_SHORTCUTS[tool.id],
       icon: tool.icon,
       enabled: tool.enabled,
+      reason: missingForTool({ id: tool.id, enabled: tool.enabled, needs: tool.needs }, historyViewActive, selectionFacts) ?? (!tool.enabled ? tool.hint ?? null : null),
       active: tool.active,
       run: () => tool.action(),
     });
@@ -1395,13 +1425,27 @@ export function SecondaryToolbar({
       plain("invert-selection", t("contextMenu.invertSelection"), t("shortcuts.group.selection"), true, onInvertSelection, { icon: ArrowLeftRight }),
       plain("select-same-colour", t("contextMenu.selectSameColor"), t("shortcuts.group.selection"), hasSelection, onSelectSameColor, { icon: Palette }),
       plain("keep-selection", t("selectionSets.save"), t("shortcuts.group.selection"), hasSelection, onKeepSelection, { icon: BookmarkPlus }),
+      plain("new-list-folder", t("folders.fromSelection"), t("shortcuts.group.selection"), hasSelection, onNewListFolder, { icon: FolderPlus }),
+      ...(onNewDesignFromSelection ? [plain("new-design-from-selection", t("newFromSelection.command"), t("shortcuts.group.selection"), hasSelection, onNewDesignFromSelection, { icon: FilePlus2 })] : []),
       ...selectionSetNames.map((name) => plain(`selection-set:${name}`, t("selectionSets.command", { name }), t("shortcuts.group.selection"), true, () => onSelectSet(name), { icon: BookmarkPlus })),
       plain("notes", t("visibility.notes"), visibilityGroup, noteCount > 0, onToggleNotes, { icon: notesVisible ? Eye : EyeOff, active: notesVisible }),
       plain("overhangs", t("visibility.overhangs", { angle: overhangAngle }), visibilityGroup, true, onToggleOverhangs, { icon: AlertTriangle, active: overhangsVisible }),
       plain("look-onto-workplane", t("camera.lookOntoWorkplane"), t("shortcuts.group.view"), true, () => window.dispatchEvent(new Event("layerling:look-onto-workplane")), { icon: ScanEye }),
       ...combineTools.map((tool) => fromTool(tool, t("editor.group.combine"))),
-      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, { icon: ToolbarUngroupIcon }),
+      plain("ungroup-all", t("contextMenu.ungroupAll"), t("editor.group.combine"), canUngroupAll, onUngroupAll, {
+        icon: ToolbarUngroupIcon,
+        reason: canUngroupAll
+          ? null
+          : historyViewActive
+            ? t("editor.needs.historyView")
+            : selectionFacts.locked && selectionFacts.hasNestedGroups
+              ? t("editor.needs.locked")
+              : null,
+      }),
       ...modifyTools.map((tool) => fromTool(tool, t(modifySectionLabel(tool.section)))),
+      // Copy and paste a texture as commands of their own, so they can go on keys of your own too (Discussion #2333).
+      ...(onCopySurfaceTexture ? [plain("surface-texture-copy", t("inspector.surfaceCopy"), t(modifySectionLabel("surface")), canCopySurfaceTexture, onCopySurfaceTexture, { icon: Copy })] : []),
+      ...(onPasteSurfaceTexture ? [plain("surface-texture-paste", t("inspector.surfacePaste"), t(modifySectionLabel("surface")), hasSelection && copiedSurfaceTexture() !== null, onPasteSurfaceTexture, { icon: ClipboardPaste })] : []),
       plain("carry", t("contextMenu.carry"), t("editor.group.arrange"), canModifySelection, onCarryOntoFace, { icon: ArrowDownToLine }),
       plain("scalePercent", t("scalePercent.title"), t("editor.group.modify"), canModifySelection, onScalePercent, { icon: Percent, active: scalePercentActive }),
       ...arrangeTools.map((tool) => fromTool(tool, t("editor.group.arrange"))),

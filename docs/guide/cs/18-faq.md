@@ -16,7 +16,7 @@ Více: [Kde jsou projekty uložené](chapter:files-and-saving#kde-jsou-projekty-
 
 ### Moje návrhy zmizely. Co se stalo?
 
-Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky.
+Návrhy jsou uložené v jednom prohlížeči na jednom počítači. Zmizí, když se smažou data prohlížeče pro tuto stránku, a v jiném prohlížeči ani na jiném počítači se neobjeví. Safari na Macu, iPhonu a iPadu maže data stránky po sedmi dnech bez návštěvy, pokud layerling není nainstalovaný jako aplikace. Máte-li zálohu, {{ui:dashboard.restoreBackup}} na úvodní stránce vrátí návrhy zpět i se složkami a obrázky. Pokud karta návrhu zůstala, ale jeho obsah zmizel, layerling ho neotevře prázdný, aby se přes něj nic neuložilo; vraťte ho pomocí {{ui:dashboard.restoreBackup}} nebo {{ui:backups.title}}. Pokud návrhy přišly o obsah, {{ui:dashboard.backupAll}} je před zálohováním vyjmenuje a složka záloh zůstane, jak je, aby se starší záloha, která je ještě obsahuje, nepřepsala.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -29,6 +29,12 @@ Více: [Dřívější verze](chapter:files-and-saving#drivejsi-verze)
 ### Jak zálohovat do složky na iPhonu nebo iPadu?
 
 Na iPhonu a iPadu předá {{ui:dashboard.backupAll}} soubor ZIP nabídce sdílení. Zvolte v ní „Uložit do Souborů“ a složku, například na iPadu nebo na iCloud Drive. Pokud balení trvá déle, otevře nabídku až klepnutí na {{ui:status.backupShareNow}} ve zprávě, protože Safari k tomu vyžaduje čerstvé klepnutí. Zavřete-li nabídku bez uložení, zpráva nabídne {{ui:status.saveAsDownload}}. Při stahování se Safari ptá, zda soubor stáhnout „na layerling.com“; myslí se tím: z layerling.com.
+
+Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Soubory z Dropboxu chybí v layerlingu na iPadu. Co dělat?
+
+layerling vidí jen to, co ukazuje aplikace Soubory, protože okno souborů na iPadu je okno systému. Chybí-li tam složky nebo soubory, ačkoli je aplikace Dropbox ukazuje, otevřete na iPadu Dropbox, přejděte do Account → Settings → Files a zvolte „Convert all to classic integration“. Potom otevřete Soubory a podívejte se na Dropbox znovu.
 
 Více: [Zálohování a předávání](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 Smažou se návrhy uložené v tomto prohlížeči a také dřívější verze, které tam layerling uchovával. Souboru ZIP z {{ui:dashboard.backupAll}}, vašich souborů .lyl ani složky se zálohami na disku se to nedotkne. Nejdřív zálohujte, potom mažte.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
+
+### Moje nastavení se nedrží u nových návrhů. Co dělat?
+
+Změny v okně nastavení platí pro otevřený návrh. Aby s nimi začínal každý nový návrh i každý otevřený soubor STL nebo 3MF, stiskněte dole v okně nastavení {{ui:workspace.makeDefault}}; tlačítko pak ukáže {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} ve vlastnostech tvaru si pamatuje jen velikost, nastavení a barvu tohoto druhu tvaru. Soubor .lyl si nese vlastní nastavení; {{ui:workspace.useMyDefault}} dá takovému návrhu to vaše. Na layerling.com je výchozí nastavení uložené v úložišti prohlížeče, takže smazání dat prohlížeče, i při jeho zavření, ho odstraní.
+
+Více: [Okno nastavení](chapter:view-and-workplane#okno-nastaveni)
+
+### Jak použiji díly znovu v jiných návrzích?
+
+Díl, který chcete dávat do mnoha návrhů, uložte mezi {{ui:myShapes.title}}: označte ho, otevřete knihovnu tvarů a klikněte na {{ui:myShapes.saveSelection}}. V každém návrhu ho pak vložíte kliknutím nebo přetažením. Pokud se mají vybrané díly raději stát samostatným návrhem, ze kterého začnete něco nového, použijte {{ui:newFromSelection.command}}; otevřený návrh zůstane beze změny.
+
+Více: [Vlastní tvary](chapter:shapes#vlastni-tvary), [Nový návrh z výběru](chapter:shapes#novy-navrh-z-vyberu)
 
 ### Jak se vrátím k dřívějšímu stavu?
 
@@ -72,7 +90,7 @@ Více: [Zálohování a předávání](chapter:files-and-saving#zalohovani-a-pre
 
 ### Existuje aplikace ke stažení?
 
-layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
+layerling se instaluje z prohlížeče: potom má vlastní ikonu a vlastní okno a spustí se i bez sítě. Žádný instalační program ke stažení neexistuje a nebude ani pro Windows, macOS, iOS, iPadOS, Linux ani žádný jiný systém: verze v prohlížeči už běží téměř na každé platformě, verzi pro každý systém by bylo nutné při každé aktualizaci sestavovat znovu, stálo by to peníze a aplikace pro zařízení Apple lze sestavit jen na zařízeních Apple. Takové verze by nepřinesly žádnou výhodu ve výkonu, bezpečnosti ani v čemkoli jiném, spíše naopak: přinesly by zbytečnou zátěž navíc, protože každá by musela dodávat vlastní webový server. Originál najdete jen na layerling.com. **Nestahujte ani nespouštějte instalační program „layerling“ pro žádný systém z žádného jiného webu:** nepochází od layerlingu a může obsahovat škodlivý software. Abyste byli na bezpečné straně, získávejte layerling vždy jen z layerling.com. Pro provoz vlastní kopie je k dispozici rychlé spuštění pro Windows a obraz Docker.
 
 Více: [Instalace jako aplikace](chapter:offline-and-install#instalace-jako-aplikace) a [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
@@ -178,7 +196,7 @@ Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-
 
 ### Návrh se neukládá, i když je úložiště skoro prázdné. Co teď?
 
-Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku.
+Pak je úložiště prohlížeče pro layerling.com poškozené: odmítá každý zápis, přestože je místo, a nepomůže ani mazání návrhů, ani aktualizace. Nejprve si uschovejte návrhy: tento exportem do .lyl, ostatní pomocí {{ui:dashboard.backupAll}} na úvodní stránce. Potom v nastavení prohlížeče smažte data webu layerling.com (v Chrome pod `chrome://settings/content/all`; platí to i pro nainstalovanou aplikaci), znovu otevřete layerling a vše vraťte pomocí {{ui:dashboard.restoreBackup}}. Pokud se hlášení vrátí, zkontrolujte, kolik místa zbývá na disku. Červené hlášení lze šipkou vpravo nahoře sbalit do malého pruhu a přesunout za jeho záhlaví.
 
 Více: [Vaše návrhy, vaše záloha](chapter:files-and-saving#vase-navrhy-vase-zaloha)
 
@@ -250,6 +268,12 @@ Vícebarevné SVG se načte jako jedno těleso pro každou barvu, takže jeho v�
 
 Více: [Import](chapter:files-and-saving#import)
 
+### Jak udělám dutý importovaný model plný?
+
+Model exportovaný se stěnou a prázdným vnitřkem se skládá ze dvou povrchů: vnější a vnitřní skořepiny. Vyber ho a klikni na {{ui:inspector.separateParts}} (je také v nabídce po kliknutí pravým tlačítkem): vnitřní skořepina se stane samostatným tělesem. Vyber ji a smaž, vnější skořepina zůstane jako plné těleso. Řez není potřeba.
+
+Více: [Oddělení částí](chapter:solids-and-holes#oddeleni-casti)
+
 ## Zaoblení a zkosení
 
 ### Jak zaoblím rohy kvádru nebo desky?
@@ -278,6 +302,12 @@ STL, OBJ a 3MF přinášejí jen trojúhelníky a nástroje pro hrany pracují s
 
 Více: [Převod importované sítě na přesné těleso](chapter:files-and-saving#prevod-importovane-site-na-presne-teleso)
 
+### Proč jsou kopie kruhového vzoru tak daleko od sebe?
+
+Kruhový vzor otáčí kopie kolem středu a vzdálenost dílu od tohoto středu je poloměr. Pokud nenastavíte střed otáčení, je střed uprostřed desky. Díl ležící stranou od středu proto dostane velký kruh. Pro těsný prstenec nastavte {{ui:array.centerX}} a {{ui:array.centerY}} ve vzoru na vlastní polohu dílu, nebo před otevřením vzoru klikněte nástrojem {{ui:editor.tool.rotationPivot}} na plochu dílu.
+
+Více: [Opakování v řadě a po kružnici](chapter:select-and-arrange#opakovani-v-rade-a-po-kruznici)
+
 ## Sloučení, otvory a rozměry
 
 ### Proč se z otvorů stanou ovály, když natáhnu sloučení?
@@ -301,6 +331,12 @@ Více: [Sloučení](chapter:solids-and-holes#slouceni)
 ### Proč při seskupení zmizel některý díl?
 
 Ve skupině otvory vyřezávají každé plné těleso v ní, kterého se dotýkají. Díl, který patří dovnitř otvoru, třeba pouzdro do díry, se vyřízne také, když seskupíte všechno najednou. Skupinu znovu rozeberte pomocí [[Ctrl]]+[[Shift]]+[[G]], nejprve seskupte těleso s jeho otvory, pak vyberte tuto skupinu spolu s dílem a seskupte znovu. Otvory první skupiny pak řežou jen to, co je v ní.
+
+Více: [Sloučení](chapter:solids-and-holes#slouceni)
+
+### Proč nemohu rozložit sloučení?
+
+Sloučení nebo svazek je zamčený, nebo je zamčený jeho tvar (zámek nebo štít nahoře v nastavení svítí a u úchytů je zámek). Odemkni ho pomocí [[Ctrl]]+[[L]] (nebo [[Ctrl]]+[[Shift]]+[[L]] pro zámek tvaru), případně klikni na zámek nebo štít v nastavení či v seznamu objektů; pak {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znovu fungují.
 
 Více: [Sloučení](chapter:solids-and-holes#slouceni)
 
@@ -382,6 +418,14 @@ Vodorovný otvor se nahoře musí přemostit a filament se tam prověsí. Otvor 
 Více: [Kapkovitý otvor](chapter:threads-and-mechanics#kapkovity-otvor)
 
 ## O programu layerling
+
+### Jak se layerling vyvíjí a kolik stojí?
+
+layerling se vyvíjí na plný úvazek, každý den, společně s AI agenty. Jeden agent vytvoří změnu, další agenti ji nezávisle prohlédnou, snaží se najít chyby a otestují ji, a pak se vrací k prvnímu agentovi k opravě. To se opakuje v mnoha kolech a každé kolo trvá dlouho, protože každý krok se pořádně zkontroluje, než cokoli vyjde ven. Moduly, které do layerlingu přispěli jiní, procházejí úplně stejnými kontrolami, a stejně tak hlášení a pull requests od uživatelů: AI pracuje na všem.
+
+layerling je zdarma, nevyžaduje účet a zůstane zdarma. Vytvářet ho ale zdarma není: AI agenti, kteří za ním stojí, stojí každý měsíc hodně peněz a layerling je práce na plný úvazek, která se musí také uživit. [Malý příspěvek](support:) pomáhá zaplatit to všechno: práci AI, server i čas vývojáře.
+
+Více: [Vlastní provoz](chapter:offline-and-install#vlastni-provoz)
 
 ### Je layerling zdarma a smím prodávat to, co v něm navrhnu?
 

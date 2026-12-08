@@ -102,7 +102,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_add_font` | 為文字新增自訂字型，支援 TrueType、OpenType 或 WOFF 檔案；字型會留在瀏覽器中，設計只保留 A 到 Z、a 到 z 以及其他用到的字母 |
 | `layerling_list_fonts` | 列出內建字型與自訂字型，含 id 與名稱 |
 | `layerling_import_mesh` | 把三角網格帶入設計 |
-| `layerling_update_object` | 修改尺寸、位置、顏色、名稱、實體或孔，以及構成該形狀的其他所有設定，包括文字的字母邊緣 |
+| `layerling_update_object` | 修改尺寸、位置、顏色、名稱、實體或孔，以及構成該形狀的其他所有設定，包括文字的字母邊緣；物件清單中的資料夾 |
 | `layerling_align_objects` | 讓物件彼此對齊 |
 | `layerling_scale_objects` | 依百分比縮放物件，可一起縮放，或各自在原位縮放，或縮放到 1:87 等模型比例 |
 | `layerling_lay_flat` | 讓物件以某個面平放在平台上 |
@@ -148,6 +148,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_text_block` | 產生文字區塊：一段文字成為多行中的第一行，每行都是上一行下方的獨立文字，靠左、置中或靠右對齊，每行大小相同或更小 |
 | `layerling_layer_icon` | 把 SVG 圖示（檔案中的文字，或擠出後的草圖實體）變成多色列印用的分層圖示牌——圖示、較寬的外框、無孔底板——或以新的寬度或層數重建；給出數量時，用副本鋪滿平台；`flush` 把各層嵌入最底層，使所有顏色終止於同一個平面（true、false 或 0.2 至 5 公釐的深度） |
 | `layerling_create_qr_code` | 從文字或網址產生 QR Code，就像形狀庫中的 {{ui:shape.qrCode}}——可只留 QR Code 本身、在平台上凸起或雕刻，並設定糾錯等級、寬度、高度與靜區，也能指定做成孔；模組小於 0.8 mm 時會提出警告 |
+| `layerling_create_tool_insert` | 做出帶有貼合工具的凹槽的托盤，就像形狀庫中的 {{ui:shape.toolInsert}}——依據工具放在一張紙上的照片（A4、Letter 等尺寸，或指定紙張的四個角）或 SVG 圖形，可設定工具四周的餘量、凹槽深度、底面、指槽，並可做成用於盒子或抽屜的方塊，或做成 Gridfinity 收納盒 |
 | `layerling_create_sbc_board` | 放置按實際尺寸的 SBC 主機板，就像形狀庫中的 {{ui:shape.sbcBoard}}——Raspberry Pi 5、4、3 B+、Zero 2 W 或 BIGTREETECH Pi，帶孔和接頭，可設定邊緣接頭的間隙與位置，也可作為孔來切割外殼 |
 | `layerling_create_fan` | 放置按實際尺寸的風扇，就像形狀庫中的 {{ui:shape.fan}}——5015 鼓風機或 30 x 10 軸流風扇；進風口、出風口和螺絲孔可以向外延伸以切穿牆壁 |
 | `layerling_create_folding_handle` | 放置一個折疊提把，就像形狀庫中的 {{ui:shape.foldingHandle}}：連同支座和銷軸一次列印組裝完成，可放在面上或嵌入自帶的托槽 |
@@ -175,6 +176,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_simplify_mesh` | 減少匯入網格的三角面數量，可縮減到某個百分比，或指定三角面數 |
 | `layerling_make_exact` | 將匯入網格轉為精確的 CAD 實體：平面、圓柱面、圓錐面、球面和圓環面成為真正的面，邊能乾淨地倒圓角，STEP 也會帶上它們 |
 | `layerling_save_custom_shape` | 把實體儲存為自訂形狀，可儲存在伺服器或瀏覽器，之後插入其他設計 |
+| `layerling_new_design_from_selection` | 僅用所選物體（或 `ids`）新增設計，保持目前開啟的設計不變 |
 | `layerling_list_custom_shapes` | 列出伺服器與瀏覽器中的自訂形狀 |
 | `layerling_insert_custom_shape` | 把自訂形狀插入開啟中的設計，可指定 x/z 位置 |
 | `layerling_delete_custom_shape` | 移除自訂形狀；已插入的實體會保留 |
@@ -184,7 +186,7 @@ AI 使用的是與你相同的功能，走的也是你在編輯器中操作時�
 | `layerling_set_section_view` | 沿平面剖開檢視以查看內部（只影響檢視，不會真的切開任何東西） |
 | `layerling_measurements` | 顯示或隱藏捲尺的量測，並列出它們及其長度，並像 [[Q]] 一樣隱藏或顯示所選物件周圍的尺寸，並可為其中一個量測輸入長度，像點擊其數字一樣移動其一端的物體 |
 | `layerling_measure_angle` | 像量角器一樣量測角度：三點的頂點處或兩個平面之間，並在檢視中顯示 |
-| `layerling_saved_view` | 把目前檢視儲存到按鍵 7、8、9 或 0，之後可回到該檢視，就像 Shift+按鍵與單按該鍵（只影響檢視）；也可設定新設計的起始視圖 |
+| `layerling_saved_view` | 把目前檢視儲存到按鍵 7、8、9 或 0，之後可回到該檢視，就像 Shift+按鍵與單按該鍵（只影響檢視）；也可設定新設計的起始視圖；用 frame 縮放檢視，讓指定物件或所有可見物件填滿檢視，就像 F |
 | `layerling_build_plates` | 列出、新增、命名、排序和移除列印板，把物件移到某個列印板並分配到各列印板上，如同列印板列 |
 | `layerling_clear_history` | 永久刪除所有復原步驟，就像歷史記錄檢視的「刪除歷史記錄」按鈕；需要 `confirm: true` |
 | `layerling_delete_history_steps` | 永久刪除歷史記錄中的單一狀態（不會刪除目前狀態），與歷史記錄檢視清單中步驟旁的垃圾桶相同；需要 `steps` 和 `confirm: true` |

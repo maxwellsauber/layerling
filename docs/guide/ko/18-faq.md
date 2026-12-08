@@ -16,7 +16,7 @@ contents: questions
 
 ### 디자인이 사라졌습니다. 어떻게 된 건가요?
 
-디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다.
+디자인은 한 컴퓨터의 한 브라우저 안에 보관됩니다. 해당 페이지의 브라우저 데이터가 삭제되면 디자인도 함께 사라지며, 다른 브라우저나 다른 컴퓨터에서는 보이지 않습니다. Mac, iPhone, iPad의 Safari는 layerling을 앱으로 설치하지 않은 상태에서 7일 동안 방문하지 않으면 페이지 데이터를 삭제합니다. 백업 파일이 있다면 시작 페이지의 {{ui:dashboard.restoreBackup}} 버튼으로 폴더 및 사진과 함께 디자인을 복원할 수 있습니다. 디자인 카드는 남아 있는데 내용이 사라졌다면, layerling은 그 위에 아무것도 저장되지 않도록 빈 상태로 열지 않습니다. {{ui:dashboard.restoreBackup}} 또는 {{ui:backups.title}}로 되돌리세요. 내용을 잃은 디자인이 있으면 {{ui:dashboard.backupAll}}가 백업 전에 그 디자인들을 알려 주고, 백업 폴더는 그대로 두어 그것들이 아직 들어 있는 이전 백업을 덮어쓰지 않습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -29,6 +29,12 @@ contents: questions
 ### iPhone이나 iPad에서 폴더에 백업하려면 어떻게 하나요?
 
 iPhone이나 iPad에서는 {{ui:dashboard.backupAll}} 버튼을 누르면 ZIP 파일이 공유 메뉴로 전달됩니다. 여기서 “파일에 저장”을 선택하고 iPad 내 위치나 iCloud Drive 등의 폴더를 지정하세요. 압축에 시간이 조금 걸리는 경우 Safari가 새로운 탭 동작을 요구하므로 안내 메시지에 나타나는 {{ui:status.backupShareNow}} 버튼을 탭해 메뉴를 여세요. 저장하지 않고 메뉴를 닫으면 안내 메시지에 {{ui:status.saveAsDownload}} 버튼이 표시됩니다. 다운로드 방식을 선택하면 Safari가 “layerling.com에서 … 파일을 다운로드하시겠습니까?”라고 묻는데, 이는 layerling.com에서 파일을 내려받는다는 뜻입니다.
+
+자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
+
+### iPad의 layerling에서 Dropbox 파일이 보이지 않습니다. 어떻게 하나요?
+
+layerling에는 파일 앱에 보이는 것만 보입니다. iPad의 파일 창은 시스템의 창이기 때문입니다. Dropbox 앱에는 보이는데 파일 앱에는 폴더나 파일이 빠져 있다면, iPad에서 Dropbox를 열고 Account → Settings → Files로 가서 “Convert all to classic integration”을 선택하세요. 그런 다음 파일 앱을 열어 Dropbox를 다시 확인하세요.
 
 자세히 보기: [백업 및 전달](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ iPhone이나 iPad에서는 {{ui:dashboard.backupAll}} 버튼을 누르면 ZIP �
 해당 브라우저에 저장된 디자인과 layerling이 그 안에 보관하던 이전 버전이 모두 삭제됩니다. {{ui:dashboard.backupAll}} 버튼으로 만든 ZIP 파일, .lyl 파일, 디스크에 저장한 백업 폴더는 영향을 받지 않습니다. 데이터를 지우기 전에 먼저 백업하세요.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
+
+### 내 설정이 새 디자인에 유지되지 않습니다. 어떻게 하나요?
+
+설정 창의 변경 사항은 열려 있는 디자인에 적용됩니다. 모든 새 디자인과 여는 모든 STL 또는 3MF 파일이 그 설정으로 시작하게 하려면 설정 창 아래쪽의 {{ui:workspace.makeDefault}}을 누르세요. 그러면 버튼에 {{ui:workspace.defaultSaved}}이 표시됩니다. 도형 속성의 {{ui:inspector.saveDefaults}}은 그 종류 도형의 크기, 설정, 색상만 저장합니다. .lyl 파일은 자체 설정을 가져옵니다. {{ui:workspace.useMyDefault}}을 누르면 그런 디자인에 내 설정이 적용됩니다. layerling.com에서는 기본값이 브라우저 저장소에 보관되므로 브라우저 데이터를 지우면(닫을 때 지우는 경우도 포함) 사라집니다.
+
+자세히 보기: [설정 창](chapter:view-and-workplane#the-settings-window)
+
+### 다른 디자인에서 부품을 다시 쓰려면 어떻게 하나요?
+
+여러 디자인에 넣을 부품은 {{ui:myShapes.title}}에 저장하세요. 부품을 선택하고 도형 라이브러리를 연 다음 {{ui:myShapes.saveSelection}}을(를) 클릭합니다. 이후에는 어느 디자인에서든 클릭하거나 끌어서 넣을 수 있습니다. 선택한 부품을 별도의 디자인으로 만들어 새 작업의 출발점으로 삼으려면 {{ui:newFromSelection.command}}을(를) 사용하세요. 열려 있는 디자인은 그대로입니다.
+
+자세히 보기: [내 도형](chapter:shapes#custom-shapes), [선택 항목으로 새 디자인](chapter:shapes#new-design-from-selection)
 
 ### 이전 상태로 돌아가려면 어떻게 하나요?
 
@@ -72,7 +90,7 @@ Chrome과 Edge에서는 디자인을 처음 내보낼 때 저장 위치를 묻�
 
 ### 다운로드해서 설치하는 앱이 있나요?
 
-layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 직접 서버를 띄워 실행하고 싶다면 Windows용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
+layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아이콘과 창이 생기고 인터넷 연결 없이도 시작됩니다. 별도로 내려받는 설치 파일은 없으며, Windows, macOS, iOS, iPadOS, Linux 등 어떤 시스템용으로도 앞으로 만들지 않습니다. 브라우저 버전이 이미 거의 모든 플랫폼에서 실행되고, 시스템별 버전을 업데이트할 때마다 새로 만들려면 비용이 들며, Apple 기기용 앱은 Apple 기기에서만 만들 수 있기 때문입니다. 그런 버전은 성능이나 보안 등 어떤 면에서도 장점이 없고, 오히려 그 반대입니다. 각각 자체 웹 서버를 함께 제공해야 하므로 불필요한 부담만 늘어납니다. 공식 버전은 layerling.com에만 있습니다. **다른 사이트에서 어떤 시스템용이든 “layerling” 설치 파일을 절대 내려받거나 실행하지 마세요.** layerling에서 제공하는 것이 아니며 악성코드가 포함되어 있을 수 있습니다. 안전을 위해 layerling은 항상 layerling.com에서만 받으세요. 직접 서버를 띄워 실행하고 싶다면 Windows용 빠른 시작과 Docker 이미지가 준비되어 있습니다.
 
 자세히 보기: [앱으로 설치하기](chapter:offline-and-install#installing-as-an-app) 및 [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
@@ -92,7 +110,7 @@ layerling은 브라우저에서 바로 설치합니다. 설치하면 전용 아�
 
 컴퓨터, 태블릿, 스마트폰의 Chrome, Edge, Firefox, Safari에서 작동하며 3D 보기에는 WebGL이 필요합니다. 사용자 파일과 폴더에 직접 쓰기, 백업 폴더, 더블클릭으로 .lyl 파일 열기 등 일부 기능은 Chrome과 Edge에서만 지원됩니다. 태블릿에서는 손가락 터치가 마우스 왼쪽 버튼과 같은 역할을 합니다. Brave에서도 `brave://flags`를 열어 **File System Access API**를 Enabled로 설정하고 다시 실행하면 파일 및 백업 폴더 쓰기 기능을 사용할 수 있습니다(기본값은 꺼져 있습니다).
 
-자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-stylus)
+자세히 보기: [손가락과 스타일러스](chapter:tablet-and-touch#fingers-and-a-stylus)
 
 ### 보기 막대가 왜 두 줄로 나오나요?
 
@@ -178,7 +196,7 @@ STL은 삼각형들로 이루어진 메시이므로, 삼각형 수가 매우 많
 
 ### 저장 공간이 거의 비어 있는데도 디자인이 저장되지 않습니다. 어떻게 해야 하나요?
 
-layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요.
+layerling.com에 대한 브라우저 저장소가 손상된 상태입니다. 공간이 남아 있어도 모든 쓰기 작업을 거부하므로 디자인을 삭제하거나 업데이트해도 해결되지 않습니다. 먼저 디자인을 백업하세요. 현재 디자인은 .lyl로 내보내고, 나머지 디자인은 시작 페이지의 {{ui:dashboard.backupAll}} 버튼으로 백업합니다. 그런 다음 브라우저 설정에서 layerling.com의 사이트 데이터를 삭제하고(Chrome에서는 `chrome://settings/content/all`, 설치된 앱 데이터도 포함됨), layerling을 다시 연 뒤 {{ui:dashboard.restoreBackup}} 버튼으로 모든 디자인을 복원하세요. 그래도 같은 메시지가 나온다면 디스크의 남은 여유 공간을 확인해 보세요. 빨간 알림은 오른쪽 위의 화살표로 작은 띠로 접을 수 있고, 제목 표시줄을 끌어 옮길 수 있습니다.
 
 자세히 보기: [내 디자인, 직접 백업하기](chapter:files-and-saving#your-designs-your-backup)
 
@@ -250,6 +268,12 @@ SVG는 높이 4 mm의 스케치 바디로 불러와지며 스케치 모드에서
 
 자세히 보기: [채우기 및 실루엣](chapter:sketches#fill-and-silhouette)
 
+### 속이 빈 가져온 모델을 꽉 찬 모델로 바꾸려면 어떻게 하나요?
+
+벽이 있고 안쪽이 빈 채로 내보낸 모델은 바깥 셸과 안쪽 셸, 두 개의 표면으로 이루어져 있습니다. 모델을 선택하고 {{ui:inspector.separateParts}}을(를) 클릭하세요(오른쪽 클릭 메뉴에도 있습니다). 안쪽 셸이 독립된 바디가 됩니다. 그것을 선택해 삭제하면 바깥 셸이 꽉 찬 바디로 남습니다. 자를 필요는 없습니다.
+
+자세히 보기: [부품 분리하기](chapter:solids-and-holes#separating-parts)
+
 ## 모깎기와 모따기
 
 ### 상자나 판의 모서리를 둥글게 만들려면 어떻게 하나요?
@@ -278,6 +302,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 
 자세히 보기: [가져온 메시를 정밀 변환하기](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 원형 패턴의 사본이 왜 이렇게 멀리 떨어지나요?
+
+원형 패턴은 사본을 중심 둘레로 돌리며, 부품에서 그 중심까지의 거리가 반지름입니다. 회전 중심점을 설정하지 않으면 중심은 플레이트의 한가운데입니다. 그래서 한가운데에서 떨어진 부품은 큰 원이 됩니다. 촘촘한 고리를 만들려면 패턴의 {{ui:array.centerX}}와 {{ui:array.centerY}}를 부품 자신의 위치로 맞추거나, 패턴을 열기 전에 {{ui:editor.tool.rotationPivot}}로 부품의 면을 클릭하세요.
+
+자세히: [패턴: 행과 원형](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## 그룹, 구멍 및 크기
 
 ### 그룹을 늘리면 구멍이 타원형이 되는 이유는 무엇인가요?
@@ -301,6 +331,12 @@ STL, OBJ, 3MF 파일은 삼각형 정보만 담고 있으며, 모서리 도구�
 ### 그룹화했더니 부품 하나가 사라졌습니다. 왜 그런가요?
 
 그룹 안에서는 구멍이 자신과 맞닿은 모든 솔리드를 잘라냅니다. 예를 들어 구멍 안에 들어갈 부싱 같은 부품도 한꺼번에 그룹화하면 함께 잘려 나갑니다. [[Ctrl]]+[[Shift]]+[[G]]로 그룹을 다시 해제한 뒤, 먼저 바디와 구멍만 그룹화하고, 그 그룹과 안쪽 부품을 함께 선택해 다시 그룹화하세요. 그러면 첫 번째 그룹의 구멍은 그 그룹 안에 있는 부품만 잘라냅니다.
+
+자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
+
+### 그룹을 해제할 수 없는 이유는 무엇인가요?
+
+그룹이나 묶음이 잠겨 있거나 모양이 잠겨 있습니다(설정 상단의 자물쇠 또는 방패가 켜져 있고 핸들 옆에 자물쇠가 표시됩니다). [[Ctrl]]+[[L]](모양 잠금은 [[Ctrl]]+[[Shift]]+[[L]])로 잠금을 해제하거나 설정 또는 개체 목록의 자물쇠·방패를 클릭하면 {{ui:editor.tool.ungroup}}([[Ctrl]]+[[Shift]]+[[G]])와 {{ui:inspector.separateParts}}가 다시 작동합니다.
 
 자세히 보기: [그룹화](chapter:solids-and-holes#grouping)
 
@@ -382,6 +418,14 @@ Creality Print처럼 분리된 바디의 색상을 가져오지 못하는 슬라
 자세히 보기: [물방울 구멍](chapter:threads-and-mechanics#teardrop-hole)
 
 ## layerling 소개
+
+### layerling은 어떻게 만들어지고, 비용은 얼마인가요?
+
+layerling은 매일 풀타임으로 AI 에이전트와 함께 개발됩니다. 한 에이전트가 변경 사항을 만들면 다른 에이전트들이 독립적으로 살펴보고, 실수를 찾고 테스트한 다음, 처음 에이전트에게 돌려보내 고치게 합니다. 이 과정이 여러 차례 오가고 한 차례마다 시간이 많이 걸립니다. 무언가를 내보내기 전에 모든 단계를 제대로 확인하기 때문입니다. 다른 사람이 layerling에 기여한 모듈도 똑같은 확인을 거치고, 사용자의 신고와 풀 리퀘스트도 마찬가지입니다. 이 모든 일을 AI가 처리합니다.
+
+layerling은 무료이고, 계정이 필요 없으며, 앞으로도 무료로 남습니다. 다만 만드는 데는 돈이 듭니다. 뒤에서 일하는 AI 에이전트에 매달 많은 비용이 들고, layerling은 생계도 꾸려야 하는 풀타임 일이기 때문입니다. [작은 후원](support:)이 AI 작업, 서버, 개발자의 시간까지 모든 비용을 감당하는 데 도움이 됩니다.
+
+자세히 보기: [직접 실행하기](chapter:offline-and-install#running-it-yourself)
 
 ### layerling은 무료인가요? 이 프로그램으로 디자인한 것을 판매해도 되나요?
 

@@ -786,5 +786,7 @@ export async function sketchBodyAsOperation(
     rotation: existing.rotation,
     locked: existing.locked,
     hidden: existing.hidden,
+    pinnedSizes: existing.pinnedSizes,
+    pinnedSelections: existing.pinnedSelections,
   });
 }

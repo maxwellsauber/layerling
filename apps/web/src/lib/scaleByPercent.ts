@@ -4,7 +4,7 @@ import { pulleySizedPatch } from "@/lib/pulleyGeometry";
 import { starSettingsForSize } from "@/lib/starGeometry";
 import { textFontsLoaded } from "@/lib/textFonts";
 import { curvedTextPatch } from "@/lib/textGeometry";
-import { cleanNearZero, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
+import { cleanNearZero, hasFixedSize, resizedShapeSize, shapeDepth, shapeHasTaper, shapeTaperDimensions, shapeWidth } from "@/lib/workplaneShapes";
 import type { WorkplaneShape } from "@/types/layerling";
 
 const MIN_SIZE = 0.01;
@@ -31,6 +31,11 @@ export function footprintFollowerPatch(shape: WorkplaneShape, scaleX: number, sc
   if (shape.kind === "pyramid") {
     if (shape.topWidth !== undefined && shape.topWidth > 0) patch.topWidth = shape.topWidth * scaleX;
     if (shape.topDepth !== undefined && shape.topDepth > 0) patch.topDepth = shape.topDepth * scaleZ;
+  }
+  // An open box frame (boxFrame.ts) keeps its bars when the box is scaled: its openings follow the box's own sides.
+  if ((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame) {
+    if (shape.boxFrameX) patch.boxFrameX = shape.boxFrameX * scaleX;
+    if (shape.boxFrameY) patch.boxFrameY = shape.boxFrameY * scaleZ;
   }
   if (shape.extrudeTopOffsetX) patch.extrudeTopOffsetX = shape.extrudeTopOffsetX * scaleX;
   if (shape.extrudeTopOffsetZ) patch.extrudeTopOffsetZ = shape.extrudeTopOffsetZ * scaleZ;
@@ -114,6 +119,22 @@ export function scaleShapesByPercent(
   const together = worldBoxOfShapes(shapes);
   const patches: Array<{ id: string; patch: Partial<WorkplaneShape> }> = [];
   for (const shape of shapes) {
+    // A part of one size (the Slot Peg) is not scaled: on its own it stays, in a layout it moves with it, its underside
+    // as far above the layout's bottom as the scale says, so it never ends up under the plate.
+    if (hasFixedSize(shape)) {
+      if (mode === "each" || shapes.length === 1) continue;
+      const middle = together.getCenter(new THREE.Vector3());
+      const bottom = worldBoxOfShapes([shape]).min.y;
+      patches.push({
+        id: shape.id,
+        patch: {
+          x: cleanNearZero(middle.x + (shape.x - middle.x) * factor, 0.0005),
+          z: cleanNearZero(middle.z + (shape.z - middle.z) * factor, 0.0005),
+          elevation: cleanNearZero((shape.elevation ?? 0) + together.min.y + (bottom - together.min.y) * factor - bottom, 0.0005),
+        },
+      });
+      continue;
+    }
     const sizes = [shapeWidth(shape), shapeDepth(shape), shape.height].map((size) => size * factor);
     if (sizes.some((size) => size < MIN_SIZE)) return { ok: false, reason: "tooSmall", name: shape.name };
     if (sizes.some((size) => size > maxSize(shape) + 1e-9)) return { ok: false, reason: "tooLarge", name: shape.name };
@@ -130,6 +151,7 @@ export function scaleShapesByPercent(
       id: shape.id,
       patch: pulleySizedPatch(shape, {
         ...scaledHorizontalShapePatch(shape, factor, factor),
+        ...((shape.kind === "box" || shape.kind === "roundedBox") && shape.boxFrame && shape.boxFrameZ ? { boxFrameZ: shape.boxFrameZ * factor } : {}),
         height,
         x: cleanNearZero(next.x, 0.0005),
         z: cleanNearZero(next.z, 0.0005),

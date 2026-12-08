@@ -3,6 +3,9 @@ import type { WorkplaneShape } from "@/types/layerling";
 import { preservesEdgeTreatmentSize, shapeDepth, shapeHasShapeDeform, shapeWidth } from "@/lib/workplaneShapes";
 import { cadBrepTransformForShape, cadModifierPrimitiveForAnalyticShape } from "@/lib/cadBakeMetadata";
 import { torusSolid } from "@/lib/cadTorus";
+import { boxFrameSolid } from "@/lib/cadBoxFrame";
+import { shapeBoxFrame } from "@/lib/boxFrame";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { dropOcctKernel, loadBrepWithOcct, occtKernel, type Brep, type BrepSolid } from "@/lib/brepKernel";
 import { asDesignedRound, cadModifierEnclosureForShape, cadModifierGridfinityForShape, cadModifierHelicalGearForShape, cadModifierHirthForShape, cadModifierProfileForShape, cadModifierSpringForShape, cadModifierThreadForShape, textGlyphProfiles } from "@/lib/cadProfileExtrusion";
 import { threadPartSolid } from "@/lib/threadSolid";
@@ -144,6 +147,15 @@ function hasExactGridfinity(shape: WorkplaneShape) {
  * A torus as the exact body the edge tool gets: the kernel's torus, a spindle torus where the tube is wider than the
  * ring (#2187), also after an offset, which only changes its tube. Null for one the height squashes, which is a mesh.
  */
+function exactBoxFramePart(shape: WorkplaneShape) {
+  if ((shape.kind !== "box" && shape.kind !== "roundedBox") || shape.cadBrep || !shapeBoxFrame(shape)) return null;
+  try {
+    return cadModifierPrimitiveForAnalyticShape(shape);
+  } catch {
+    return null;
+  }
+}
+
 function exactTorusPart(shape: WorkplaneShape) {
   if (shape.kind !== "torus" || shape.cadBrep) return null;
   try {
@@ -173,8 +185,10 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   const relieved = shapeCornerReliefDiameter(shape) > 0;
   // A box with a rounded radius (only older files carry one) is drawn round, not as the kernel's sharp box.
   const roundedLegacyBox = shape.kind === "box" && (shape.radius ?? 0) > 0;
-  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox) return "primitive";
-  if (exactTorusPart(shape)) return "primitive";
+  // A slice of a cylinder goes out as its outline pushed up.
+  const sliced = shapeCylinderSlice(shape) !== undefined;
+  if (EXACT_KINDS.has(shape.kind) && !oval && !drilled && !relieved && !roundedLegacyBox && !sliced) return "primitive";
+  if (exactTorusPart(shape) || exactBoxFramePart(shape)) return "primitive";
   if (shape.cadBrep) return "baked";
   if (hasExactProfile(shape)) return "profile";
   if (hasExactThread(shape)) return "thread";
@@ -184,7 +198,7 @@ export function stepSourceForShape(shape: WorkplaneShape): StepSource {
   if (hasExactHirth(shape)) return "hirth";
   if (hasExactEnclosure(shape)) return "enclosure";
   // An oval cylinder or cone without a profile: the builder says why it is skipped.
-  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox) return "primitive";
+  if (EXACT_KINDS.has(shape.kind) && !roundedLegacyBox && !sliced) return "primitive";
   return "unsupported";
 }
 
@@ -199,7 +213,8 @@ export function shapeYawDegrees(shape: WorkplaneShape): number {
   // Tipped about Z first, the yaw decides where a round body points (meshYawDegrees).
   const tippedAboutZ = Math.abs(shape.rotationZ ?? 0) > 1e-9;
   // A taper or a lean follows the body's own axes, so the yaw stays (meshYawDegrees, #504).
-  return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) ? 0 : shape.rotation;
+  // A slice of a cylinder has a front and a back: its yaw is the way it points.
+  return round && circular && !tippedAboutZ && !shapeHasShapeDeform(shape) && shapeCylinderSlice(shape) === undefined ? 0 : shape.rotation;
 }
 
 type BuildOutcome = { solid: BrepSolid } | { skip: string };
@@ -209,7 +224,13 @@ type BuildOutcome = { solid: BrepSolid } | { skip: string };
 function buildExactSolid(brep: Brep, shape: WorkplaneShape): BuildOutcome {
   // A torus is built and placed by the kernel, as the CAD worker does it; its part carries the placement.
   const torus = exactTorusPart(shape);
-  if (torus) return buildPlacedBody(brep, torus, (kernel) => torusSolid(kernel, torus.majorRadius, torus.minorRadius), "torus");
+  if (torus) return buildPlacedBody(brep, torus, (kernel) => torusSolid(kernel, torus.majorRadius, torus.minorRadius, torus.sectionAngle, torus.cavityRadius, torus.ringAngle), "torus");
+  // An open box frame is built and placed by the kernel, as the CAD worker does it.
+  const framed = exactBoxFramePart(shape);
+  if (framed?.kind === "box" && framed.frame) {
+    const opening = framed.frame;
+    return buildPlacedBody(brep, framed, (kernel) => boxFrameSolid(kernel, framed.width, framed.depth, framed.height, opening), "box frame");
+  }
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   const height = shape.height;
@@ -932,25 +953,44 @@ export function stepColorForKernel(color: string): [number, number, number, numb
 
 export async function exportShapesToStep(shapes: WorkplaneShape[]): Promise<StepExportResult> {
   const brep = await loadBrepWithOcct();
-
-  const skipped: SkippedShape[] = [];
-  const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: part.name, color: part.color }));
-
-  if (parts.length === 0) {
-    // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
-    throw new StepExportEmptyError();
-  }
-
-  // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
-  const kernel = brep.getKernel();
-  const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+  // Everything the export makes in the kernel - the bodies, the holes, the cuts and joins, the turned copies - goes
+  // when the file is written. brepjs lets its shapes go only when the page's garbage collector finds them, which the
+  // kernel's own memory does not prompt, so a few large exports in a row kept every body of each in the kernel
+  // (Antigravity). The kernel's ids only count up, so a shape brepjs lets go of later finds its slot already empty.
+  // Only in a worker, which runs one job after another: on the page, the awaits below let other work make kernel
+  // shapes in between, and those would go too.
+  const occt = typeof window === "undefined" ? occtKernel() : null;
+  const mark = occt?.checkpoint();
   let step: string;
+  let exportedCount: number;
+  const skipped: SkippedShape[] = [];
   try {
-    step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+    const parts = (await buildScope(brep, shapes, skipped, { until: performance.now() + EXACT_EXPORT_BUDGET_MS })).map((part) => ({ shape: toCadZUp(brep, part.solid), name: part.name, color: part.color }));
+
+    if (parts.length === 0) {
+      // Der Aufrufer uebersetzt diesen Fall; der Text hier ist nur fuer Protokolle.
+      throw new StepExportEmptyError();
+    }
+    exportedCount = parts.length;
+
+    // The kernel's own document rather than brepjs's exportAssemblySTEP, which takes colours only as whole hex steps.
+    const kernel = brep.getKernel();
+    const doc = kernel.createXCAFDocument(parts.map((part) => ({ shape: part.shape.wrapped, name: part.name, color: stepColorForKernel(part.color) })));
+    try {
+      step = kernel.writeXCAFToSTEP(doc, { unit: "MM" });
+    } finally {
+      doc.delete();
+    }
   } finally {
-    doc.delete();
+    if (occt && mark !== undefined && occtKernel() === occt) {
+      try {
+        occt.releaseSince(mark);
+      } catch {
+        // A kernel that broke during the export was dropped there; the error that stopped it is the one to report.
+      }
+    }
   }
   if (!step) throw new Error("STEP export failed: Failed to write STEP file");
 
-  return { blob: new Blob([step], { type: "application/STEP" }), exportedCount: parts.length, skipped };
+  return { blob: new Blob([step], { type: "application/STEP" }), exportedCount, skipped };
 }

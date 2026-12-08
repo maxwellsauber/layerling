@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import manifoldModule from "manifold-3d";
+import { rememberManifoldRuntime } from "@/lib/manifoldHandle";
+import { beforeAll, describe, expect, it } from "vitest";
 import { holePatternCenters, normalizeHolePattern, rectangleOutline } from "@/lib/holePattern";
 import { HOLE_OVERSHOOT, holePatternCustomFootprint, holePatternShapes, type PerforableFace } from "@/lib/holePatternShapes";
 import { makeShapeFromAsset, toolbarShapeAssets } from "@/lib/shapeCatalog";
 import type { WorkplaneShape } from "@/types/layerling";
+
+beforeAll(async()=>{const runtime=await manifoldModule();runtime.setup();rememberManifoldRuntime(runtime);});
 
 /*
  * An own shape (#1235): the hole pattern repeats a shape from the scene in place of a hole - rivets on a plate, the

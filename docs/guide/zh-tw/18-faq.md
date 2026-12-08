@@ -16,7 +16,7 @@ contents: questions
 
 ### 我的設計不見了。怎麼回事？
 
-設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。
+設計只存在於一台電腦上的一個瀏覽器裡。如果瀏覽器中該頁面的資料被清除，設計就沒了；在另一個瀏覽器或另一台電腦上也看不到它們。Mac、iPhone 和 iPad 上的 Safari 會在七天沒有造訪頁面後刪除它的資料，除非 layerling 已安裝為應用程式。如果你有備份，起始頁上的 {{ui:dashboard.restoreBackup}} 可以把設計連同資料夾和圖片一起找回來。 如果設計的卡片還在，但內容已經不見了，layerling 不會把它當成空白設計開啟，這樣就不會有空白內容覆蓋儲存；請用 {{ui:dashboard.restoreBackup}} 或 {{ui:backups.title}} 找回。如果有設計遺失了內容，{{ui:dashboard.backupAll}} 會在備份前列出它們，備份資料夾保持不變，這樣仍包含它們的較早備份不會被覆寫。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -29,6 +29,12 @@ contents: questions
 ### 在 iPhone 或 iPad 上如何把備份存到資料夾？
 
 在 iPhone 和 iPad 上，{{ui:dashboard.backupAll}} 會把 ZIP 檔交給分享選單。在那裡選擇「儲存到『檔案』」和一個資料夾，例如 iPad 上或 iCloud 雲碟中。如果打包時間較長，需要點一下訊息中的 {{ui:status.backupShareNow}} 才會打開選單，因為 Safari 要求一次新的點按。如果沒有儲存就關閉了選單，訊息會提供 {{ui:status.saveAsDownload}}。作為下載時，Safari 會問是否「在 layerling.com 上」下載該檔案，意思是從 layerling.com 下載。
+
+更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
+
+### 在 iPad 上，layerling 裡看不到 Dropbox 的檔案，怎麼辦？
+
+layerling 只能看到「檔案」App 顯示的內容，因為 iPad 上的檔案視窗是系統的視窗。如果 Dropbox App 裡有，而「檔案」裡缺少資料夾或檔案，請在 iPad 上開啟 Dropbox，進入 Account → Settings → Files，選擇「Convert all to classic integration」。然後開啟「檔案」，再看一次 Dropbox。
 
 更多：[備份與轉交](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ contents: questions
 存在該瀏覽器裡的設計會被刪除，layerling 保留在那裡的早期版本也一樣。用 {{ui:dashboard.backupAll}} 產生的 ZIP、你的 .lyl 檔案以及硬碟上的備份資料夾不受影響。請先備份，再清除。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
+
+### 我的設定在新設計中沒有保留，怎麼辦？
+
+設定視窗中的變更只作用於目前開啟的設計。要讓每個新設計以及你開啟的每個 STL 或 3MF 檔案都以這些設定開始，請按設定視窗底部的{{ui:workspace.makeDefault}}，按鈕隨後會顯示{{ui:workspace.defaultSaved}}。形狀屬性中的{{ui:inspector.saveDefaults}}只保存該類形狀的尺寸、設定和顏色。.lyl 檔案帶有自己的設定；{{ui:workspace.useMyDefault}}可把你的設定套用到這樣的設計上。在 layerling.com 上，預設值保存在瀏覽器儲存空間中，因此清除瀏覽器資料（包括關閉時自動清除）會將其刪除。
+
+更多：[設定視窗](chapter:view-and-workplane#the-settings-window)
+
+### 如何在其他設計中重複使用零件？
+
+需要放進很多設計裡的零件，請儲存到{{ui:myShapes.title}}：選取它，打開形狀圖庫，按一下{{ui:myShapes.saveSelection}}。之後在任何設計中按一下或拖曳即可放入。如果想讓所選零件成為獨立的設計，以它為起點做新的東西，請使用{{ui:newFromSelection.command}}；目前開啟的設計維持不變。
+
+更多：[自訂形狀](chapter:shapes#custom-shapes), [從所選內容新增設計](chapter:shapes#new-design-from-selection)
 
 ### 怎樣回到先前的狀態？
 
@@ -72,7 +90,7 @@ contents: questions
 
 ### 有可以下載的應用程式嗎？
 
-layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，正版只在 layerling.com。**不要從任何其他網站下載或執行「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
+layerling 是從瀏覽器安裝的：安裝後它有自己的圖示和視窗，沒有網路也能啟動。沒有需要下載的安裝程式，也不會有適用於 Windows、macOS、iOS、iPadOS、Linux 或其他任何系統的安裝程式：瀏覽器版本已經幾乎能在所有平台上執行，為每個系統製作的版本每次更新都要重新建置，還要花錢，而且 Apple 裝置的應用程式只能在 Apple 裝置上建置。這樣的版本在效能、安全或其他方面都不會帶來任何好處，反而恰恰相反：它們只會帶來額外的負擔，因為每個版本都得自帶一個網頁伺服器。正版只在 layerling.com。**不要從任何其他網站下載或執行任何系統的「layerling」安裝程式：** 它並非來自 layerling，可能含有惡意軟體。為了安全，請一律只從 layerling.com 取得 layerling。如果要執行自己的副本，有 Windows 快速開始方式和 Docker 映像。
 
 更多：[安裝為應用程式](chapter:offline-and-install#installing-as-an-app)和[自行執行](chapter:offline-and-install#running-it-yourself)
 
@@ -178,7 +196,7 @@ STL 是由三角形組成的網格，非常大的網格會讓編輯器變慢、�
 
 ### 儲存空間幾乎是空的，設計卻存不了，怎麼辦？
 
-這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。
+這表示瀏覽器替 layerling.com 保留的儲存空間已經損壞：即使還有空間，它也會拒絕每一次寫入，刪除設計或更新都沒有幫助。先保住你的設計：目前這個用匯出為 .lyl 的方式，其他的用開始頁上的 {{ui:dashboard.backupAll}}。接著在瀏覽器設定中刪除 layerling.com 的網站資料（Chrome 中在 `chrome://settings/content/all`；已安裝的應用程式也包含在內），重新開啟 layerling，再用 {{ui:dashboard.restoreBackup}} 把一切找回來。如果訊息再次出現，請檢查磁碟上還剩多少可用空間。 紅色提示可用右上角的箭頭收合成一條小窄帶，並可拖曳標題列移動。
 
 更多：[你的設計，你的備份](chapter:files-and-saving#your-designs-your-backup)
 
@@ -250,6 +268,12 @@ SVG 匯入後是一個高 4 mm 的草圖實體，它的點可以在草圖模式�
 
 更多：[匯入](chapter:files-and-saving#importing)
 
+### 怎樣把匯入的空心模型變成實心？
+
+帶壁厚、內部為空匯出的模型由兩層表面組成：外殼和內殼。選取模型，按一下 {{ui:inspector.separateParts}}（右鍵選單裡也有）：內殼就會變成一個獨立的實體。選取它並刪除，外殼就會作為實心實體保留下來。不需要做切割。
+
+更多：[分離部件](chapter:solids-and-holes#separating-parts)
+
 ## 圓角與倒角
 
 ### 如何把盒子或平板的角做成圓角？
@@ -278,6 +302,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 
 更多：[將匯入的網格轉為精確實體](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### 為什麼圓形陣列的副本離得這麼遠？
+
+圓形陣列讓副本圍繞一個中心旋轉，零件到這個中心的距離就是半徑。如果沒有設定旋轉中心，中心就是工作板的中央，所以離中央較遠的零件會得到很大的圓。要得到緊湊的圓環，請把陣列裡的 {{ui:array.centerX}} 和 {{ui:array.centerY}} 設為零件自身的位置，或者在開啟陣列之前用 {{ui:editor.tool.rotationPivot}} 點擊零件的一個面。
+
+更多： [陣列：直線與圓周](chapter:select-and-arrange#patterns-row-and-circle)
+
 ## 群組、孔與尺寸
 
 ### 為什麼拉長群組時孔會變成橢圓？
@@ -301,6 +331,12 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 ### 為什麼組成群組後有個零件不見了？
 
 在一個群組裡，孔會切掉群組內它接觸到的每一個實體。本該放在孔裡的零件（例如鏜孔裡的襯套），如果一步把所有東西組在一起，也會被切掉。用 [[Ctrl]]+[[Shift]]+[[G]] 重新解散群組，先把主體和它的孔組成群組，再把這個群組和那個零件一起選取，再組一次。這樣第一個群組裡的孔只切它群組內的東西。
+
+更多：[群組](chapter:solids-and-holes#grouping)
+
+### 為什麼我無法取消群組？
+
+該群組或組合包已鎖定，或其形狀已鎖定（設定頂端的鎖頭或盾牌圖示亮起，控點旁也會顯示鎖頭）。按 [[Ctrl]]+[[L]]（形狀鎖定則按 [[Ctrl]]+[[Shift]]+[[L]]）解鎖，或在設定或物件清單中點擊鎖頭或盾牌圖示；之後 {{ui:editor.tool.ungroup}}（[[Ctrl]]+[[Shift]]+[[G]]）和 {{ui:inspector.separateParts}} 就會恢復可用。
 
 更多：[群組](chapter:solids-and-holes#grouping)
 
@@ -382,6 +418,14 @@ STL、OBJ 和 3MF 只帶來三角形，而邊緣工具只能處理最多 4,000 �
 更多：[淚滴孔](chapter:threads-and-mechanics#teardrop-hole)
 
 ## 關於 layerling
+
+### layerling 是怎麼做出來的？費用是多少？
+
+layerling 由開發者每天全職投入，並與 AI 代理一起開發。一個代理完成一項改動，其他代理獨立地審查它、設法找出錯誤並測試，然後再交回第一個代理去修正。這樣來回要經過很多輪，每一輪都要花很長時間，因為在任何內容發布之前，每一步都要認真檢查。別人為 layerling 貢獻的模組要經過完全相同的檢查，使用者的回報和 pull requests 也一樣：這一切都由 AI 來處理。
+
+layerling 免費、不需要帳號，並且會一直免費。但做出它並不免費：它背後的 AI 代理每個月都要花很多錢，而且 layerling 是一份全職工作，也得養活做它的人。一筆[小額捐款](support:)可以幫忙支付這一切：AI 的工作、伺服器和開發者的時間。
+
+更多：[自行執行](chapter:offline-and-install#running-it-yourself)
 
 ### layerling 免費嗎？我可以販售用它設計的東西嗎？
 

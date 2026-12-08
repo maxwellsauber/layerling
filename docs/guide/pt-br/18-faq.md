@@ -16,7 +16,7 @@ Saiba mais: [Onde ficam os seus projetos](chapter:files-and-saving#where-your-de
 
 ### Meus projetos sumiram. O que aconteceu?
 
-Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens.
+Os projetos ficam em um único navegador de um único computador. Eles somem quando os dados que o navegador guardava da página são apagados, e não aparecem em outro navegador nem em outro computador. O Safari no Mac, no iPhone e no iPad apaga os dados de uma página depois de sete dias sem visita, a menos que o layerling esteja instalado como app. Se você tiver um backup, {{ui:dashboard.restoreBackup}} na página inicial traz os projetos de volta, com as pastas e as imagens. Se o cartão de um design continua lá, mas o conteúdo sumiu, o layerling não o abre vazio, para que nada seja salvo por cima; recupere-o com {{ui:dashboard.restoreBackup}} ou {{ui:backups.title}}. Se designs perderam o conteúdo, {{ui:dashboard.backupAll}} os lista antes do backup, e a pasta de backup fica como está, para que um backup mais antigo que ainda os tem não seja sobrescrito.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -29,6 +29,12 @@ Saiba mais: [Versões anteriores](chapter:files-and-saving#earlier-versions)
 ### Como faço backup em uma pasta no iPhone ou iPad?
 
 No iPhone e no iPad, {{ui:dashboard.backupAll}} entrega o arquivo ZIP ao menu de compartilhamento. Escolha "Salvar em Arquivos" e uma pasta, por exemplo no iPad ou no iCloud Drive. Se o empacotamento demorar mais, um toque em {{ui:status.backupShareNow}} na mensagem abre o menu, porque o Safari exige um toque recente. Se você fechar o menu sem salvar, a mensagem oferece {{ui:status.saveAsDownload}}. Como download, o Safari pergunta se deseja baixar o arquivo "em layerling.com"; significa: de layerling.com.
+
+Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Arquivos do Dropbox faltam no layerling em um iPad. O que fazer?
+
+O layerling só vê o que o app Arquivos mostra, porque a janela de arquivos no iPad é a do sistema. Se lá faltarem pastas ou arquivos embora o app Dropbox os mostre, abra o Dropbox no iPad, vá em Account → Settings → Files e escolha “Convert all to classic integration”. Depois abra o Arquivos e olhe o Dropbox de novo.
 
 Saiba mais: [Backing up and passing on](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 Os projetos guardados naquele navegador são excluídos, assim como as versões anteriores que o layerling guardava lá. Um ZIP feito com {{ui:dashboard.backupAll}}, os seus arquivos .lyl e uma pasta de backup no seu disco não são afetados. Primeiro faça o backup, depois limpe.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
+
+### Minhas configurações não ficam para novos projetos. O que faço?
+
+As mudanças na janela de configurações valem para o projeto aberto. Para que cada novo projeto, e cada arquivo STL ou 3MF que você abrir, comece com elas, pressione {{ui:workspace.makeDefault}} na parte de baixo da janela de configurações; o botão passa a mostrar {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} nas propriedades de uma forma guarda só o tamanho, as configurações e a cor desse tipo de forma. Um arquivo .lyl traz suas próprias configurações; {{ui:workspace.useMyDefault}} dá as suas a esse projeto. No layerling.com o padrão fica no armazenamento do navegador, então limpar os dados do navegador, também ao fechá-lo, o apaga.
+
+Saiba mais: [A janela de configurações](chapter:view-and-workplane#a-janela-de-configuracoes)
+
+### Como reaproveito peças em outros projetos?
+
+Uma peça que vai entrar em muitos projetos fica em {{ui:myShapes.title}}: selecione-a, abra a biblioteca de formas e clique em {{ui:myShapes.saveSelection}}. Depois é só inseri-la em qualquer projeto com um clique ou arrastando. Se as peças selecionadas devem virar um projeto próprio, para começar algo novo a partir delas, use {{ui:newFromSelection.command}}; o projeto aberto continua como está.
+
+Saiba mais: [Formas personalizadas](chapter:shapes#formas-personalizadas), [Novo projeto da seleção](chapter:shapes#novo-projeto-da-selecao)
 
 ### Como volto a um estado anterior?
 
@@ -72,7 +90,7 @@ Saiba mais: [Fazer backup e compartilhar](chapter:files-and-saving#backing-up-an
 
 ### Existe um app para baixar?
 
-O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e o original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" de nenhum outro site:** ele não vem do layerling e pode conter malware. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
+O layerling se instala pelo navegador: ele passa a ter ícone e janela próprios e abre sem rede. Não há instalador para baixar, e também não haverá um para Windows, macOS, iOS, iPadOS, Linux ou qualquer outro sistema: a versão do navegador já roda em quase todas as plataformas, uma versão para cada sistema teria de ser compilada de novo a cada atualização, isso custa dinheiro, e apps para dispositivos Apple só podem ser compilados em equipamentos Apple. Essas versões não trariam vantagem alguma em desempenho, segurança ou qualquer outra coisa; antes o contrário: trariam lastro extra, porque cada uma precisaria incluir o seu próprio servidor web. O original fica somente em layerling.com. **Não baixe nem execute um instalador "layerling" para qualquer sistema vindo de outro site:** ele não vem do layerling e pode conter malware. Para ficar do lado seguro, obtenha o layerling sempre e somente em layerling.com. Para rodar a sua própria cópia, há um início rápido para Windows e uma imagem Docker.
 
 Saiba mais: [Instalando como app](chapter:offline-and-install#instalando-como-app) e [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
 
@@ -178,7 +196,7 @@ Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-yo
 
 ### O projeto não é salvo, embora o armazenamento esteja quase vazio. E agora?
 
-Então o armazenamento do navegador para layerling.com está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco.
+Então o armazenamento do navegador para layerling.com está danificado: ele recusa qualquer gravação mesmo havendo espaço, e nem excluir projetos nem uma atualização ajudam. Primeiro guarde os seus projetos: este exportando como .lyl, os outros com {{ui:dashboard.backupAll}} na página inicial. Depois exclua os dados do site layerling.com nas configurações do navegador (no Chrome em `chrome://settings/content/all`; isso vale também para o app instalado), abra o layerling de novo e recupere tudo com {{ui:dashboard.restoreBackup}}. Se a mensagem voltar, veja quanto espaço livre resta no disco. O aviso vermelho pode ser recolhido em uma pequena faixa com a seta no canto superior direito e movido pela barra de título.
 
 Saiba mais: [Seus projetos, seu backup](chapter:files-and-saving#your-designs-your-backup)
 
@@ -250,6 +268,12 @@ Um SVG com várias cores entra como um corpo por cor, então o preenchimento nã
 
 Saiba mais: [Importando](chapter:files-and-saving#importing)
 
+### Como deixo maciço um modelo importado oco?
+
+Um modelo exportado com parede e interior vazio tem duas superfícies: a casca externa e a interna. Selecione-o e clique em {{ui:inspector.separateParts}} (também no menu do botão direito): a casca interna vira um corpo próprio. Selecione-a e apague, e a casca externa fica como corpo maciço. Não é preciso cortar.
+
+Saiba mais: [Separando peças](chapter:solids-and-holes#separando-pecas)
+
 ## Arredondamentos e chanfros
 
 ### Como arredondo os cantos de uma caixa ou placa?
@@ -278,6 +302,12 @@ STL, OBJ e 3MF trazem apenas triângulos, e as ferramentas de aresta funcionam e
 
 Saiba mais: [Tornando exata uma malha importada](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Por que as cópias de um padrão circular ficam tão afastadas?
+
+Um padrão circular gira as cópias em torno de um centro, e a distância da peça até esse centro é o raio. Se você não definir um ponto de rotação, o centro é o meio da placa. Uma peça afastada do meio ganha por isso um círculo grande. Para um anel justo, coloque {{ui:array.centerX}} e {{ui:array.centerY}} do padrão na posição da própria peça, ou clique numa face da peça com {{ui:editor.tool.rotationPivot}} antes de abrir o padrão.
+
+Mais: [Padrões: fileira e círculo](chapter:select-and-arrange#padroes-fileira-e-circulo)
+
 ## Grupos, furos e medidas
 
 ### Por que os furos ficam ovais quando estico um grupo?
@@ -301,6 +331,12 @@ Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
 ### Por que uma peça sumiu quando eu agrupei?
 
 Em um grupo, os furos cortam todos os sólidos do grupo que tocam. Uma peça que vai dentro de um furo, como uma bucha em uma furação, também é cortada se você agrupar tudo de uma vez. Desfaça o grupo com [[Ctrl]]+[[Shift]]+[[G]], agrupe primeiro o corpo com os furos dele, depois selecione esse grupo junto com a peça e agrupe de novo. Assim os furos do primeiro grupo só cortam o que está dentro dele.
+
+Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
+
+### Por que não consigo desagrupar um grupo?
+
+O grupo ou pacote está bloqueado, ou sua forma está bloqueada (o cadeado ou o escudo no topo das configurações está aceso e há um cadeado ao lado das alças). Desbloqueie com [[Ctrl]]+[[L]] (ou [[Ctrl]]+[[Shift]]+[[L]] para o bloqueio de forma), ou clique no cadeado ou no escudo nas configurações ou na lista de objetos; depois disso {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) e {{ui:inspector.separateParts}} voltam a funcionar.
 
 Saiba mais: [Agrupando](chapter:solids-and-holes#agrupando)
 
@@ -382,6 +418,14 @@ Um furo deitado precisa de uma ponte em cima, e é ali que o filamento cede. Um 
 Saiba mais: [Teardrop hole](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Sobre o layerling
+
+### Como o layerling é construído e quanto ele custa?
+
+O layerling é desenvolvido em tempo integral, todos os dias, junto com agentes de IA. Um agente constrói uma mudança, outros agentes a examinam de forma independente, tentam achar erros e a testam, e depois ela volta ao primeiro para ser corrigida. Isso vai e volta por muitas rodadas, e cada rodada leva bastante tempo, porque cada etapa é conferida direito antes de qualquer coisa sair. Os módulos que outras pessoas contribuíram para o layerling passam exatamente pelas mesmas verificações, e o mesmo vale para os relatos e os pull requests dos usuários: a IA trabalha em tudo isso.
+
+O layerling é gratuito, não exige conta e vai continuar gratuito. Fazê-lo, porém, não é de graça: os agentes de IA por trás dele custam muito dinheiro todo mês, e o layerling é um trabalho em tempo integral que também precisa render o sustento. Uma [pequena contribuição](support:) ajuda a pagar tudo isso: o trabalho da IA, o servidor e o tempo do desenvolvedor.
+
+Saiba mais: [Rodando por conta própria](chapter:offline-and-install#rodando-por-conta-propria)
 
 ### O layerling é gratuito? Posso vender o que eu projeto com ele?
 

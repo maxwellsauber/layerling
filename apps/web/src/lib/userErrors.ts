@@ -64,6 +64,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /^This curve offset is too complex\. Simplify the source\.$/, key: "sketchUi.thisCurveOffsetIsTooComplexSimplifyTheSource2" },
   { pattern: /^The offset curve intersects itself\. Reduce the distance or change sides\.$/, key: "sketchUi.theOffsetCurveIntersectsItselfReduceTheDistanceOr" },
   { pattern: /^Select sketch points or straight lines to mirror\.$/, key: "sketchUi.selectSketchPointsOrStraightLinesToMirror" },
+  { pattern: /^Select sketch geometry to mirror\.$/, key: "status.selectSketchGeometry" },
   { pattern: /^Maintain Symmetry supports points and straight lines\. Turn it off to mirror circles or curves independently\.$/, key: "sketchUi.maintainSymmetrySupportsPointsAndStraightLinesTurnIt" },
   { pattern: /^Detach the linked offset before creating symmetry from its generated geometry\.$/, key: "sketchUi.detachTheLinkedOffsetBeforeCreatingSymmetryFromIts" },
   { pattern: /^Choose a straight mirror axis with nonzero length\.$/, key: "sketchUi.chooseAStraightMirrorAxisWithNonzeroLength" },
@@ -103,6 +104,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /could not be (re)?built as an exact( CAD)? body, and its mesh is too dense|could not be restored for edge treatment, and its mesh is too dense/i, key: "error.meshTooDenseForEdges" },
   { pattern: /The (thread|gear|ring gear|rack|spring) body is not a valid solid|The (Hirth joint|Gridfinity body) is not a valid solid/i, key: "error.solidNotValid" },
   // Enclosure parts (enclosureSolid.ts): screw boss, snap-fit and rib.
+  { pattern: /The rounded ends of the box frame are not valid|The bore's flat lies outside it|The bore came out as \d+ solids/i, key: "error.solidNotValid" },
   { pattern: /The (screw boss|snap-fit|rib) is not a valid solid|The (screw boss|rib|gusset)[\w' ]{0,40} came out as \d+ solids|The snap-fit has neither hook nor catch/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|ring gear|spring|Hirth joint)'s .* (came out as|sewed into|did not close|did not sweep)/i, key: "error.solidNotValid" },
   { pattern: /The (thread|gear|rack|spring|Hirth joint|pulley)'s measures are out of range|The ring gear's rim does not reach round its teeth/i, key: "error.measuresOutOfRange" },
@@ -193,6 +195,7 @@ export const ERROR_RULES: ErrorRule[] = [
   { pattern: /STEP export failed/i, key: "error.stepExport" },
   { pattern: /STL export exceeds/i, key: "error.stlExportLimit" },
   { pattern: /3MF export needs at least one body/i, key: "error.threemfExportEmpty" },
+  { pattern: /could not be built as one body/i, key: "error.notOneBody" },
   { pattern: /Unsupported project asset type/i, key: "error.projectAssetType" },
   // my shapes and storage
   { pattern: /This browser keeps no local database/i, key: "error.noLocalDatabase" },

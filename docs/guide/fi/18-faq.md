@@ -16,7 +16,7 @@ Lisätietoja: [Missä suunnitelmasi sijaitsevat](chapter:files-and-saving#where-
 
 ### Suunnitelmani ovat kadonneet. Mitä tapahtui?
 
-Suunnitelmat sijaitsevat yhden tietokoneen yhdessä selaimessa. Ne katoavat, jos selaimen sivustotiedot on tyhjennetty, eivätkä ne näy toisessa selaimessa tai toisella tietokoneella. Macin, iPhonen ja iPadin Safari poistaa sivuston tiedot seitsemän päivän kuluttua ilman käyntiä, ellei layerling ole asennettuna sovelluksena. Jos sinulla on varmuuskopio, aloitussivun toiminto {{ui:dashboard.restoreBackup}} tuo suunnitelmat takaisin kansioineen ja kuvineen.
+Suunnitelmat sijaitsevat yhden tietokoneen yhdessä selaimessa. Ne katoavat, jos selaimen sivustotiedot on tyhjennetty, eivätkä ne näy toisessa selaimessa tai toisella tietokoneella. Macin, iPhonen ja iPadin Safari poistaa sivuston tiedot seitsemän päivän kuluttua ilman käyntiä, ellei layerling ole asennettuna sovelluksena. Jos sinulla on varmuuskopio, aloitussivun toiminto {{ui:dashboard.restoreBackup}} tuo suunnitelmat takaisin kansioineen ja kuvineen. Jos suunnitelman kortti on yhä paikallaan mutta sen sisältö puuttuu, layerling ei avaa sitä tyhjänä, jotta mitään ei tallenneta sen päälle; palauta se toiminnolla {{ui:dashboard.restoreBackup}} tai {{ui:backups.title}}. Jos suunnitelmat ovat menettäneet sisältönsä, {{ui:dashboard.backupAll}} luettelee ne ennen varmuuskopiointia, ja varmuuskopiokansio jää ennalleen, jotta vanhempaa varmuuskopiota, jossa ne vielä ovat, ei korvata.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -29,6 +29,12 @@ Lisätietoja: [Aiemmat versiot](chapter:files-and-saving#earlier-versions)
 ### Miten varmuuskopioin kansioon iPhonella tai iPadilla?
 
 iPhonella ja iPadilla toiminto {{ui:dashboard.backupAll}} välittää ZIP-tiedoston jakovalikkoon. Valitse sieltä ”Tallenna Tiedostoihin” ja kansio, esimerkiksi iPadin muistista tai iCloud Drivesta. Jos pakkaaminen kestää kauemmin, napauta ilmoituksen painiketta {{ui:status.backupShareNow}}, niin valikko avautuu, sillä Safari vaatii siihen uuden napautuksen. Jos suljet valikon tallentamatta, ilmoitus tarjoaa vaihtoehdon {{ui:status.saveAsDownload}}. Ladattaessa Safari kysyy ”Haluatko ladata … sivustossa layerling.com?” – tällä tarkoitetaan lataamista osoitteesta layerling.com.
+
+Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Dropbox-tiedostot puuttuvat layerlingistä iPadilla. Mitä teen?
+
+layerling näkee vain sen, minkä Tiedostot-sovellus näyttää, koska iPadin tiedostoikkuna on järjestelmän oma. Jos kansioita tai tiedostoja puuttuu siellä, vaikka Dropbox-sovellus näyttää ne, avaa Dropbox iPadilla, mene kohtaan Account → Settings → Files ja valitse ”Convert all to classic integration”. Avaa sen jälkeen Tiedostot ja katso Dropboxia uudelleen.
 
 Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-u
 Kyseiseen selaimeen tallennetut suunnitelmat poistuvat, ja samoin katoavat sinne tallennetut layerling-ohjelman aiemmat versiot. Toiminnolla {{ui:dashboard.backupAll}} tehty ZIP-paketti, .lyl-tiedostosi ja kiintolevyllä oleva varmuuskopiokansio pysyvät koskemattomina. Varmuuskopioi ensin ja tyhjennä vasta sitten.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
+
+### Asetukseni eivät pysy uusissa suunnitelmissa. Mitä teen?
+
+Asetusikkunan muutokset koskevat avointa suunnitelmaa. Jotta jokainen uusi suunnitelma ja jokainen avaamasi STL- tai 3MF-tiedosto alkaisi niillä, paina asetusikkunan alareunassa {{ui:workspace.makeDefault}}; painike näyttää sen jälkeen {{ui:workspace.defaultSaved}}. Muodon ominaisuuksien {{ui:inspector.saveDefaults}} muistaa vain sen muotolajin koon, asetukset ja värin. .lyl-tiedosto tuo omat asetuksensa; {{ui:workspace.useMyDefault}} antaa sellaiselle suunnitelmalle sinun asetuksesi. layerling.comissa oletus on selaimen tallennustilassa, joten selaimen tietojen tyhjentäminen, myös sulkemisen yhteydessä, poistaa sen.
+
+Lisätietoja: [Asetusikkuna](chapter:view-and-workplane#asetusikkuna)
+
+### Miten käytän osia uudelleen muissa malleissa?
+
+Osa, jonka haluat moneen malliin, kannattaa tallentaa kohtaan {{ui:myShapes.title}}: valitse se, avaa muotokirjasto ja napsauta {{ui:myShapes.saveSelection}}. Sen jälkeen lisäät sen mihin tahansa malliin napsauttamalla tai vetämällä. Jos valituista osista pitää tulla oma mallinsa, josta aloitat jotain uutta, käytä toimintoa {{ui:newFromSelection.command}}; avoin malli pysyy ennallaan.
+
+Lisätietoja: [Omat muodot](chapter:shapes#omat-muodot), [Uusi malli valinnasta](chapter:shapes#uusi-malli-valinnasta)
 
 ### Miten palaan aiempaan tilaan?
 
@@ -72,7 +90,7 @@ Lisätietoja: [Varmuuskopiointi ja jakaminen](chapter:files-and-saving#backing-u
 
 ### Onko ladattavaa sovellusta?
 
-layerling asennetaan selaimesta: silloin sillä on oma kuvake ja oma ikkuna, ja se käynnistyy myös ilman verkkoyhteyttä. Ladattavaa asennusohjelmaa ei ole, ja alkuperäinen sovellus on vain osoitteessa layerling.com. **Älä lataa tai suorita ”layerling”-asennusohjelmaa miltään muulta sivustolta:** se ei ole peräisin layerling-ohjelmasta ja saattaa sisältää haittaohjelmia. Oman kopion ajamiseen on olemassa pika-aloitus Windowsille ja Docker-levykuva.
+layerling asennetaan selaimesta: silloin sillä on oma kuvake ja oma ikkuna, ja se käynnistyy myös ilman verkkoyhteyttä. Ladattavaa asennusohjelmaa ei ole, eikä sellaista tule Windowsille, macOS:lle, iOS:lle, iPadOS:lle, Linuxille eikä millekään muulle järjestelmälle: selainversio toimii jo lähes kaikilla alustoilla, jokaiselle järjestelmälle pitäisi rakentaa oma versio uudelleen jokaisen päivityksen yhteydessä, se maksaa rahaa, ja Apple-laitteiden sovelluksia voi rakentaa vain Apple-laitteilla. Tällaiset versiot eivät toisi mitään etua nopeuteen, turvallisuuteen tai muuhunkaan, pikemminkin päinvastoin: ne toisivat mukanaan ylimääräistä painolastia, koska jokaisen mukana pitäisi toimittaa oma verkkopalvelin. Alkuperäinen on vain osoitteessa layerling.com. **Älä lataa tai suorita ”layerling”-asennusohjelmaa miltään järjestelmältä miltään muulta sivustolta:** se ei ole peräisin layerling-ohjelmasta ja saattaa sisältää haittaohjelmia. Ollaksesi turvassa hanki layerling aina vain osoitteesta layerling.com. Oman kopion ajamiseen on olemassa pika-aloitus Windowsille ja Docker-levykuva.
 
 Lisätietoja: [Asentaminen sovellukseksi](chapter:offline-and-install#installing-as-an-app) ja [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
 
@@ -178,7 +196,7 @@ Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#you
 
 ### Suunnitelma ei tallennu, vaikka tallennustila on lähes tyhjä. Mitä nyt?
 
-Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa.
+Silloin sivuston layerling.com tallennustila selaimessa on vioittunut: se hylkää jokaisen kirjoituksen, vaikka tilaa on, eikä suunnitelmien poistaminen tai päivitys auta. Ota suunnitelmasi ensin talteen: tämä suunnitelma viemällä se .lyl-tiedostona ja muut aloitussivun toiminnolla {{ui:dashboard.backupAll}}. Poista sitten sivuston layerling.com tiedot selaimen asetuksista (Chromessa kohdasta `chrome://settings/content/all`; tämä koskee myös asennettua sovellusta), avaa layerling uudelleen ja tuo kaikki takaisin toiminnolla {{ui:dashboard.restoreBackup}}. Jos ilmoitus palaa, tarkista, paljonko kiintolevyllä on vapaata tilaa. Punaisen ilmoituksen voi pienentää kapeaksi kaistaksi oikean yläkulman nuolella ja siirtää otsikkopalkista.
 
 Lisätietoja: [Omat suunnitelmat, oma varmuuskopio](chapter:files-and-saving#your-designs-your-backup)
 
@@ -250,6 +268,12 @@ Monivärinen SVG tuodaan yhtenä kappaleena kutakin väriä kohden, joten sen t�
 
 Lisätietoja: [Täyttö ja siluetti](chapter:sketches#fill-and-silhouette)
 
+### Miten teen ontosta tuodusta mallista umpinaisen?
+
+Malli, joka on viety seinämän ja tyhjän sisätilan kanssa, koostuu kahdesta pinnasta: ulommasta ja sisemmästä kuoresta. Valitse malli ja napsauta {{ui:inspector.separateParts}} (löytyy myös hiiren kakkospainikkeen valikosta): sisempi kuori muuttuu omaksi kappaleekseen. Valitse se ja poista se, jolloin ulompi kuori jää umpinaiseksi kappaleeksi. Leikkausta ei tarvita.
+
+Lisätietoja: [Osien erottaminen](chapter:solids-and-holes#osien-erottaminen)
+
 ## Pyöristykset ja viisteet
 
 ### Miten pyöristän laatikon tai levyn kulmat?
@@ -278,6 +302,12 @@ STL, OBJ ja 3MF tuovat mukanaan vain kolmioita, ja särmätyökalut toimivat eni
 
 Lisätietoja: [Tuodun verkon muuttaminen tarkaksi](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### Miksi ympyräkuvion kopiot ovat niin kaukana toisistaan?
+
+Ympyräkuvio kääntää kopioita keskipisteen ympäri, ja kappaleen etäisyys keskipisteeseen on säde. Jos et aseta kiertopistettä, keskipiste on alustan keskellä. Keskeltä sivussa oleva kappale saa siksi suuren ympyrän. Tiiviin renkaan saat asettamalla kuvion kentät {{ui:array.centerX}} ja {{ui:array.centerY}} kappaleen omaan paikkaan tai napsauttamalla kappaleen pintaa työkalulla {{ui:editor.tool.rotationPivot}} ennen kuvion avaamista.
+
+Lisää: [Kuviot: rivi ja ympyrä](chapter:select-and-arrange#kuviot-rivi-ja-ympyrae)
+
 ## Ryhmät, reiät ja mitat
 
 ### Miksi reiät venyvät soikeiksi, kun venytän ryhmää?
@@ -301,6 +331,12 @@ Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 ### Miksi osa katosi, kun ryhmitin sen?
 
 Ryhmässä reiät leikkaavat jokaista koskettamaansa kiinteää kappaletta. Myös reiän sisään kuuluva osa – esimerkiksi holkki porauksessa – leikkautuu pois, jos ryhmität kaiken yhdellä kertaa. Pura ryhmä yhdistelmällä [[Ctrl]]+[[Shift]]+[[G]], ryhmitä ensin kappale ja sen reiät keskenään, valitse sitten tuo ryhmä yhdessä sisäosan kanssa ja ryhmitä uudelleen. Ensimmäisen ryhmän reiät leikkaavat silloin vain siinä olevia osia.
+
+Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
+
+### Miksi en voi purkaa ryhmää?
+
+Ryhmä tai nippu on lukittu, tai sen muoto on lukittu (asetusten yläreunan lukko tai kilpi palaa, ja kahvojen vieressä näkyy lukko). Avaa lukitus painamalla [[Ctrl]]+[[L]] (tai [[Ctrl]]+[[Shift]]+[[L]] muotolukolle) tai napsauttamalla lukkoa tai kilpeä asetuksissa tai kohdeluettelossa; sen jälkeen {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) ja {{ui:inspector.separateParts}} toimivat taas.
 
 Lisätietoja: [Ryhmittely](chapter:solids-and-holes#grouping)
 
@@ -382,6 +418,14 @@ Vaakasuorassa oleva reikä joudutaan silloittamaan yläreunastaan, jolloin filam
 Lisätietoja: [Pisaranmuotoinen reikä](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Tietoja layerling-ohjelmasta
+
+### Miten layerling tehdään, ja paljonko se maksaa?
+
+layerlingiä kehitetään kokopäiväisesti, joka päivä, yhdessä tekoälyagenttien kanssa. Yksi agentti rakentaa muutoksen, muut agentit tarkastelevat sitä itsenäisesti, yrittävät löytää virheitä ja testaavat sen, ja sitten se palaa ensimmäiselle agentille korjattavaksi. Tämä käy edestakaisin monen kierroksen ajan, ja jokainen kierros vie paljon aikaa, koska jokainen vaihe tarkistetaan kunnolla ennen kuin mitään julkaistaan. Muiden layerlingiin tekemät moduulit käyvät läpi täsmälleen samat tarkistukset, samoin käyttäjien ilmoitukset ja pull requestit: tekoäly työstää kaiken tämän.
+
+layerling on ilmainen, ei vaadi käyttäjätiliä ja pysyy ilmaisena. Sen tekeminen ei kuitenkaan ole ilmaista: sen takana olevat tekoälyagentit maksavat joka kuukausi paljon rahaa, ja layerling on kokopäivätyö, jonka on myös elätettävä tekijänsä. [Pieni lahjoitus](support:) auttaa maksamaan kaiken tämän: tekoälytyön, palvelimen ja kehittäjän ajan.
+
+Lisätietoja: [Ajaminen omalla koneella tai palvelimella](chapter:offline-and-install#running-it-yourself)
 
 ### Onko layerling ilmainen, ja saanko myydä sillä suunnittelemiani malleja?
 

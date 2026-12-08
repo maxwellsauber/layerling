@@ -27,10 +27,12 @@ import { isPolygonPortProfile, normalizePortCorner, portChamfer, portPolygonCorn
 import { normalizePyramidTop, pyramidOutline } from "@/lib/pyramidGeometry";
 import { screwHoleProfile, screwHoleSlotMeasures } from "@/lib/screwHoleGeometry";
 import { shapeDrillPointAngle, shapeDrillPointLength } from "@/lib/drillPoint";
+import { shapeCylinderSlice } from "@/lib/cylinderAngle";
 import { cornerReliefArcs, shapeCornerReliefDiameter } from "@/lib/cornerRelief";
 import { curvedConeSection } from "@/lib/curvedCone";
 import { vaseExactSection } from "@/lib/vaseExact";
 import { finishingWasherMeasures } from "@/lib/finishingWasherGeometry";
+import { shapeBoxFrame } from "@/lib/boxFrame";
 import { DEFAULT_ROUNDED_BOX_CORNER_FILLET, DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, normalizeCornerFillet, normalizeCornerFillets, normalizeEndFillets, normalizeRoundedBoxQuality } from "@/lib/roundedBoxGeometry";
 import { textGlyphShapes, textKeyringOf } from "@/lib/textGeometry";
 import { normalizeSketchStroke } from "@/lib/sketchStroke";
@@ -44,7 +46,8 @@ import { gridfinityHasPieces, gridfinityLabelText, gridfinityPlan } from "@/lib/
 import { gridfinityLabelGlyphs } from "@/lib/gridfinityLabelText";
 import { knurlCorners, knurlSettings, roundKnurlWave } from "@/lib/knurlGeometry";
 import { pulleyArcPoint, pulleyMeasures, pulleyToothArcs } from "@/lib/pulleyGeometry";
-import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, normalizeGearCenterHoleSize, normalizeGearProfile, normalizeGearToothSize, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
+import { shaftBoreLoop, type ShaftBore } from "@/lib/shaftBore";
+import { BEVEL_GEAR_TOP_SCALE, bevelGearIsSpiral, extendedRackMeasures, gearHelixTwist, gearOutlineCorners, gearTypeHasHelix, internalGearMeasures, internalGearOutline, involuteFlankPoint, involuteGearMeasures, involuteOutlineStretch, involuteToothCentre, gearShaftBore, normalizeGearProfile, normalizeGearTeeth, normalizeGearType, rackExtraTeeth, rackHelixTravel, rackMeasures, rackOutlinePoints, rackToothArcs, ringGearHelixTwist, ringRackIsHelical, roundGearMeasures, roundInternalMeasures, roundToothArcs, type GearOutlineOptions, type InternalGearOptions, type InvoluteGearMeasures, type RackOptions, type RoundWave } from "@/lib/gearGeometry";
 
 /*
  * The outlines below follow the display geometry of each shape
@@ -501,13 +504,13 @@ export function gearProfileLoops(
   depth: number,
   options: GearProfileOptions,
 ) {
-  const { outline, loop, boreRadius } = gearOutline(width, depth, options);
+  const { outline, loop, bore } = gearOutline(width, depth, options);
   const loops = [loop];
-  if (boreRadius > 0) loops.push(boreLoop(outline, boreRadius));
+  if (bore) loops.push(boreLoop(outline, bore));
   return loops;
 }
 
-type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType">;
+type GearProfileOptions = GearOutlineOptions & Pick<WorkplaneShape, "centerHoleSize" | "gearType" | "boreForm" | "boreFlat" | "boreClearance">;
 
 /** Cubic pieces along each involute flank; two keep the curve within a thousandth of a module. */
 const INVOLUTE_FLANK_PIECES = 2;
@@ -592,8 +595,8 @@ export function roundGearLoop(measures: RoundWave): CadModifierProfileLoop {
 function gearOutline(width: number, depth: number, options: GearProfileOptions) {
   const safeWidth = Math.max(0.01, width);
   const safeDepth = Math.max(0.01, depth);
-  const toothSize = normalizeGearToothSize(options.toothSize, safeWidth, safeDepth);
-  const centerHoleSize = normalizeGearCenterHoleSize(options.centerHoleSize, safeWidth, safeDepth, toothSize, options);
+  // Round, or with the flats of a motor shaft (Discussion #2436), the clearance included.
+  const bore = gearShaftBore(options, safeWidth, safeDepth, options);
   const raw: Point[] = gearOutlineCorners(safeWidth, safeDepth, options).map((corner) => ({ x: Math.cos(corner.angle) * corner.radiusX, z: Math.sin(corner.angle) * corner.radiusZ }));
   const involute = involuteOutlineStretch(safeWidth, safeDepth, options);
   if (involute) {
@@ -602,7 +605,7 @@ function gearOutline(width: number, depth: number, options: GearProfileOptions) 
       ? roundGearLoop(roundGearMeasures(safeWidth, safeDepth, options))
       : involuteGearLoop(involuteGearMeasures(safeWidth, safeDepth, options));
     const loop = mapLoop(exact, involute.x, 0, involute.z, 0);
-    return { outline, loop, boreRadius: centerHoleSize / 2 };
+    return { outline, loop, bore };
   }
   // The display stretches the ring about the origin until it spans width x depth.
   const xs = raw.map((point) => point.x);
@@ -610,7 +613,7 @@ function gearOutline(width: number, depth: number, options: GearProfileOptions) 
   const scaleX = safeWidth / Math.max(Number.EPSILON, Math.max(...xs) - Math.min(...xs));
   const scaleZ = safeDepth / Math.max(Number.EPSILON, Math.max(...zs) - Math.min(...zs));
   const outline = raw.map((point) => ({ x: point.x * scaleX, z: point.z * scaleZ }));
-  return { outline, loop: polygonLoop(outline), boreRadius: centerHoleSize / 2 };
+  return { outline, loop: polygonLoop(outline), bore };
 }
 
 /** How near the outline comes to the axis. */
@@ -627,12 +630,12 @@ function circleLoop(radiusX: number, radiusZ = radiusX) {
   return loopFromCorners([half(0), half(Math.PI)]);
 }
 
-/** The bore as a true circle, in two halves; it has to stay clear of the outline. */
-function boreLoop(outline: Point[], radius: number) {
+/** The bore as a true circle in two halves, or with the flats of a motor shaft (Discussion #2436); it has to stay clear of the outline. */
+function boreLoop(outline: Point[], bore: ShaftBore) {
   // A bore reaching the teeth cuts the outline; the display mesh then folds
   // over itself and the shape stays on its old path.
-  if (!(radius < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
-  return circleLoop(radius);
+  if (!(bore.radius < outlineClearance(outline) * 0.999)) throw new Error("The gear's centre hole reaches its teeth");
+  return bore.flat ? shaftBoreLoop(bore) : circleLoop(bore.radius);
 }
 
 /**
@@ -683,14 +686,14 @@ export function rackLoop(width: number, depth: number, options: RackOptions): Ca
  * builds them as planes.
  */
 function bevelGearProfile(shape: WorkplaneShape, width: number, depth: number): CadModifierProfilePart {
-  const { outline, loop, boreRadius } = gearOutline(width, depth, shape);
+  const { outline, loop, bore } = gearOutline(width, depth, shape);
   const top = outline.map((point) => ({ x: point.x * BEVEL_GEAR_TOP_SCALE, z: point.z * BEVEL_GEAR_TOP_SCALE }));
   const loops = [loop];
   const topLoops = [mapLoop(loop, BEVEL_GEAR_TOP_SCALE, 0, BEVEL_GEAR_TOP_SCALE, 0)];
-  if (boreRadius > 0) {
+  if (bore) {
     // The bore keeps its size up the gear, so it has to clear the smaller top.
-    loops.push(boreLoop(top, boreRadius));
-    topLoops.push(boreLoop(top, boreRadius));
+    loops.push(boreLoop(top, bore));
+    topLoops.push(boreLoop(top, bore));
   }
   const part: CadModifierProfilePart = { kind: "loft", loops, topLoops, height: shape.height, transform: profileTransformForShape(shape) };
   validateCadProfile(part);
@@ -1141,6 +1144,15 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       // display prism, corner for corner, like the polygon - a hexagon bar
       // stays one. Otherwise a round cylinder is an analytic primitive, and
       // only an oval one, or the ellipse, comes here.
+      // A slice of a cylinder, from twelve o'clock clockwise seen from above: the arc of its round side and two
+      // straight sides to the middle, like the sector it is drawn as. Twelve o'clock is -z, three o'clock +x.
+      const slice = shape.kind === "cylinder" ? shapeCylinderSlice(shape) : undefined;
+      if (slice !== undefined) {
+        const sweep = (slice * Math.PI) / 180;
+        const arc: Arc = { cx: 0, cz: 0, rx: width / 2, rz: depth / 2, start: -Math.PI / 2, end: -Math.PI / 2 + sweep };
+        const middle = { x: 0, z: 0 };
+        return { loops: [loopFromCorners([{ start: profileArcPoint(arc, arc.start), end: profileArcPoint(arc, arc.end), arc }, { start: middle, end: middle }])] };
+      }
       const count = Math.max(3, Math.round(roundSideCount(shape.sides, width, depth)));
       // A drilled hole (Discussion #621): the wall and the cone of its drill point below it, turned around the axis
       // as the screw holes are. Drawn with few sides it is a prism on a pyramid and keeps its display mesh.
@@ -1259,6 +1271,8 @@ export function cadProfileForShapeKind(shape: WorkplaneShape, designedRound = fa
       return { loops: [loop], frame: alongDepthFrame(depth) };
     }
     case "roundedBox": {
+      // Made a frame, it is the kernel's box frame (cadBakeMetadata.ts), not its outline pushed up.
+      if (shapeBoxFrame(shape)) return null;
       const corner = normalizeCornerFillet(shape.cornerFillet ?? DEFAULT_ROUNDED_BOX_CORNER_FILLET, Math.min(width, depth) / 2);
       const [top, bottom] = normalizeEndFillets(shape.topBottomFillet ?? DEFAULT_ROUNDED_BOX_TOP_BOTTOM_FILLET, shape.bottomFillet, shape.height);
       const anyEnd = top > 1e-4 || bottom > 1e-4;
@@ -1411,7 +1425,7 @@ function deformedLoftProfile(shape: WorkplaneShape, width: number, depth: number
   } else {
     // A round cylinder has no outline of its own (it is an analytic
     // primitive); as an ellipse it gets the same circle, or its drawn polygon.
-    const base = cadProfileForShapeKind(shape.kind === "cylinder" ? { ...shape, kind: "ellipse" } : shape);
+    const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape);
     if (!base || base.frame || base.capFillet || base.capFilletBottom !== undefined) return null;
     loops = base.loops;
     capChamfer = base.capChamfer;
@@ -1494,8 +1508,10 @@ function slopedProfile(shape: WorkplaneShape, width: number, depth: number, desi
  * the top exactly on that line: the same body.
  */
 function trimmedUprightProfile(shape: WorkplaneShape, width: number, depth: number, designedRound?: boolean): CadModifierProfilePart | null {
+  // The display slopes a cylinder slice across the slice's own extent, not the whole circle's: the display mesh stays (PR #2410 review).
+  if (shape.kind === "cylinder" && shapeCylinderSlice(shape) !== undefined) return null;
   // A round cylinder is an analytic primitive without an outline of its own: as an ellipse it gets the circle.
-  const base = cadProfileForShapeKind(shape.kind === "cylinder" ? { ...shape, kind: "ellipse" } : shape, designedRound);
+  const base = cadProfileForShapeKind(shape.kind === "cylinder" && shapeCylinderSlice(shape) === undefined ? { ...shape, kind: "ellipse" } : shape, designedRound);
   if (!base || base.frame || base.capChamfer || base.grow) return null;
   const side = normalizeSlopeSide(shape.kind, shape.slopeSide);
   const curve = slopeCurveForShape(shape);
@@ -1750,6 +1766,10 @@ export function cadModifierThreadForShape(shape: WorkplaneShape): CadModifierThr
     threadChamferBottom: shape.threadChamferBottom,
     threadHeadChamfer: shape.threadHeadChamfer,
     threadHeadDiameter: shape.threadHeadDiameter,
+    threadNutSize: shape.threadNutSize,
+    threadWingWidth: shape.threadWingWidth,
+    threadKnobLobes: shape.threadKnobLobes,
+    threadKnobNotch: shape.threadKnobNotch,
     threadDrive: shape.threadDrive,
     threadDriveSize: shape.threadDriveSize,
     threadDriveDepth: shape.threadDriveDepth,
@@ -1853,7 +1873,7 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityOutline: shape.gridfinityOutline });
+  const plan = gridfinityPlan({ width, depth, height: shape.height, gridfinityType: shape.gridfinityType, gridfinityLip: shape.gridfinityLip, gridfinityMagnets: shape.gridfinityMagnets, gridfinityHalfGrid: shape.gridfinityHalfGrid, gridfinityLargePlate: shape.gridfinityLargePlate, gridfinitySwallowtail: shape.gridfinitySwallowtail, gridfinityClipNotches: shape.gridfinityClipNotches, gridfinityHalfCells: shape.gridfinityHalfCells, gridfinityPuzzle: shape.gridfinityPuzzle, gridfinityPuzzleSides: shape.gridfinityPuzzleSides, gridfinityPuzzleFit: shape.gridfinityPuzzleFit, gridfinityStrip: shape.gridfinityStrip, gridfinityPaddingBack: shape.gridfinityPaddingBack, gridfinityPaddingFront: shape.gridfinityPaddingFront, gridfinityPaddingLeft: shape.gridfinityPaddingLeft, gridfinityPaddingRight: shape.gridfinityPaddingRight, gridfinityOverhangBack: shape.gridfinityOverhangBack, gridfinityOverhangFront: shape.gridfinityOverhangFront, gridfinityOverhangLeft: shape.gridfinityOverhangLeft, gridfinityOverhangRight: shape.gridfinityOverhangRight, gridfinityOverhangChamfer: shape.gridfinityOverhangChamfer, gridfinityOverhangSolid: shape.gridfinityOverhangSolid, gridfinityOverhangLipOnGrid: shape.gridfinityOverhangLipOnGrid, gridfinityOutline: shape.gridfinityOutline });
   // Label shelves, finger scoops and dividers, an outline plate's sockets, a Swallowtail plate's pockets and half cells in a plate's padding, are in the display mesh only once Manifold has loaded; until then the body would not match it (#455, #554, #1061, Discussion #2078).
   if (!loadedManifoldRuntime() && gridfinityHasPieces({ ...shape, width, depth })) return null;
   // The letters on the shelves (#1308) with the font's own curves, laid out where the display mesh has them.
@@ -1882,11 +1902,13 @@ export function cadModifierGridfinityForShape(shape: WorkplaneShape): CadModifie
     gridfinityLargePlate: plan.largePlate,
     gridfinitySwallowtail: plan.swallowtail,
     gridfinitySwallowtailCorners: shape.gridfinitySwallowtailCorners,
+    gridfinityTrayRim: shape.gridfinityTrayRim,
     gridfinityClipNotches: plan.clipNotches,
     gridfinityHalfCells: plan.halfCells.length > 0,
     gridfinityPuzzle: shape.gridfinityPuzzle,
     gridfinityPuzzleSides: shape.gridfinityPuzzleSides,
     gridfinityPuzzleFit: shape.gridfinityPuzzleFit,
+    gridfinityStrip: shape.gridfinityStrip,
     gridfinityLabelBack: shape.gridfinityLabelBack,
     gridfinityLabelFront: shape.gridfinityLabelFront,
     gridfinityLabelLeft: shape.gridfinityLabelLeft,
@@ -2017,15 +2039,15 @@ export function cadModifierHelicalGearForShape(shape: WorkplaneShape, options: {
     maxZ = Math.max(maxZ, z.max);
   }
   const stretch = involute ?? { x: width / (maxX - minX), z: depth / (maxZ - minZ) };
-  const toothSize = normalizeGearToothSize(shape.toothSize, width, depth);
-  const boreRadius = normalizeGearCenterHoleSize(shape.centerHoleSize, width, depth, toothSize, shape) / 2;
+  const bore = gearShaftBore(shape, width, depth, shape);
+  const boreRadius = bore?.radius ?? 0;
   if (boreRadius > 0) {
     // The bore has to clear the ring wherever it has turned to; stretched, the
     // ring comes no nearer than its narrower stretch allows.
     const ring = corners.map(({ angle, radius }) => ({ x: Math.cos(angle) * radius, z: Math.sin(angle) * radius }));
     if (!(boreRadius < outlineClearance(ring) * Math.min(stretch.x, stretch.z) * 0.999)) return null;
   }
-  return { corners, twist, ...(herringbone ? { herringbone } : {}), height: shape.height, stretch, boreRadius, transform: profileTransformForShape(shape) };
+  return { corners, twist, ...(herringbone ? { herringbone } : {}), height: shape.height, stretch, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}), transform: profileTransformForShape(shape) };
 }
 
 /**
@@ -2066,7 +2088,7 @@ function slantedRingRackPart(shape: WorkplaneShape, options: { anySize?: boolean
  */
 function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
   const measures = pulleyMeasures(shape);
-  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, boreRadius, height } = measures;
+  const { flange, beltWidth, hubHeight, flangeRadius, hubRadius, boreRadius, bore, height } = measures;
   const arcs = pulleyToothArcs(measures);
   const segments = arcs.map((arc) => arcSegment({ cx: arc.cx, cz: arc.cz, rx: arc.radius, rz: arc.radius, start: arc.start, end: arc.end }));
   const loop: CadModifierProfileLoop = { ...pulleyArcPoint(arcs[0], arcs[0].start), segments };
@@ -2078,7 +2100,7 @@ function pulleyProfile(shape: WorkplaneShape): CadModifierProfilePart {
     loops: [loop],
     height,
     transform: profileTransformForShape(shape),
-    pulley: { teethBottom: flange, teethTop: flange + beltWidth, discs, boreRadius },
+    pulley: { teethBottom: flange, teethTop: flange + beltWidth, discs, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}) },
   };
   validateCadProfile(part);
   return part;
@@ -2091,8 +2113,8 @@ export function cadModifierHirthForShape(shape: WorkplaneShape): CadModifierHirt
   const width = shapeWidth(shape);
   const depth = shapeDepth(shape);
   if (![width, depth, shape.height].every((value) => Number.isFinite(value) && value > 0)) return null;
-  const { rx, rz, height, teeth, toothHeight, boreRadius, split } = hirthMeasures(shape, width, depth);
-  return { rx, rz, height, teeth, toothHeight, boreRadius, ...(split !== 0.5 ? { split } : {}), transform: profileTransformForShape(shape) };
+  const { rx, rz, height, teeth, toothHeight, boreRadius, bore, split } = hirthMeasures(shape, width, depth);
+  return { rx, rz, height, teeth, toothHeight, boreRadius, ...(bore?.flat ? { boreFlat: bore.flat } : {}), ...(split !== 0.5 ? { split } : {}), transform: profileTransformForShape(shape) };
 }
 
 /**

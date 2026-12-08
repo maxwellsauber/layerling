@@ -102,7 +102,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_add_font` | adaugă pentru text un font propriu dintr-un fișier TrueType, OpenType sau WOFF; rămâne în browser, iar un proiect păstrează doar literele pe care le folosește |
 | `layerling_list_fonts` | listează fonturile încorporate și fonturile proprii, cu id și nume |
 | `layerling_import_mesh` | aduce o plasă de triunghiuri în proiect |
-| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text |
+| `layerling_update_object` | schimbă dimensiuni, poziție, culoare, nume, corp sau gaură și tot ce definește forma, inclusiv muchia literelor unui text; dosarul din lista de obiecte |
 | `layerling_align_objects` | aliniază obiectele între ele |
 | `layerling_scale_objects` | scalează obiecte cu un procent, împreună sau fiecare pe loc, sau la o scară de model precum 1:87 |
 | `layerling_lay_flat` | așază un obiect cu o față pe platformă |
@@ -148,6 +148,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_text_block` | face un bloc de text: un text devine primul dintre mai multe rânduri, fiecare un text separat sub cel de deasupra, aliniat la stânga, centrat sau la dreapta, fiecare rând de aceeași mărime sau mai mic |
 | `layerling_layer_icon` | transformă o pictogramă SVG (textul fișierului sau un corp din schiță extrudat) într-o etichetă cu pictogramă pe straturi pentru o printare multicoloră - pictograma, margini mai late, o placă fără găuri - sau reface una cu o lățime nouă sau alte straturi; cu un număr, umple placa cu copii; `flush` scufundă straturile în cel de jos, astfel încât toate culorile să se termine pe o singură față plată (true, false sau o adâncime de la 0,2 la 5 mm) |
 | `layerling_create_qr_code` | face un cod QR dintr-un text sau o adresă web, ca {{ui:shape.qrCode}} din biblioteca de forme - codul singur, ridicat pe o placă sau gravat, cu corecția erorilor, lățime, înălțime, zonă liberă și ca gaură, dacă se cere; avertizează când un modul ajunge sub 0,8 mm |
+| `layerling_create_tool_insert` | face o tavă cu locașuri potrivite după scule, ca {{ui:shape.toolInsert}} din biblioteca de forme - dintr-o fotografie a sculelor pe o foaie de hârtie (A4, Letter și alte mărimi, sau cu colțurile foii date) sau dintr-un desen SVG, cu locul din jurul sculelor, adâncimea locașurilor, fundul, scobiturile pentru deget, și ca bloc pentru o cutie sau un sertar ori ca casetă Gridfinity |
 | `layerling_create_sbc_board` | plasează o placă SBC la dimensiunea reală, ca {{ui:shape.sbcBoard}} din biblioteca de forme - Raspberry Pi 5, 4, 3 B+, Zero 2 W sau BIGTREETECH Pi, cu găurile și conectorii ei, jocul din jurul conectorilor de margine, poziția și ca gaură pentru a decupa o carcasă |
 | `layerling_create_fan` | plasează un ventilator la dimensiunea reală, ca {{ui:shape.fan}} din biblioteca de forme - suflanta 5015 sau ventilatorul axial 30 x 10; orificiul lui de admisie, cel de evacuare și găurile de șurub pot ieși în afară ca să străpungă un perete |
 | `layerling_create_folding_handle` | plasează un mâner de transport pliabil, ca {{ui:shape.foldingHandle}} din biblioteca de forme: printat pe loc, cu urechile și bolțurile lui, pe o față sau încastrat într-o tavă proprie |
@@ -175,6 +176,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_simplify_mesh` | reduce numărul de triunghiuri al unei plase importate, la o pondere în procente sau la un număr de triunghiuri |
 | `layerling_make_exact` | transformă o plasă importată într-un corp CAD exact: planurile, cilindrii, conurile, sferele și torurile devin fețe reale, astfel încât muchiile se rotunjesc curat, iar STEP le păstrează |
 | `layerling_save_custom_shape` | păstrează corpuri ca formă proprie, pe server sau în browser, pentru a le insera în alte proiecte |
+| `layerling_new_design_from_selection` | creează un proiect nou doar cu corpurile selectate (sau `ids`), lăsând proiectul deschis neschimbat |
 | `layerling_list_custom_shapes` | listează formele proprii de pe server și din browser |
 | `layerling_insert_custom_shape` | inserează o formă proprie în proiectul deschis, într-un loc x/z dacă vrei |
 | `layerling_delete_custom_shape` | elimină o formă proprie; corpurile inserate rămân |
@@ -184,7 +186,7 @@ IA lucrează cu aceleași funcții ca tine, pe aceeași cale ca operarea ta în 
 | `layerling_set_section_view` | taie vizualizarea de-a lungul unui plan ca să privești înăuntru (doar vizualizarea, nu se taie nimic) |
 | `layerling_measurements` | arată sau ascunde măsurătorile ruletei și le listează cu lungimile lor, ascunde sau arată dimensiunile din jurul selecției ca [[Q]] și introduce o lungime pentru una dintre ele, ceea ce mută corpul de la capătul ei ca un clic pe numărul ei |
 | `layerling_measure_angle` | măsoară un unghi ca raportorul: la colțul a trei puncte sau între două fețe plate, și îl arată în vizualizare |
-| `layerling_saved_view` | salvează vizualizarea curentă sub tasta 7, 8, 9 sau 0 și revine la ea, ca Shift+tastă și tasta (doar vizualizarea); setează și vizualizarea de start a proiectelor noi |
+| `layerling_saved_view` | salvează vizualizarea curentă sub tasta 7, 8, 9 sau 0 și revine la ea, ca Shift+tastă și tasta (doar vizualizarea); setează și vizualizarea de start a proiectelor noi; cu frame, apropie sau depărtează vizualizarea până când obiectele date, sau toate cele vizibile, o umplu, ca F |
 | `layerling_build_plates` | listează, adaugă, denumește, ordonează și elimină platformele de printare, mută obiecte pe o platformă și le aranjează pe platforme, ca bara de platforme |
 | `layerling_clear_history` | șterge definitiv toți pașii de anulare, ca butonul „Delete history” din vederea Istoric; are nevoie de `confirm: true` |
 | `layerling_delete_history_steps` | șterge definitiv stări individuale din istoric, niciodată pe cea curentă, ca coșul de lângă un pas din lista vederii Istoric; are nevoie de `steps` și `confirm: true` |

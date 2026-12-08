@@ -149,3 +149,94 @@ Maintenance verification: 12 temporary-repository tooling tests passed (about
 were run. Dedicated tests for known-rerere replay and upstream-baseline cache
 reuse remain follow-up coverage; unfamiliar conflict/resolution recording,
 receipt reuse/invalidation, timeouts, interruption and push recovery are covered.
+
+## Lessons from the 1.195.0 upgrade
+
+- Test commands now write incremental `.progress.jsonl` events beside final JSON
+  reports and per-file progress lines in their command log. Read the last event
+  for completed counts/elapsed time; silence from the final JSON reporter alone
+  is not a hang. Check worker activity only when progress is genuinely suspect.
+- Complete targeted coverage is reused by the standard full validation stage:
+  already-validated unit files are excluded from its remaining run. Their evidence
+  stays attached to the targeted receipt. Source/runtime changes invalidate reuse.
+- For confirmed, authorized obsolete expectations, change only expected literals,
+  then run `node scripts/upstream-sync.mjs repair-expectations`. It compares inputs
+  and the environment against the failed receipt, recovers original tests from
+  the checkpoint with hash verification, rejects fixture/logic/production edits,
+  reruns exactly the failed names in their files and records both reports. Then
+  `validate` continues with the retained passes and remaining suite/build. A retry
+  failure, missing/ambiguous test, incomplete report or runtime change blocks reuse.
+- Do not waive pre-existing failures or alter production behavior to make tests
+  green. Check checkpoint code and continuation notes first. Obtain authorization
+  for stale expectation corrections; investigate upstream-specific failures against
+  the pinned target. A passed code-path check is not a physical-print guarantee.
+- Record dependency/runtime baselines (this upgrade: OCCT 5.24.1 → 5.26.0,
+  brepjs 20.29 → 20.31) before assessing performance. Restart the dev server after
+  runtime installation; it captures OCCT paths at startup. Preserve the live scene.
+  Animation optimization and before/after performance measurement are separate work.
+- If the sandbox cannot write the normal npm cache, use a writable cache such as
+  `npm_config_cache=/tmp/layerling-upstream-npm-cache` with the same sync command;
+  do not change system ownership or weaken sandbox protections.
+
+Recovery permits reviewed changes to the sync tooling and these guidance files,
+not arbitrary application/configuration changes. The tooling itself receives
+focused maintenance checks. Finalization still requires passing comprehensive
+coverage, typecheck and build evidence, and never bypasses Git permissions.
+
+Upgrade timing reference on Max's machine (two workers, OCCT 5.26.0): initial
+targeted unit batch 354 tests / 723.9 s; remaining unit suite 9,997 tests /
+608.3 s. These are observed wall times, not timeouts or performance promises.
+Use incremental completed-test counts before suspecting a slow native-geometry
+worker. The unit Vitest configuration does not collect `.e2e.ts` files: run
+relevant E2E files explicitly with `npm run test:e2e`; preserve that separate
+report. A production integration fix invalidates conservative source receipts;
+filtered expectation recovery must never be used to conceal that change.
+
+## Current handoff: 1.195.0 integration (December 8)
+
+- Checkout: `/Users/max/Desktop/layerling-git`, branch
+  `integration/upstream-20261208T125031571Z`. Upstream pinned to
+  `f946374c15ca743736f649f6b52769ad655892fb` (v1.195.0); checkpoint
+  `4c4c4a94669533f384a7bd1376c6e78ccb8bf207`. The pre-upgrade backup branch
+  `backup/pre-upstream-20261208T125031571Z` was pushed before integration.
+- Installed/runtime baseline: Layerling 1.195.0, OCCT 5.26.0, brepjs 20.31.0.
+  Resolved 32 unfamiliar merge conflicts while retaining custom tools, variables,
+  constraints, generators, workers and mechanical export assembly grouping.
+  Custom inspectors use native lazyPanel behind synchronous shape guards, so
+  ordinary inspectors remain immediate. Shared patties fitting respects the
+  actual alternation mode; custom terrain resources retain compact history.
+- Final validation: typecheck and 354 targeted tests reused verified receipts;
+  remaining 9,997 unit tests passed (429 s), excluding the 36 targeted files.
+  Production build and required artifact verification passed. Separate export/
+  mirror E2E checks passed 11 tests; sync maintenance checks passed 16 tests.
+  The interrupted earlier run had no final report and was not claimed as passed.
+  Exact paths/hashes/status are in `.upstream-sync/receipt.json`; detailed conflict
+  and recovery evidence is in `.upstream-sync/resolution-notes.md` and `logs/`.
+- Three authorized stale expected literals were corrected: two gap expectations
+  .16→.15 and forest scenery base→backdrop. Exact three-test recovery preserved
+  351 original passes. The separately authorized mirror diagnostic uses the
+  existing translated selection message. No tests were weakened.
+- Development server: **port 3003**. HTTP 200 and the existing Chrome home page
+  displaying v1.195.0 were verified without opening or altering a design. Leave
+  port 3001 alone. No live workplane regeneration or animation optimization.
+- Git metadata is read-only in this Codex sandbox. Integration is validated but
+  commit/push require Terminal: `LANG=C.UTF-8 node scripts/upstream-sync.mjs finish`. This
+  records rerere, commits, pushes and verifies without rerunning validation.
+  After it returns, inspect `summary.json` for `result: done` and the commit ID;
+  do not describe commit/push as completed until those checks succeed.
+- Feature context remains in `docs/development-map.md`, `docs/planetary-status.md`,
+  `docs/planetary-roadmap.md`, `docs/sketch-symmetry-status.md` and
+  `docs/svg-shadowbox.md`. Physical-fit/manufacturing limitations and remaining
+  feature work remain there; this upgrade makes no new print-performance claims.
+
+Fresh-session instruction: Read AGENTS.md, this current handoff and
+`.upstream-sync/summary.json`; verify final Git state before claiming the upgrade
+finished. Use port 3003, preserve the live workplane, and consult only the relevant
+feature notes for the next user-requested task. Reuse valid receipts; do not run
+another upstream fetch, broad audit or feature batch merely to recover context.
+
+Terminal handoff locale: validation used `LANG=C.UTF-8`; interactive Terminal
+used `en_US.UTF-8`. This sole environment difference correctly invalidated all
+receipt keys. Set `LANG=C.UTF-8` for the finish command only to match the verified
+environment, without editing receipts or weakening checks. No retesting is needed
+when source, dependencies and all other recorded inputs still match.

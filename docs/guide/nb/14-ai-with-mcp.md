@@ -102,7 +102,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_add_font` | legger til en egen skrifttype for tekst fra en TrueType-, OpenType- eller WOFF-fil; den blir i nettleseren, og et design beholder bare bokstavene det bruker |
 | `layerling_list_fonts` | lister opp de innebygde skrifttypene og dine egne, med id og navn |
 | `layerling_import_mesh` | legger et trekantnett inn i designet |
-| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst |
+| `layerling_update_object` | endrer mål, plassering, farge, navn, massiv eller hull og alt annet som utgjør formen, inkludert bokstavkanten på en tekst; mappen i objektlisten |
 | `layerling_align_objects` | justerer objekter i forhold til hverandre |
 | `layerling_scale_objects` | skalerer objekter med en prosentverdi, samlet eller hvert på stedet, eller til en modellskala som 1:87 |
 | `layerling_lay_flat` | legger et objekt med én flate ned på platen |
@@ -148,6 +148,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_text_block` | lager en tekstblokk: en tekst blir den første av flere linjer, hver som en egen tekst under linjen over, venstrejustert, midtstilt eller høyrejustert, der hver linje er like stor eller mindre |
 | `layerling_layer_icon` | gjør om et SVG-ikon (teksten i filen eller et ekstrudert skisselegeme) til et lagdelt ikonskilt for flerfarget utskrift – ikonet, bredere kanter, en plate uten hull – eller bygger ett på nytt med ny bredde eller nye lag; med et antall fylles platen med kopier; `flush` senker lagene ned i det nederste slik at alle fargene ender på én plan flate (true, false eller en dybde på 0,2 til 5 mm) |
 | `layerling_create_qr_code` | lager en QR-kode fra en tekst eller nettadresse, som {{ui:shape.qrCode}} i formbiblioteket – selve koden alene, opphøyd på en plate eller gravert, med feilkorreksjon, bredde, høyde, frisone og som hull ved behov; verktøyet advarer når en modul blir mindre enn 0,8 mm |
+| `layerling_create_tool_insert` | lager en innsats med lommer formet etter verktøy, som {{ui:shape.toolInsert}} i formbiblioteket – fra et foto av verktøyene på et papirark (A4, Letter og andre størrelser, eller med hjørnene av arket oppgitt) eller fra en SVG-tegning, med klaringen rundt verktøyene, lommedybde, bunn og fingergrep, og som en blokk til en boks eller skuff eller som en Gridfinity-boks |
 | `layerling_create_sbc_board` | plasserer et SBC-kort i virkelig størrelse, som {{ui:shape.sbcBoard}} i formbiblioteket – Raspberry Pi 5, 4, 3 B+, Zero 2 W eller BIGTREETECH Pi, med hullene og kontaktene sine, klaringen rundt kantkontaktene, plasseringen og som et hull for å skjære ut et kabinett |
 | `layerling_create_fan` | plasserer en vifte i virkelig størrelse, som {{ui:shape.fan}} i formbiblioteket – 5015-radialviften eller 30 x 10-aksialviften; innløpet, utløpet og skruehullene kan rekke utover for å skjære gjennom en vegg |
 | `layerling_create_folding_handle` | plasserer et sammenleggbart bærehåndtak, som {{ui:shape.foldingHandle}} i formbiblioteket: skrives ut ferdig på plass med fester og pinner, på en flate eller nedsenket i en egen fordypning |
@@ -175,6 +176,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_simplify_mesh` | reduserer antall trekanter i et importert nett, til en andel i prosent eller til et bestemt antall trekanter |
 | `layerling_make_exact` | gjør om et importert nett til et eksakt CAD-legeme: plan, sylindere, kjegler, kuler og toruser blir ekte flater, slik at kanter avrundes rent og STEP tar dem med |
 | `layerling_save_custom_shape` | lagrer legemer som en egen form, på serveren eller i nettleseren, for å sette dem inn i andre design |
+| `layerling_new_design_from_selection` | oppretter et nytt design med bare de valgte legemene (eller `ids`), og lar det åpne designet være uendret |
 | `layerling_list_custom_shapes` | lister opp egne former på serveren og i nettleseren |
 | `layerling_insert_custom_shape` | setter inn en egen form i det åpne designet, eventuelt på et punkt x/z |
 | `layerling_delete_custom_shape` | fjerner en egen form; legemer som allerede er satt inn, blir værende |
@@ -184,7 +186,7 @@ KI-en arbeider med de samme funksjonene som deg, gjennom den samme veien som nå
 | `layerling_set_section_view` | skjærer visningen åpen langs et plan for å se innvendig (bare visningen, ingenting blir delt opp) |
 | `layerling_measurements` | viser eller skjuler målingene til målebåndet og lister dem opp med lengdene sine, skjuler eller viser målene rundt utvalget som [[Q]], og skriver inn en lengde for én av dem, noe som flytter legemet i enden akkurat som et klikk på tallet |
 | `layerling_measure_angle` | måler en vinkel som vinkelmåleren: i hjørnet mellom tre punkter eller mellom to plane flater, og viser den i visningen |
-| `layerling_saved_view` | lagrer den gjeldende visningen under tasten 7, 8, 9 eller 0 og går tilbake til den, som Shift+tast og selve tasten (bare visningen); angir også startvisningen for nye design |
+| `layerling_saved_view` | lagrer den gjeldende visningen under tasten 7, 8, 9 eller 0 og går tilbake til den, som Shift+tast og selve tasten (bare visningen); angir også startvisningen for nye design; med frame zoomer den slik at de angitte objektene, eller alle synlige, fyller visningen, som F |
 | `layerling_build_plates` | lister opp, legger til, gir navn til, ordner og fjerner utskriftsplater, flytter objekter til en plate og plasserer dem utover platene, som platelinjen |
 | `layerling_clear_history` | sletter alle angretrinn for godt, slik knappen «Slett historikk» i historikkvisningen gjør; krever `confirm: true` |
 | `layerling_delete_history_steps` | sletter enkelttilstander i historikken for godt, aldri den nåværende, slik søppelbøtten ved siden av et trinn i listen i historikkvisningen gjør; krever `steps` og `confirm: true` |

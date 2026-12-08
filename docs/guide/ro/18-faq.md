@@ -16,7 +16,7 @@ Mai mult: [Unde se află proiectele tale](chapter:files-and-saving#where-your-de
 
 ### Proiectele mele au dispărut. Ce s-a întâmplat?
 
-Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor.
+Proiectele se află într-un singur browser, pe un singur calculator. Ele dispar când datele browserului pentru pagină au fost șterse și nu apar în alt browser sau pe alt calculator. Safari pe Mac, iPhone și iPad șterge datele unei pagini după șapte zile fără vreo vizită, dacă layerling nu este instalat ca aplicație. Dacă ai o copie de siguranță, {{ui:dashboard.restoreBackup}} din pagina de start readuce proiectele, cu dosarele și imaginile lor. Dacă fișa unui design este încă acolo, dar conținutul a dispărut, layerling nu îl deschide gol, ca să nu se salveze nimic peste el; adu-l înapoi cu {{ui:dashboard.restoreBackup}} sau {{ui:backups.title}}. Dacă unele proiecte și-au pierdut conținutul, {{ui:dashboard.backupAll}} le numește înainte de copiere, iar dosarul de copii rămâne cum este, ca o copie mai veche care încă le conține să nu fie suprascrisă.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -29,6 +29,12 @@ Mai mult: [Versiuni anterioare](chapter:files-and-saving#earlier-versions)
 ### Cum fac o copie de siguranță într-un dosar pe iPhone sau iPad?
 
 Pe iPhone sau iPad, {{ui:dashboard.backupAll}} trimite fișierul ZIP către meniul de partajare. Alege acolo „Save to Files” și un dosar, de exemplu pe iPad sau în iCloud Drive. Dacă împachetarea durează mai mult, o atingere pe {{ui:status.backupShareNow}} din mesaj deschide meniul, deoarece Safari cere pentru asta o atingere nouă. Dacă închizi meniul fără să salvezi, mesajul oferă {{ui:status.saveAsDownload}}. Ca descărcare, Safari întreabă „Do you want to download … on layerling.com?”; asta înseamnă descărcare de la layerling.com.
+
+Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Fișierele din Dropbox lipsesc în layerling pe un iPad. Ce fac?
+
+layerling vede doar ce arată aplicația Fișiere, pentru că fereastra de fișiere de pe un iPad este cea a sistemului. Dacă acolo lipsesc foldere sau fișiere, deși aplicația Dropbox le arată, deschide Dropbox pe iPad, mergi la Account → Settings → Files și alege „Convert all to classic integration”. Apoi deschide Fișiere și uită-te din nou la Dropbox.
 
 Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backin
 Proiectele stocate în acel browser sunt șterse, la fel și versiunile anterioare păstrate acolo de layerling. Un ZIP de la {{ui:dashboard.backupAll}}, fișierele tale .lyl și un dosar de copii de siguranță de pe disc nu sunt afectate. Fă mai întâi o copie de siguranță, apoi șterge.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
+
+### Setările mele nu rămân pentru proiectele noi. Ce fac?
+
+Modificările din fereastra de setări se aplică proiectului deschis. Ca fiecare proiect nou și fiecare fișier STL sau 3MF pe care îl deschizi să înceapă cu ele, apasă {{ui:workspace.makeDefault}} jos în fereastra de setări; butonul arată apoi {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} din proprietățile unei forme păstrează doar mărimea, setările și culoarea acelui tip de formă. Un fișier .lyl își aduce propriile setări; {{ui:workspace.useMyDefault}} îi dă unui astfel de proiect setările tale. Pe layerling.com implicitul stă în stocarea browserului, așa că ștergerea datelor browserului, și la închidere, îl elimină.
+
+Mai mult: [Fereastra de setări](chapter:view-and-workplane#fereastra-de-setari)
+
+### Cum refolosesc piese în alte proiecte?
+
+O piesă pe care o vrei în multe proiecte se păstrează la {{ui:myShapes.title}}: selecteaz-o, deschide biblioteca de forme și apasă {{ui:myShapes.saveSelection}}. Apoi o pui în orice proiect cu un clic sau prin tragere. Dacă piesele selectate trebuie mai degrabă să devină un proiect separat, de la care pornești ceva nou, folosește {{ui:newFromSelection.command}}; proiectul deschis rămâne cum este.
+
+Mai mult: [Forme proprii](chapter:shapes#forme-proprii), [Proiect nou din selecție](chapter:shapes#proiect-nou-din-selectie)
 
 ### Cum mă întorc la o stare anterioară?
 
@@ -72,7 +90,7 @@ Mai mult: [Copii de siguranță și transmitere](chapter:files-and-saving#backin
 
 ### Există o aplicație de descărcat?
 
-layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat, iar originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling” de pe alt site:** nu provine de la layerling și poate conține malware. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
+layerling se instalează din browser: apoi are o pictogramă și o fereastră proprie și pornește fără rețea. Nu există niciun program de instalare de descărcat și nici nu va exista unul pentru Windows, macOS, iOS, iPadOS, Linux sau alt sistem: versiunea din browser rulează deja aproape pe orice platformă, pentru fiecare sistem ar trebui construită din nou câte o versiune la fiecare actualizare, asta costă bani, iar aplicațiile pentru dispozitivele Apple se pot construi doar pe echipamente Apple. Asemenea versiuni nu ar aduce niciun avantaj la performanță, la securitate sau în alt fel, mai degrabă contrariul: ar aduce o povară în plus, pentru că fiecare ar trebui să includă propriul server web. Originalul se află doar la layerling.com. **Nu descărca și nu rula un program de instalare „layerling”, pentru niciun sistem, de pe alt site:** nu provine de la layerling și poate conține malware. Ca să fii în siguranță, ia layerling întotdeauna numai de la layerling.com. Pentru a-ți rula propria copie există o pornire rapidă pentru Windows și o imagine Docker.
 
 Mai mult: [Instalarea ca aplicație](chapter:offline-and-install#installing-as-an-app) și [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
@@ -178,7 +196,7 @@ Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#yo
 
 ### Proiectul nu se salvează, deși spațiul de stocare este aproape gol. Ce fac?
 
-Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc.
+Atunci spațiul de stocare al browserului pentru layerling.com este deteriorat: refuză orice scriere, deși există loc, și nici ștergerea proiectelor, nici o actualizare nu ajută. Păstrează mai întâi proiectele: pe acesta cu exportul ca .lyl, pe celelalte cu {{ui:dashboard.backupAll}} din pagina de start. Apoi șterge datele site-ului layerling.com din setările browserului (în Chrome la `chrome://settings/content/all`; asta acoperă și aplicația instalată), deschide din nou layerling și readu totul cu {{ui:dashboard.restoreBackup}}. Dacă mesajul revine, verifică cât spațiu liber a rămas pe disc. Mesajul roșu poate fi restrâns într-o bandă mică cu săgeata din dreapta sus și mutat de bara sa de titlu.
 
 Mai mult: [Proiectele tale, copia ta de siguranță](chapter:files-and-saving#your-designs-your-backup)
 
@@ -250,6 +268,12 @@ Un SVG în mai multe culori intră ca un corp pentru fiecare culoare, deci umple
 
 Mai mult: [Umplere și siluetă](chapter:sketches#fill-and-silhouette)
 
+### Cum fac plin un model importat gol pe dinăuntru?
+
+Un model exportat cu perete și interior gol are două suprafețe: învelișul exterior și cel interior. Selectează-l și fă clic pe {{ui:inspector.separateParts}} (se găsește și în meniul de la clic dreapta): învelișul interior devine un corp separat. Selectează-l și șterge-l, iar învelișul exterior rămâne ca un corp plin. Nu este nevoie de nicio tăietură.
+
+Mai mult: [Separarea pieselor](chapter:solids-and-holes#separarea-pieselor)
+
 ## Rotunjiri și teșituri
 
 ### Cum rotunjesc colțurile unei cutii sau ale unei plăci?
@@ -278,6 +302,12 @@ STL, OBJ și 3MF aduc doar triunghiuri, iar instrumentele pentru muchii lucreaz�
 
 Mai mult: [Transformarea unei plase importate în corp exact](chapter:files-and-saving#making-an-imported-mesh-exact)
 
+### De ce sunt copiile unui model circular atât de departe una de alta?
+
+Un model circular rotește copiile în jurul unui centru, iar distanța piesei față de acest centru este raza. Dacă nu setezi un pivot de rotație, centrul este mijlocul plăcii. O piesă aflată departe de mijloc primește de aceea un cerc mare. Pentru un inel strâns setează {{ui:array.centerX}} și {{ui:array.centerY}} ale modelului la poziția piesei însăși sau fă clic pe o față a piesei cu {{ui:editor.tool.rotationPivot}} înainte de a deschide modelul.
+
+Mai mult: [Modele repetate: rând și cerc](chapter:select-and-arrange#modele-repetate-rand-si-cerc)
+
 ## Grupuri, găuri și dimensiuni
 
 ### De ce devin găurile ovale când întind un grup?
@@ -301,6 +331,12 @@ Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 ### De ce a dispărut o piesă când am grupat-o?
 
 Într-un grup, găurile taie fiecare corp solid din el pe care îl ating. O piesă care aparține în interiorul unei găuri, de exemplu o bucșă într-o alezare, este tăiată și ea dacă grupezi totul într-un singur pas. Desfă din nou grupul cu [[Ctrl]]+[[Shift]]+[[G]], grupează mai întâi corpul cu găurile lui, apoi selectează acel grup împreună cu piesa și grupează din nou. Găurile primului grup taie atunci doar ce se află în el.
+
+Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
+
+### De ce nu pot degrupa un grup?
+
+Grupul sau pachetul este blocat, ori forma sa este blocată (lacătul sau scutul din partea de sus a setărilor este aprins, iar lângă mânere apare un lacăt). Deblochează-l cu [[Ctrl]]+[[L]] (sau [[Ctrl]]+[[Shift]]+[[L]] pentru blocarea formei), ori fă clic pe lacăt sau scut în setări sau în lista de obiecte; apoi {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) și {{ui:inspector.separateParts}} funcționează din nou.
 
 Mai mult: [Gruparea](chapter:solids-and-holes#grouping)
 
@@ -382,6 +418,14 @@ O gaură așezată orizontal trebuie acoperită printr-un pod la partea de sus, 
 Mai mult: [Gaura în formă de picătură](chapter:threads-and-mechanics#teardrop-hole)
 
 ## Despre layerling
+
+### Cum este construit layerling și cât costă?
+
+layerling este dezvoltat cu normă întreagă, în fiecare zi, împreună cu agenți AI. Un agent construiește o modificare, alți agenți o privesc independent, încearcă să găsească greșeli și o testează, apoi ea se întoarce la primul ca să fie corectată. Asta se repetă prin multe runde, iar fiecare rundă durează mult, pentru că fiecare pas este verificat temeinic înainte să iasă ceva. Modulele pe care alții le-au adus în layerling trec prin exact aceleași verificări, la fel și rapoartele și pull requests ale utilizatorilor: AI-ul lucrează la toate acestea.
+
+layerling este gratuit, nu cere cont și va rămâne gratuit. Dar a-l face nu este gratuit: agenții AI din spatele lui costă foarte mulți bani în fiecare lună, iar layerling este o muncă cu normă întreagă, care trebuie să aducă și un trai. O [mică donație](support:) ajută să se plătească toate acestea: munca AI-ului, serverul și timpul dezvoltatorului.
+
+Mai mult: [Rularea pe cont propriu](chapter:offline-and-install#running-it-yourself)
 
 ### Este layerling gratuit și pot vinde ce proiectez cu el?
 

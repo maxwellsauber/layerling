@@ -102,7 +102,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_add_font` | adiciona uma fonte própria para texto a partir de um arquivo TrueType, OpenType ou WOFF; ela fica no navegador, e um projeto guarda apenas as letras que usa |
 | `layerling_list_fonts` | lista as fontes embutidas e as suas próprias fontes, com id e nome |
 | `layerling_import_mesh` | traz uma malha de triângulos para o projeto |
-| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou buraco e tudo o mais que compõe a forma, incluindo a borda das letras de um texto |
+| `layerling_update_object` | altera dimensões, posição, cor, nome, sólido ou buraco e tudo o mais que compõe a forma, incluindo a borda das letras de um texto; a pasta na lista de objetos |
 | `layerling_align_objects` | alinha objetos entre si |
 | `layerling_scale_objects` | redimensiona objetos por uma porcentagem, juntos ou cada um no lugar, ou para uma escala de modelo como 1:87 |
 | `layerling_lay_flat` | deita um objeto com uma face sobre a mesa de impressão |
@@ -148,6 +148,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_text_block` | cria um bloco de texto: um texto vira a primeira de várias linhas, cada uma como um texto separado abaixo da anterior, alinhada à esquerda, ao centro ou à direita, cada linha do mesmo tamanho ou menor |
 | `layerling_layer_icon` | transforma um ícone SVG (o texto do arquivo ou um sólido de esboço extrudado) em uma etiqueta de ícone em camadas para impressão multicolorida – o ícone, bordas mais largas, placa sem furos – ou reconstrói uma com nova largura ou camadas; com uma quantidade, preenche a mesa de impressão com cópias; `flush` afunda as camadas na de baixo para que todas as cores terminem em uma face plana (true, false ou profundidade de 0,2 a 5 mm) |
 | `layerling_create_qr_code` | cria um QR code a partir de um texto ou endereço web, como {{ui:shape.qrCode}} na biblioteca de formas – o código sozinho, em relevo sobre uma placa ou gravado, com correção de erros, largura, altura, margem silenciosa e como buraco se solicitado; avisa quando um módulo fica abaixo de 0,8 mm |
+| `layerling_create_tool_insert` | cria uma bandeja com cavidades ajustadas às ferramentas, como {{ui:shape.toolInsert}} na biblioteca de formas - a partir de uma foto das ferramentas sobre uma folha de papel (A4, Letter e outros tamanhos, ou com os cantos da folha informados) ou de um desenho SVG, com o espaço em volta das ferramentas, a profundidade das cavidades, o fundo, os rebaixos para os dedos, e como bloco para uma caixa ou gaveta ou como caixa Gridfinity |
 | `layerling_create_sbc_board` | coloca uma placa SBC em tamanho real, como {{ui:shape.sbcBoard}} na biblioteca de formas – Raspberry Pi 5, 4, 3 B+, Zero 2 W ou BIGTREETECH Pi, com os furos e conectores, a folga ao redor dos conectores da borda, a posição e como buraco para recortar uma carcaça |
 | `layerling_create_fan` | coloca um ventilador em tamanho real, como {{ui:shape.fan}} na biblioteca de formas – o soprador 5015 ou o ventilador axial 30 × 10; a entrada, a saída e os furos de parafuso podem se estender para atravessar uma parede |
 | `layerling_create_folding_handle` | coloca uma alça de transporte dobrável, como {{ui:shape.foldingHandle}} na biblioteca de formas: impressa no lugar com suas orelhas e pinos, sobre uma face ou embutida em uma bandeja própria |
@@ -175,6 +176,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_simplify_mesh` | reduz a contagem de triângulos de uma malha importada, para uma porcentagem ou para um número de triângulos |
 | `layerling_make_exact` | transforma uma malha importada em um corpo CAD exato: planos, cilindros, cones, esferas e toros viram faces reais, para que as arestas se arredondem de forma limpa e o STEP as leve |
 | `layerling_save_custom_shape` | guarda corpos como uma forma personalizada, no servidor ou no navegador, para inseri-los em outros projetos |
+| `layerling_new_design_from_selection` | cria um novo projeto apenas com os corpos selecionados (ou `ids`), deixando o projeto aberto inalterado |
 | `layerling_list_custom_shapes` | lista as formas personalizadas no servidor e no navegador |
 | `layerling_insert_custom_shape` | insere uma forma personalizada no projeto aberto, em uma posição x/z se quiser |
 | `layerling_delete_custom_shape` | remove uma forma personalizada; os corpos já inseridos permanecem |
@@ -184,7 +186,7 @@ A IA trabalha com as mesmas funções que você, pelo mesmo caminho da sua opera
 | `layerling_set_section_view` | corta a vista ao longo de um plano para olhar por dentro (somente a vista, nada é cortado de verdade) |
 | `layerling_measurements` | mostra ou oculta as medidas da trena e as lista com os comprimentos, oculta ou mostra as medidas ao redor da seleção como [[Q]], e digita um comprimento para uma delas, o que move o corpo na ponta como um clique no número dela |
 | `layerling_measure_angle` | mede um ângulo como o transferidor: no canto formado por três pontos ou entre duas faces planas, e o mostra na vista |
-| `layerling_saved_view` | salva a vista atual na tecla 7, 8, 9 ou 0 e volta para ela, como Shift+tecla e a tecla (somente a vista); também define a vista inicial de novos projetos |
+| `layerling_saved_view` | salva a vista atual na tecla 7, 8, 9 ou 0 e volta para ela, como Shift+tecla e a tecla (somente a vista); também define a vista inicial de novos projetos; com frame, aproxima ou afasta a vista até os objetos indicados, ou todos os visíveis, a preencherem, como F |
 | `layerling_build_plates` | lista, adiciona, nomeia, ordena e remove as mesas de impressão, move objetos para uma mesa e os organiza nas mesas, como a barra de mesas |
 | `layerling_clear_history` | exclui para sempre todos os passos de desfazer, como faz o botão "Excluir histórico" na visualização do histórico; precisa de `confirm: true` |
 | `layerling_delete_history_steps` | exclui para sempre estados isolados do histórico, nunca o atual, como faz a lixeira ao lado de um passo na lista da visualização do histórico; precisa de `steps` e `confirm: true` |

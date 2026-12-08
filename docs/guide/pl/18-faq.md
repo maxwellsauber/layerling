@@ -16,7 +16,7 @@ Więcej: [Gdzie mieszkają Twoje projekty](chapter:files-and-saving#gdzie-mieszk
 
 ### Moje projekty zniknęły. Co się stało?
 
-Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami.
+Projekty są w jednej przeglądarce na jednym komputerze. Znikają, gdy wyczyszczono dane przeglądarki dla tej strony, i nie pojawiają się w innej przeglądarce ani na innym komputerze. Safari na Macu, iPhonie i iPadzie usuwa dane strony po siedmiu dniach bez odwiedzin, chyba że layerling jest zainstalowany jako aplikacja. Jeśli masz kopię zapasową, {{ui:dashboard.restoreBackup}} na stronie startowej przywraca projekty razem z folderami i obrazami. Jeśli karta projektu nadal jest, ale jego zawartość zniknęła, layerling nie otwiera go pustego, żeby nic go nie nadpisało; przywróć go przez {{ui:dashboard.restoreBackup}} lub {{ui:backups.title}}. Jeśli projekty straciły zawartość, {{ui:dashboard.backupAll}} wymienia je przed utworzeniem kopii, a folder kopii zapasowych zostaje bez zmian, aby starsza kopia, która je jeszcze zawiera, nie została nadpisana.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -29,6 +29,12 @@ Więcej: [Wcześniejsze wersje](chapter:files-and-saving#wczesniejsze-wersje)
 ### Jak zrobić kopię zapasową do folderu na iPhonie lub iPadzie?
 
 Na iPhonie i iPadzie {{ui:dashboard.backupAll}} przekazuje plik ZIP do menu udostępniania. Wybierz tam „Zachowaj w Plikach” i folder, na przykład na iPadzie lub w iCloud Drive. Jeśli pakowanie trwa dłużej, menu otwiera dopiero stuknięcie {{ui:status.backupShareNow}} w komunikacie, bo Safari wymaga do tego świeżego stuknięcia. Jeśli zamkniesz menu bez zapisania, komunikat zaproponuje {{ui:status.saveAsDownload}}. Przy pobieraniu Safari pyta, czy pobrać plik „na layerling.com”; chodzi o pobranie z layerling.com.
+
+Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
+
+### Plików z Dropboksa brakuje w layerling na iPadzie. Co zrobić?
+
+layerling widzi tylko to, co pokazuje aplikacja Pliki, bo okno plików na iPadzie jest oknem systemu. Jeśli brakuje tam folderów lub plików, choć aplikacja Dropbox je pokazuje, otwórz Dropbox na iPadzie, wejdź w Account → Settings → Files i wybierz „Convert all to classic integration”. Potem otwórz Pliki i sprawdź Dropbox jeszcze raz.
 
 Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#backing-up-and-passing-on)
 
@@ -49,6 +55,18 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 Projekty zapisane w tej przeglądarce zostaną usunięte, a także wcześniejsze wersje, które layerling tam przechowywał. Plik ZIP z {{ui:dashboard.backupAll}}, Twoje pliki .lyl i folder kopii na dysku pozostają nietknięte. Najpierw zrób kopię, potem czyść.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
+
+### Moje ustawienia nie zostają dla nowych projektów. Co robić?
+
+Zmiany w oknie ustawień dotyczą otwartego projektu. Aby każdy nowy projekt i każdy otwierany plik STL lub 3MF zaczynał się z nimi, naciśnij {{ui:workspace.makeDefault}} na dole okna ustawień; przycisk pokaże wtedy {{ui:workspace.defaultSaved}}. {{ui:inspector.saveDefaults}} we właściwościach kształtu zapamiętuje tylko rozmiar, ustawienia i kolor tego rodzaju kształtu. Plik .lyl ma własne ustawienia; {{ui:workspace.useMyDefault}} nadaje takiemu projektowi twoje. Na layerling.com ustawienia domyślne są w pamięci przeglądarki, więc wyczyszczenie danych przeglądarki, także przy zamykaniu, je usuwa.
+
+Więcej: [Okno ustawień](chapter:view-and-workplane#okno-ustawien)
+
+### Jak użyć części ponownie w innych projektach?
+
+Część, która ma trafiać do wielu projektów, zapisz w sekcji {{ui:myShapes.title}}: zaznacz ją, otwórz bibliotekę kształtów i kliknij {{ui:myShapes.saveSelection}}. Potem wstawisz ją do dowolnego projektu kliknięciem lub przeciągnięciem. Jeśli zaznaczone części mają raczej stać się osobnym projektem, od którego zaczniesz coś nowego, użyj {{ui:newFromSelection.command}}; otwarty projekt zostaje bez zmian.
+
+Więcej: [Własne kształty](chapter:shapes#wlasne-ksztalty), [Nowy projekt z zaznaczenia](chapter:shapes#nowy-projekt-z-zaznaczenia)
 
 ### Jak wrócić do wcześniejszego stanu?
 
@@ -72,7 +90,7 @@ Więcej: [Kopie zapasowe i przekazywanie](chapter:files-and-saving#kopie-zapasow
 
 ### Czy jest aplikacja do pobrania?
 
-layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania, a oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
+layerling instaluje się z przeglądarki: ma wtedy własną ikonę i własne okno i uruchamia się bez sieci. Nie ma instalatora do pobrania i nie będzie go ani dla Windows, macOS, iOS, iPadOS, Linuksa, ani dla żadnego innego systemu: wersja w przeglądarce działa już prawie na każdej platformie, wersję dla każdego systemu trzeba by budować od nowa przy każdej aktualizacji, to kosztuje, a aplikacje na urządzenia Apple można budować tylko na urządzeniach Apple. Takie wersje nie przyniosłyby żadnej korzyści pod względem wydajności, bezpieczeństwa ani niczego innego, raczej przeciwnie: wnosiłyby dodatkowy balast, bo każda musiałaby dostarczać własny serwer WWW. Oryginał jest tylko na layerling.com. **Nie pobieraj ani nie uruchamiaj instalatora „layerling” dla żadnego systemu z żadnej innej strony:** nie pochodzi od layerlinga i może zawierać złośliwe oprogramowanie. Dla bezpieczeństwa pobieraj layerling zawsze tylko z layerling.com. Do uruchomienia własnej kopii służy szybki start dla Windows i obraz Docker.
 
 Więcej: [Instalacja jako aplikacja](chapter:offline-and-install#instalacja-jako-aplikacja) i [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
@@ -178,7 +196,7 @@ Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-t
 
 ### Projekt się nie zapisuje, chociaż pamięć jest prawie pusta. Co teraz?
 
-Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku.
+Wtedy pamięć przeglądarki dla layerling.com jest uszkodzona: odrzuca każdy zapis, choć jest miejsce, i nie pomaga ani usuwanie projektów, ani aktualizacja. Najpierw zabezpiecz projekty: ten, eksportując go jako .lyl, pozostałe przyciskiem {{ui:dashboard.backupAll}} na stronie startowej. Potem usuń dane witryny layerling.com w ustawieniach przeglądarki (w Chrome w `chrome://settings/content/all`; dotyczy to też zainstalowanej aplikacji), otwórz layerling ponownie i przywróć wszystko przyciskiem {{ui:dashboard.restoreBackup}}. Jeśli komunikat wróci, sprawdź, ile wolnego miejsca zostało na dysku. Czerwony komunikat można zwinąć do małego paska strzałką w prawym górnym rogu i przesunąć za jego pasek tytułu.
 
 Więcej: [Twoje projekty, twoja kopia](chapter:files-and-saving#twoje-projekty-twoja-kopia)
 
@@ -250,6 +268,12 @@ Wielokolorowy SVG wchodzi jako jedna bryła na każdy kolor, więc jego wypełni
 
 Więcej: [Import](chapter:files-and-saving#import)
 
+### Jak zrobić z pustego w środku zaimportowanego modelu bryłę pełną?
+
+Model wyeksportowany ze ścianką i pustym wnętrzem składa się z dwóch powierzchni: zewnętrznej i wewnętrznej powłoki. Zaznacz go i kliknij {{ui:inspector.separateParts}} (jest też w menu pod prawym przyciskiem myszy): wewnętrzna powłoka staje się osobną bryłą. Zaznacz ją i usuń, a zewnętrzna powłoka zostanie jako bryła pełna. Cięcie nie jest potrzebne.
+
+Więcej: [Rozdzielanie części](chapter:solids-and-holes#rozdzielanie-czesci)
+
 ## Zaokrąglenia i fazki
 
 ### Jak zaokrąglić narożniki pudełka albo płytki?
@@ -278,6 +302,12 @@ STL, OBJ i 3MF zawierają tylko trójkąty, a narzędzia krawędzi działają na
 
 Więcej: [Zamiana zaimportowanej siatki na dokładną bryłę](chapter:files-and-saving#zamiana-zaimportowanej-siatki-na-dokladna-bryle)
 
+### Dlaczego kopie szyku kołowego leżą tak daleko od siebie?
+
+Szyk kołowy obraca kopie wokół środka, a odległość elementu od tego środka to promień. Jeśli nie ustawisz punktu obrotu, środkiem jest środek płyty. Element stojący z dala od środka dostaje więc duży okrąg. Dla ciasnego pierścienia ustaw {{ui:array.centerX}} i {{ui:array.centerY}} w szyku na własne położenie elementu albo przed otwarciem szyku kliknij ścianę elementu narzędziem {{ui:editor.tool.rotationPivot}}.
+
+Więcej: [Szyki: rząd i okrąg](chapter:select-and-arrange#szyki-rzad-i-okrag)
+
 ## Grupy, otwory i wymiary
 
 ### Dlaczego otwory robią się owalne, gdy rozciągam grupę?
@@ -301,6 +331,12 @@ Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 ### Dlaczego po zgrupowaniu zniknęła jedna z części?
 
 W grupie otwory wycinają każdą pełną bryłę z tej grupy, której dotykają. Część, która ma siedzieć w otworze, na przykład tulejka w wierceniu, też zostaje wycięta, jeśli zgrupujesz wszystko naraz. Rozgrupuj ponownie skrótem [[Ctrl]]+[[Shift]]+[[G]], najpierw zgrupuj bryłę z jej otworami, potem zaznacz tę grupę razem z częścią i zgrupuj jeszcze raz. Otwory pierwszej grupy wycinają wtedy tylko to, co w niej jest.
+
+Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
+
+### Dlaczego nie mogę rozgrupować grupy?
+
+Grupa lub pakiet jest zablokowany albo zablokowany jest jego kształt (kłódka lub tarcza na górze ustawień świeci, a przy uchwytach widać kłódkę). Odblokuj go skrótem [[Ctrl]]+[[L]] (albo [[Ctrl]]+[[Shift]]+[[L]] dla blokady kształtu) lub kliknij kłódkę bądź tarczę w ustawieniach lub na liście obiektów; wtedy {{ui:editor.tool.ungroup}} ([[Ctrl]]+[[Shift]]+[[G]]) i {{ui:inspector.separateParts}} znów działają.
 
 Więcej: [Grupowanie](chapter:solids-and-holes#grupowanie)
 
@@ -382,6 +418,14 @@ Poziomy otwór trzeba u góry przerzucić mostem i właśnie tam filament zwisa.
 Więcej: [Otwór łezkowy](chapter:threads-and-mechanics#otwor-lezkowy)
 
 ## O layerlingu
+
+### Jak powstaje layerling i ile kosztuje?
+
+layerling jest rozwijany na pełny etat, codziennie, razem z agentami AI. Jeden agent buduje zmianę, inni agenci oglądają ją niezależnie, szukają błędów i ją testują, a potem wraca do pierwszego, żeby ją poprawił. Tak toczy się to tam i z powrotem przez wiele rund, a każda runda trwa długo, bo każdy krok jest porządnie sprawdzany, zanim cokolwiek wyjdzie na zewnątrz. Moduły, które inni wnieśli do layerlinga, przechodzą dokładnie te same kontrole, tak samo jak zgłoszenia i pull requesty od użytkowników: nad wszystkim pracuje AI.
+
+layerling jest darmowy, nie wymaga konta i takim pozostanie. Jego tworzenie darmowe nie jest: agenci AI, którzy za nim stoją, kosztują co miesiąc dużo pieniędzy, a layerling to praca na pełny etat, która musi też zapewniać utrzymanie. [Drobna wpłata](support:) pomaga to wszystko pokryć: pracę AI, serwer i czas dewelopera.
+
+Więcej: [Własna instalacja](chapter:offline-and-install#wlasna-instalacja)
 
 ### Czy layerling jest darmowy i czy mogę sprzedawać to, co w nim zaprojektuję?
 

@@ -20,3 +20,8 @@ live design. Current source and user instructions take precedence over notes.
 - Do not alter the live workplane as a test fixture or run synchronization,
   commits or pushes without task authorization. For authorized sync work, use
   [UPSTREAM_SYNC.md](UPSTREAM_SYNC.md).
+
+- During upgrades, retain completed validation evidence. Confirm suspected stale
+  tests against the checkpoint and documented intent; change expectations only
+  with authorization. Use the sync workflow's filtered recovery and incremental
+  reports, and keep runtime baselines separate from performance optimization.
