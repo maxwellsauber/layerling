@@ -2250,3 +2250,25 @@ rules changed. All compared geometry hashes match; 123 focused tests and typeche
 passed. Same-state forest timing was noisy; these are builder timings, not browser
 latency. Native welding/reconstruction and exact CSG/clearance queries remain the
 largest costs. No persistent solid cache or worker framework was added.
+
+## December 8 — bounded stationary-solid reuse
+
+[Follow-up measurement](planetary-scoped-solids-2026-12-08.md): carrier-display
+clearance checks now retain stationary reconstructed bodies for one invocation,
+with lazy allocation and finally disposal. Forest mounts fall 443 → 428; all
+collision pairs/thresholds remain. Warm forest median 5.460 → 5.239 s; isolated
+changed-reach repeat 5.264 → 5.104 s. All 21 paired geometry hashes match; 25
+focused tests and typecheck pass, including error cleanup. Earlier optimization
+is preserved as a verified recovery patch (Git metadata is read-only, no commit).
+Broader native CSG retention is deferred because mesh quantization/placement
+boundaries require separate equivalence work. No global solid cache was added.
+
+## December 8 — mechanical performance session closed
+
+Both measured optimizations, regression sources, raw timings/outliers and recovery
+patches are preserved in the [closeout](mechanical-performance-closeout.md).
+Final production source matches the completed checks; closeout changes only docs
+and evidence. Further mechanical optimization is deferred until a demonstrated
+user-facing need. Start a fresh conversation for the separate
+[picture-frame decoration objective](frame-decoration-handoff.md); no frame
+implementation has begun. AGENTS.md remains unchanged.

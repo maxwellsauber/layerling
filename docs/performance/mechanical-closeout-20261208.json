@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-08",
+  "parentCommit": "59dbbf98843f7bf159fc1b4f9188086db7e6264d",
+  "branch": "integration/upstream-20261208T125031571Z",
+  "review": "Complete production diff and both added regressions reviewed; no outstanding issue identified. Only docs/evidence edited at closeout.",
+  "validationReuse": {
+    "meshConversion": {
+      "tests": 123,
+      "typecheck": "passed",
+      "report": "docs/planetary-performance-2026-12-08.md"
+    },
+    "scopedReuse": {
+      "tests": 25,
+      "typecheck": "passed",
+      "report": "docs/planetary-scoped-solids-2026-12-08.md"
+    },
+    "testCountsOverlap": true,
+    "basis": "Recorded passing checks in this session; no later production/test edits. Conversion inputs match recovery-manifest hashes; carrier-display source matches benchmark evidence hash.",
+    "fullSuiteOrBuildRepeated": false
+  },
+  "freshChecks": [
+    "source identity",
+    "all stored paired geometry comparisons",
+    "checkpoint SHA-256 integrity",
+    "checkpoint git apply --cached --check against current index",
+    "empty staged index",
+    "AGENTS.md unchanged",
+    "git diff --check",
+    "commit command bash syntax",
+    "explicit intended path coverage",
+    "JSON parsing and local Markdown links"
+  ],
+  "intendedFiles": [
+    "apps/web/src/lib/planetary/carrierDisplay.ts",
+    "apps/web/src/lib/planetary/crankMount.ts",
+    "apps/web/src/lib/shadowbox/mountObject.ts",
+    "docs/frame-decoration-handoff.md",
+    "docs/layerling-verified-optimization-roadmap.md",
+    "docs/mechanical-performance-closeout.md",
+    "docs/performance/checkpoints/mesh-conversion-validated-20261208.json",
+    "docs/performance/checkpoints/mesh-conversion-validated-20261208.patch",
+    "docs/performance/checkpoints/scoped-stationary-solids-20261208.patch",
+    "docs/performance/mechanical-closeout-20261208.json",
+    "docs/performance/planetary-generation-20261208.json",
+    "docs/performance/planetary-scoped-solids-20261208.json",
+    "docs/planetary-performance-2026-12-08.md",
+    "docs/planetary-scoped-solids-2026-12-08.md",
+    "docs/planetary-status.md",
+    "tests/unit/mechanicalMeshConversion.test.ts",
+    "tests/unit/planetaryScopedSolids.test.ts"
+  ],
+  "fileSha256": {
+    "apps/web/src/lib/planetary/carrierDisplay.ts": "70d51655c55d9d8be45af329a593f0934d7af30c4158bc86905623cd6fc06d03",
+    "apps/web/src/lib/planetary/crankMount.ts": "90e79877f21c59a7a2ba15100100de3304d7c820a851945680762efd5cb1aea1",
+    "apps/web/src/lib/shadowbox/mountObject.ts": "20a555f1e75c40989941b49e774b2c997a4599e2ba57ec5d1ccb31c9664e945d",
+    "docs/frame-decoration-handoff.md": "86eadc91c7f14766655829fe87a65bc376820c5cc60608e601786f3ec243f24d",
+    "docs/layerling-verified-optimization-roadmap.md": "c40900591d2a30655017fbc20fdd273d36d0f72d8eacb5e259f7351731d31d8b",
+    "docs/mechanical-performance-closeout.md": "78561a7e1a23be433811310095370c63cb983e726652a49a950cdf7b6b23ef4f",
+    "docs/performance/checkpoints/mesh-conversion-validated-20261208.json": "768cc343120b6b67f522b5fd96fc7f48719760c846d07e860319e86f473d4a3a",
+    "docs/performance/checkpoints/mesh-conversion-validated-20261208.patch": "271290e4f3b9c131e4e3d4a334aeea754292b5f59eb21b2d225a02b454be266e",
+    "docs/performance/checkpoints/scoped-stationary-solids-20261208.patch": "1558acf9288040b2565b686b52ba14ea0031ba01d04d140898d740c3ff9c2065",
+    "docs/performance/planetary-generation-20261208.json": "f0a2f2d5103c714ec3a50317c92e66f73099b3d138a620035ac55449a50a7154",
+    "docs/performance/planetary-scoped-solids-20261208.json": "d769d9cf3480304577282050326f2d17ae7c865c9ae01e9afb6d3542ed3d2c94",
+    "docs/planetary-performance-2026-12-08.md": "98db236d1446ffe0178ce313bb19a0fa4ae0fd264102e82ee7d83e26d440373d",
+    "docs/planetary-scoped-solids-2026-12-08.md": "4f32c27a11dff963402392d4161ef28478b643b7e345651acdacc7c8d1b1df01",
+    "docs/planetary-status.md": "e9d939c63a70701e0527af2298e2047ab3afa1ccff5d908ba6572b153546fcf1",
+    "tests/unit/mechanicalMeshConversion.test.ts": "462c69ff6aedf1b9e50812f3906350f0600a6f498ee76ee1b4d4557b61680a9e",
+    "tests/unit/planetaryScopedSolids.test.ts": "145c7d3356f9205ef0e05a7a9bdce053c13109072c5b431bc7773d310d17dc71"
+  },
+  "selfHashExcluded": true,
+  "commitPushStatus": "Not executed; Git metadata read-only. Two-commit Terminal instructions in docs/mechanical-performance-closeout.md.",
+  "mechanicalOptimizationStatus": "Deferred until demonstrated user-facing need",
+  "frameImplementationStarted": false
+}

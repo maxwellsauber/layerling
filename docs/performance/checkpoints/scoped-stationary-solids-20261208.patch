@@ -1,0 +1,22 @@
+diff --git a/apps/web/src/lib/planetary/carrierDisplay.ts b/apps/web/src/lib/planetary/carrierDisplay.ts
+index e65dd4a7b..c1c4cb712 100644
+--- a/apps/web/src/lib/planetary/carrierDisplay.ts
++++ b/apps/web/src/lib/planetary/carrierDisplay.ts
+@@ -88,7 +88,16 @@ export function addCarrierDisplay(parts:WorkplaneShape[],s:AxialCartridgeState,o
+  // All added interfaces must remain separate from other parts in the neutral pose.
+  const moving=next.filter(p=>['carrier','motion-slider','motion-rod','artwork','artwork-screw'].includes(p.axialCartridgeRole!));
+  const fixed=next.filter(p=>['housing','lid','display-frame','guide','guide-bolt','input-knob','crank-grip','planet-cap'].includes(p.axialCartridgeRole!));
+- for(const a of moving){const body=mountObjectSolid(a,r);try{for(const b of fixed){const other=mountObjectSolid(b,r);try{const overlap=body.intersect(other);try{if(overlap.volume()>.03)throw Error(`${a.name} intersects ${b.name}; change artwork position or recipe.`);}finally{overlap.delete();}}finally{other.delete();}}}finally{body.delete();}}
++ // These stationary meshes do not change during the check. Retain the exact
++ // reconstructed solids (not pre-mesh CSG intermediates) for this invocation.
++ // Lazy mounting preserves pair/error order; only this scope owns the handles.
++ const fixedBodies:Manifold[]=[];
++ try{
++  for(const a of moving){const body=mountObjectSolid(a,r);try{for(let i=0;i<fixed.length;i++){
++   const other=fixedBodies[i]??(fixedBodies[i]=mountObjectSolid(fixed[i],r)),overlap=body.intersect(other);
++   try{if(overlap.volume()>.03)throw Error(`${a.name} intersects ${fixed[i].name}; change artwork position or recipe.`);}finally{overlap.delete();}
++  }}finally{body.delete();}}
++ }finally{fixedBodies.forEach(body=>body.delete());}
+  return next;
+ }
+ /** The exposed outer rim of the interstage bridge is a second physical artwork output. */

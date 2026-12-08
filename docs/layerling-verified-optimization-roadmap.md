@@ -2,15 +2,19 @@
 
 Reviewed December 8, 2026 against `59dbbf98843f7bf159fc1b4f9188086db7e6264d`.
 
-## Executive takeaway
+## Session closed: December 8, 2026
 
-**Prioritize the mechanical assembly build path, starting with a small phase-timing experiment.** Plain planetary meshes already have bounded caches; motion inspection already constructs canonical bodies outside its sample loop; animation already moves viewport objects without rebuilding manufacturing solids. Those are not missing optimizations.
+Both bounded mechanical optimizations are complete. [Mesh conversion](planetary-performance-2026-12-08.md) removed conversion allocations (14% faster changed-reach Updates in its paired experiment). [Stationary-solid reuse](planetary-scoped-solids-2026-12-08.md) reduced warm forest mounts 443 → 428, improving warm builds about 4% and isolated changed-reach Updates about 3% against the newly optimized baseline. These are separate experiments; do not add percentages or compare timings across runs as one cumulative benchmark.
 
-The clearest repeated work is elsewhere: rebuilding attachment source solids for each target, reconstructing intermediate meshes as solids throughout mechanical assembly, building unused deck/hardware for cam assortments, and rebuilding a complete side-drive assembly for cam-only/spare exports. These patterns are verified, but their wall-time impact is not measured. Export-only waste cannot explain a slow ordinary Update by itself.
+Relevant regression tests, exact geometry comparisons, raw timings (including outliers) and recovery patches are retained. See [the closeout](mechanical-performance-closeout.md) for final review, validation reuse and exact two-commit/push commands.
 
-Smallest next step: time the existing builders on isolated representative inputs, separating solver, gear mesh creation, attachments, mechanical CSG/threads, clearance checks, mesh conversion, transfer and viewport preparation. No optimization is yet justified by a measured speed ranking.
+**Further mechanical optimization is deferred until a demonstrated user-facing need.** No automatic continuation into caches, native CSG retention, export-only optimization, worker pools or broader profiling. Reopen with a reproducible slow interaction, its applied recipe and observed end-to-end delay; then investigate only the implicated phase. Larger native reconstruction/CSG costs remain, but bypassing mesh quantization is not justified by this session.
 
-## Baseline and scope
+The next distinct objective is [upstream picture-frame decoration integration](frame-decoration-handoff.md). It is a feature/compatibility task, not another mechanical performance pass. No frame code has been changed.
+
+The verification ledger below records the original read-only audit; the completion status and measured follow-ups above supersede its initial investigation order.
+
+## Original audit baseline and scope
 
 - Git was clean at audit start. HEAD matches the user’s validated checkpoint. Summary says `result: done`, `outstanding: null`; its `checkpoint` field is the **pre-upgrade** commit, not current HEAD.
 - Layerling 1.195.0; installed OCCT 5.26.0; declared brepjs 20.31.0 range. Existing validation evidence was read, not rerun or independently recertified.
@@ -106,15 +110,15 @@ Physical-test notes remain authoritative for approved clips, corners, fit, coars
 - **Worker ownership:** current worker queues requests explicitly to avoid another task’s OCCT arena checkpoint/release invalidating live work. Existing transfer/prepared-display mechanisms are preferable to a new worker framework; their detailed provenance was not re-established here.
 - **OCCT installed API:** `dist/index.d.ts:641` declares `castRays(shape, readonly Ray[], tolerance?) -> (RayHit|null)[]`, one face intersector setup for the batch, first crossing per ray. `:258` declares `offsetFaces(solid, faces, distance(s), tolerance, options?) -> ShapeHandle`, with tangent chains moving together and optional `others` distance. These signatures are verified locally; exact release-of-introduction was not independently established. No direct application caller of these kernel methods was found in the targeted lib search. The local helper named `offsetFaces` in `cadProfileSolid.ts` is unrelated. Neither API speeds mesh-based gear creation or Manifold volume intersections automatically. No migration recommended for these hot paths.
 
-## Prioritized roadmap — five bounded tasks
+## Roadmap disposition at closeout
 
-| Priority / task | Evidence and expected benefit | Scope, effort / risk | Baseline and success criterion | Checks / dependencies |
-| --- | --- | --- | --- | --- |
-| 1. Attribute slow gear/mechanical Updates | Existing caches vs repeated mount/CSG/check/conversion boundaries; identify dominant cost rather than guessing | Small isolated timing pass; low risk; no live scene fixture or persistent platform | Simple balanced/beefy spinner, same spinner with all-planets artwork, representative Cranky upper story. Separate cold, warm same-ID, changed dimension, motion-only, explicit checks and export. Several repeats; report medians/range, phase counts, wall time and page blocking | Existing builders/test fixtures; current runtime and fixed settings. Measure worker and page costs separately. Motion must send no manufacturing job. No full suite |
-| 2. Reuse attachment source within a build, if material | P3 repeats identical source mounting/scale/rotation per target; likely helps decorated gears, not plain ones | Small local lifetime change; medium ownership risk; no global handle map | Same all-planets artwork input; fewer source mounts with unchanged targets/Booleans and lower warm/cold time | Existing planetary attachment/expansion and motion checks; dimensions, connectedness, collisions, exports, independent instances, undo/source edits. Depends on task 1 |
-| 3. Trim mechanical conversions/check overhead where measured | Side-drive assembly remounts flattened outputs and checks pairs; threaded bores and `kitMesh` boundaries repeat | Medium, target one dominant phase; medium/high correctness risk. Start with scoped intermediates or precomputed per-body AABBs; retain exact narrow phase | Same upper-story assembly; lower measured phase time, no collision exemptions or manufacturing behavior lost | Relevant side-drive, cam, crank, transmission, cage and print-orientation tests; current geometry/overlap/part counts. Depends on task 1; no blanket cache or removed safety checks |
-| 4. Generate only requested cam/export parts | Six full cartridges for six pucks; cam/spare exports build whole assembly before filtering | Small/medium for puck-only helper; larger for spare dependencies; medium fit risk | Assortment and single applied cam export: same six/one parts, dimensions, indexed phase/holes, grounded output and materially less work | Choreography, cam-cartridge persistence/export tests; assembly comparison; preserve applied recipe and kernel disposal. This improves export latency, not general Update |
-| 5. Address next measured secondary workflow | Display Frame still builds synchronously; terrain keys/ZIP have concrete costs; upstream frame decoration is a separate maintenance opportunity | First choose one observed delay; small measurement, then scoped change. Defer frame unification/UI cleanup | For frame, record page blocking and result time; for terrain, key/contour/ZIP phase timing. Proceed only for useful user-visible improvement | Existing worker bridge, display preview/position/exports or terrain topology/laser checks. Preserve tested interfaces; no universal frame model |
+| Workstream | Status | Remaining recommendation |
+| --- | --- | --- |
+| Attribute generation/Update costs | Completed bounded pass | Browser end-to-end latency remains unmeasured; revisit only for a reproducible user-facing delay |
+| Mechanical mesh conversion | Completed, validated | Preserve exact Float32 input, mirror winding and deformed-body fallback |
+| Scoped stationary-solid reuse | Completed, validated | Preserve lazy mounting, every exact collision pair and function-scoped disposal |
+| Attachments, broader native retention, cam/spare exports | Deferred | Existing patterns are leads, not an authorized queue. Reopen only when an actual workflow demonstrates need |
+| Frame decoration | Separate next objective; handoff prepared | Reuse upstream decorative functions selectively; preserve our outline, assembly and manufacturing interfaces |
 
 Reject: invented percentage/time gains; React hooks in analysis utilities; ID-only live-solid caches; worker pools without concurrent workload evidence; universal kernel/resource/delegation frameworks; rewriting validated geometry merely to use a new API; broad startup/UI/doc cleanup in this performance task.
 
@@ -144,6 +148,6 @@ Next local assignment should contain an exact revision and actual caller/callee 
 
 ## Limitations and stop point
 
-No fresh runtime timings or measured speedups. No browser request counts, startup bundle/network evidence, full generic-tool/fidget audit, complete frame mechanical certification, CLI prompt capture, or full synchronization-tool review. Original reports were not independently reread; appraisal is of their substantive leads as consolidated in the supplied assessment. These gaps are marked rather than converted into new work.
+The original audit did not collect timings; the linked follow-ups now do. They establish isolated builder improvements and geometry equivalence, not browser interaction latency, physical print certification, native peak memory, startup/network performance, a complete fidget/tool audit, or measured premium inference savings. The original report texts were not independently reread beyond their consolidated assessment.
 
-The upgrade is complete according to HEAD and summary; it was not repeated. Existing validation demonstrates checkpoint coverage, not new performance results. The next bounded assignment is roadmap task 1, followed by one measured fix. No implementation authorization is implied by this report.
+The upstream upgrade was already complete and was not repeated. Completed mechanical validation was reused during closeout because production/test inputs remain unchanged; documentation received fresh checks. No full suite or production build was required for closeout. Git commit/push remain a Terminal action because repository metadata is read-only here. Keep mechanical optimization closed pending demonstrated user-facing need.

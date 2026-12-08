@@ -1,0 +1,452 @@
+{
+  "baseline": "Validated mesh-conversion working state, preserved before this change",
+  "baselineParentCommit": "59dbbf98843f7bf159fc1b4f9188086db7e6264d",
+  "baselineCheckpoint": "docs/performance/checkpoints/mesh-conversion-validated-20261208.json",
+  "baselineCheckpointPatchSha256": "271290e4f3b9c131e4e3d4a334aeea754292b5f59eb21b2d225a02b454be266e",
+  "baselineCarrierDisplaySha256": "8004d953618300971ae1cce3caecd9238c4366c1acd2ca87533f11b929d05d63",
+  "optimizedCarrierDisplaySha256": "70d51655c55d9d8be45af329a593f0934d7af30c4158bc86905623cd6fc06d03",
+  "environment": {
+    "cpu": "Apple M5",
+    "memoryGiB": 32,
+    "node": "v26.13.1",
+    "vitest": "5.1.0",
+    "occt": "5.26.0",
+    "brepjs": "20.31.0",
+    "testWorkers": 1
+  },
+  "method": "Same process/kernel and recipes, warmed per workload, three paired repetitions in alternating order. Existing builders, temporary Vitest spies; module dispatch and count overhead shared by both modes. No inference/tests/builds launched concurrently by agent. Timing excludes hashing.",
+  "diagnosticTrace": {
+    "ms": 5389.882125,
+    "mounts": 446,
+    "repeated": [
+      {
+        "id": "sasquatch-forest-carousel-base",
+        "name": "Fixed housing, backdrop and motion guide",
+        "role": "housing",
+        "calls": 4,
+        "ms": 158.4225409999999
+      },
+      {
+        "id": "sasquatch-forest-carousel-unused-lip",
+        "name": "Retaining lip with backdrop bridge clearance",
+        "role": "lid",
+        "calls": 4,
+        "ms": 1.4472079999995913
+      },
+      {
+        "id": "sasquatch-forest-carousel-upper-guide-bolt-0",
+        "name": "Printed screw 4 \u00d7 8.8 mm, pitch 1.2",
+        "role": "guide-bolt",
+        "calls": 4,
+        "ms": 41.01274999999987
+      },
+      {
+        "id": "sasquatch-forest-carousel-upper-guide-bolt-1",
+        "name": "Printed screw 4 \u00d7 8.8 mm, pitch 1.2",
+        "role": "guide-bolt",
+        "calls": 4,
+        "ms": 39.46062399999937
+      },
+      {
+        "id": "sasquatch-forest-carousel-upper-motion-guide",
+        "name": "Removable captured-follower guide",
+        "role": "guide",
+        "calls": 4,
+        "ms": 3.7956250000002
+      }
+    ]
+  },
+  "initialPairedRun": [
+    {
+      "workload": "spinner",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 0.09845900000073016,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 0.12729200000103447,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 0.10833400000046822,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 0.12279099999977916,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 0.09620799999902374,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 0.09133300000030431,
+      "mounts": 0,
+      "carrierDisplayMs": 0,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 406.37095899999986,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 405.4708750000009,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 407.1215830000001,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 406.69704099999944,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 404.62066699999923,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 403.45145799999955,
+      "mounts": 14,
+      "carrierDisplayMs": 0,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 302.5460000000003,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 305.8680409999997,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 307.68062499999905,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 311.51087499999994,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 325.9188749999994,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 308.9929580000007,
+      "mounts": 52,
+      "carrierDisplayMs": 0,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "forest",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 5438.448,
+      "mounts": 443,
+      "carrierDisplayMs": 636.8176249999997,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 5239.032625,
+      "mounts": 428,
+      "carrierDisplayMs": 447.8685000000005,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 5233.464499999998,
+      "mounts": 428,
+      "carrierDisplayMs": 448.14487499999814,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 5459.719917000002,
+      "mounts": 443,
+      "carrierDisplayMs": 635.0834170000016,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 5470.010540999996,
+      "mounts": 443,
+      "carrierDisplayMs": 640.1314169999969,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 5323.709208,
+      "mounts": 428,
+      "carrierDisplayMs": 449.0400000000009,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 5693.701290999998,
+      "mounts": 443,
+      "carrierDisplayMs": 635.9560829999973,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 9024.674832999997,
+      "mounts": 428,
+      "carrierDisplayMs": 768.8967499999999,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 6360.552083000002,
+      "mounts": 428,
+      "carrierDisplayMs": 536.0137500000128,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 5582.4409580000065,
+      "mounts": 443,
+      "carrierDisplayMs": 635.630416,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 5544.6368749999965,
+      "mounts": 443,
+      "carrierDisplayMs": 633.0333329999994,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 5225.457458000004,
+      "mounts": 428,
+      "carrierDisplayMs": 448.17925000000105,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 4432.555333000011,
+      "mounts": 443,
+      "carrierDisplayMs": 629.9449999999924,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 4230.130250000002,
+      "mounts": 428,
+      "carrierDisplayMs": 449.1419590000005,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 4221.839832999991,
+      "mounts": 428,
+      "carrierDisplayMs": 447.4675830000051,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 4419.4020420000015,
+      "mounts": 443,
+      "carrierDisplayMs": 632.39633399999,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 4440.356792000006,
+      "mounts": 443,
+      "carrierDisplayMs": 636.8474579999893,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    },
+    {
+      "workload": "forest-print",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 4229.002083000014,
+      "mounts": 428,
+      "carrierDisplayMs": 447.91137499999604,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2"
+    }
+  ],
+  "updateOnlyRepeat": [
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "checkpoint",
+      "ms": 5278.006125,
+      "mounts": 443,
+      "carrierDisplayMs": 642.175416,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "scoped",
+      "ms": 5137.867624999999,
+      "mounts": 428,
+      "carrierDisplayMs": 455.1281249999993,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "scoped",
+      "ms": 5104.370999999999,
+      "mounts": 428,
+      "carrierDisplayMs": 446.80658400000175,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "checkpoint",
+      "ms": 5263.633167,
+      "mounts": 443,
+      "carrierDisplayMs": 633.7565840000025,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "checkpoint",
+      "ms": 5194.04725,
+      "mounts": 443,
+      "carrierDisplayMs": 635.3132089999999,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "scoped",
+      "ms": 5077.5692500000005,
+      "mounts": 428,
+      "carrierDisplayMs": 449.4429999999993,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    }
+  ],
+  "updateOnlyRepeatReason": "Large unexplained outliers in initial changed-reach scoped timings; repeat only this subset, after regression/typecheck completed. Original data retained, not silently discarded.",
+  "validation": {
+    "regressionFiles": 3,
+    "testsPassed": 25,
+    "regressionSeconds": 135.04,
+    "typecheck": "passed",
+    "pairedGeometryComparisons": 21,
+    "geometryDifferences": 0,
+    "fullSuiteRun": false,
+    "browserOrPhysicalPrintCheck": false
+  }
+}

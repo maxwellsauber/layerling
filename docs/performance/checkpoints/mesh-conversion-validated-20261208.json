@@ -1,0 +1,22 @@
+{
+  "name": "Validated mechanical mesh conversion optimization",
+  "baselineCommit": "59dbbf98843f7bf159fc1b4f9188086db7e6264d",
+  "checkpointKind": "Recovery patch; Git metadata is read-only, no commit created",
+  "patch": "mesh-conversion-validated-20261208.patch",
+  "patchSha256": "271290e4f3b9c131e4e3d4a334aeea754292b5f59eb21b2d225a02b454be266e",
+  "files": {
+    "apps/web/src/lib/planetary/crankMount.ts": "90e79877f21c59a7a2ba15100100de3304d7c820a851945680762efd5cb1aea1",
+    "apps/web/src/lib/shadowbox/mountObject.ts": "20a555f1e75c40989941b49e774b2c997a4599e2ba57ec5d1ccb31c9664e945d",
+    "docs/planetary-status.md": "57fc8d51e720b10cc337ec91e446579372eea7e36ba638e940e8803d39bb80a0",
+    "docs/layerling-verified-optimization-roadmap.md": "b3491195dec911ce3176d6547e206089a0df4bee1adf7e25a8e4c33c129ad85c",
+    "docs/performance/planetary-generation-20261208.json": "f0a2f2d5103c714ec3a50317c92e66f73099b3d138a620035ac55449a50a7154",
+    "docs/planetary-performance-2026-12-08.md": "98db236d1446ffe0178ce313bb19a0fa4ae0fd264102e82ee7d83e26d440373d",
+    "tests/unit/mechanicalMeshConversion.test.ts": "462c69ff6aedf1b9e50812f3906350f0600a6f498ee76ee1b4d4557b61680a9e"
+  },
+  "validation": {
+    "testsPassed": 123,
+    "typecheck": "passed",
+    "geometryComparisons": "15 paired plus 15 clean phase outputs identical"
+  },
+  "verification": "git apply --reverse --check passed against exact saved working files"
+}

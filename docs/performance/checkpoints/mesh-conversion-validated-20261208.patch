@@ -1,0 +1,1326 @@
+diff --git a/apps/web/src/lib/planetary/crankMount.ts b/apps/web/src/lib/planetary/crankMount.ts
+index 0964a7d34..78c236b64 100644
+--- a/apps/web/src/lib/planetary/crankMount.ts
++++ b/apps/web/src/lib/planetary/crankMount.ts
+@@ -22,7 +22,8 @@ export function kitBore(r:ManifoldToplevel,diameter:number,length:number,mouth:n
+ }
+ export function kitMesh(body:Manifold,id:string,name:string,color='#777777'){
+  const pieces=body.decompose();try{if(body.status()!=='NoError'||pieces.length!==1)throw Error(`${name}: expected one connected printable solid.`);}finally{pieces.forEach(p=>p.delete());}
+- const mesh=body.getMesh(),positions=Array.from(mesh.triVerts).flatMap(i=>Array.from(mesh.vertProperties.slice(i*mesh.numProp,i*mesh.numProp+3)));
++ const mesh=body.getMesh(),positions=new Array<number>(mesh.triVerts.length*3);
++ for(let i=0;i<mesh.triVerts.length;i++){const at=mesh.triVerts[i]*mesh.numProp;positions[i*3]=mesh.vertProperties[at];positions[i*3+1]=mesh.vertProperties[at+1];positions[i*3+2]=mesh.vertProperties[at+2];}
+  return positionsShape(positions,id,name,color);
+ }
+ export function kitBody(r:ManifoldToplevel,parts:WorkplaneShape[],cuts:Manifold[]=[]):Manifold{
+diff --git a/apps/web/src/lib/shadowbox/mountObject.ts b/apps/web/src/lib/shadowbox/mountObject.ts
+index b6e52af94..25c7e5432 100644
+--- a/apps/web/src/lib/shadowbox/mountObject.ts
++++ b/apps/web/src/lib/shadowbox/mountObject.ts
+@@ -1,6 +1,7 @@
+ import type {ManifoldToplevel} from 'manifold-3d';
+ import type {WorkplaneShape} from '@/types/layerling';
+-import {meshForShape} from '@/lib/editorMeshCore';
++import {importedMeshWorldPositions,meshForShape} from '@/lib/editorMeshCore';
++import {mirroredAxisCount} from '@/lib/workplaneShapes';
+ import {positionsShape} from '@/lib/terrain/manufacturing';
+ /** Copy oriented production geometry, centering it on its own bottom plane. */
+ export function copyMountObject(source:WorkplaneShape):WorkplaneShape{
+@@ -10,6 +11,21 @@ export function copyMountObject(source:WorkplaneShape):WorkplaneShape{
+  return {...made,x:0,z:0,elevation:0};
+ }
+ export function mountObjectSolid(source:WorkplaneShape,r:ManifoldToplevel){
+- const mesh=meshForShape(source),input=new r.Mesh({numProp:3,vertProperties:new Float32Array(mesh.vertices.flat()),triVerts:new Uint32Array(mesh.faces.flat())});input.merge();
++ // Generated mechanical parts are triangle soups. Reuse the native world-space
++ // reader instead of making nested vertex/face arrays and flattening them again.
++ // Deformed bodies retain meshForShape's full path; both paths feed the same
++ // Float32 coordinates and winding to the kernel, including mirrored parts.
++ const world=(source.importedMesh?.positions.length??0)%9===0?importedMeshWorldPositions(source):null;
++ let vertProperties:Float32Array,triVerts:Uint32Array;
++ if(world){
++  vertProperties=new Float32Array(world);triVerts=new Uint32Array(world.length/3);
++  const reversed=mirroredAxisCount(source)%2===1;
++  for(let i=0;i<triVerts.length;i+=3){triVerts[i]=i;triVerts[i+1]=i+(reversed?2:1);triVerts[i+2]=i+(reversed?1:2);}
++ }else{
++  const mesh=meshForShape(source);vertProperties=new Float32Array(mesh.vertices.length*3);triVerts=new Uint32Array(mesh.faces.length*3);
++  for(let i=0;i<mesh.vertices.length;i++)vertProperties.set(mesh.vertices[i],i*3);
++  for(let i=0;i<mesh.faces.length;i++)triVerts.set(mesh.faces[i],i*3);
++ }
++ const input=new r.Mesh({numProp:3,vertProperties,triVerts});input.merge();
+  const solid=new r.Manifold(input);if(solid.status()!=='NoError'||solid.isEmpty()){solid.delete();throw Error('The mounting object must be a closed printable solid.');}return solid;
+ }
+diff --git a/docs/planetary-status.md b/docs/planetary-status.md
+index e1a5766de..ea510ca09 100644
+--- a/docs/planetary-status.md
++++ b/docs/planetary-status.md
+@@ -2238,3 +2238,15 @@ mechanism labels remain English-only, and source/geometry edits still follow
+ the existing explicit Update workflow. No new automatic recovery for already
+ ungrouped or metadata-free geometry. Broader live-project interaction and
+ mobile checks remain beyond these isolated rendering checks.
++
++## December 8 — measured mechanical mesh conversion
++
++[Measurement and validation](planetary-performance-2026-12-08.md): ordinary
++changed-reach forest Updates improved from 6.338 s to 5.427 s median in three
++paired isolated builds after Ollama stopped. `mountObjectSolid` reuses native
++world-space imported-mesh reading with exact mirrored winding and a full fallback;
++`kitMesh` expands triangles into a preallocated array. No geometry, fit or motion
++rules changed. All compared geometry hashes match; 123 focused tests and typecheck
++passed. Same-state forest timing was noisy; these are builder timings, not browser
++latency. Native welding/reconstruction and exact CSG/clearance queries remain the
++largest costs. No persistent solid cache or worker framework was added.
+diff --git a/docs/layerling-verified-optimization-roadmap.md b/docs/layerling-verified-optimization-roadmap.md
+new file mode 100644
+index 000000000..6655021d5
+--- /dev/null
++++ b/docs/layerling-verified-optimization-roadmap.md
+@@ -0,0 +1,149 @@
++# Verified optimization roadmap and intern appraisal
++
++Reviewed December 8, 2026 against `59dbbf98843f7bf159fc1b4f9188086db7e6264d`.
++
++## Executive takeaway
++
++**Prioritize the mechanical assembly build path, starting with a small phase-timing experiment.** Plain planetary meshes already have bounded caches; motion inspection already constructs canonical bodies outside its sample loop; animation already moves viewport objects without rebuilding manufacturing solids. Those are not missing optimizations.
++
++The clearest repeated work is elsewhere: rebuilding attachment source solids for each target, reconstructing intermediate meshes as solids throughout mechanical assembly, building unused deck/hardware for cam assortments, and rebuilding a complete side-drive assembly for cam-only/spare exports. These patterns are verified, but their wall-time impact is not measured. Export-only waste cannot explain a slow ordinary Update by itself.
++
++Smallest next step: time the existing builders on isolated representative inputs, separating solver, gear mesh creation, attachments, mechanical CSG/threads, clearance checks, mesh conversion, transfer and viewport preparation. No optimization is yet justified by a measured speed ranking.
++
++## Baseline and scope
++
++- Git was clean at audit start. HEAD matches the user’s validated checkpoint. Summary says `result: done`, `outstanding: null`; its `checkpoint` field is the **pre-upgrade** commit, not current HEAD.
++- Layerling 1.195.0; installed OCCT 5.26.0; declared brepjs 20.31.0 range. Existing validation evidence was read, not rerun or independently recertified.
++- Upstream target: `f946374c15ca743736f649f6b52769ad655892fb`. Common ancestor with pre-upgrade checkpoint: `0d6c197418c0c135944398940aea9e778c5490b4`. Use this ancestor for upstream deltas; comparing the custom checkpoint directly to upstream also includes removal of custom work.
++- Read the consolidated assessment, not nine original reports. Targeted source and test inspection only. No app execution, profiling, benchmark, regression suite, server restart, inference, synchronization, commit or push. Neither port was touched; any future browser measurement uses 3003, leaving 3001 and the live design alone.
++- Only this review document was added. References below are repository-relative; function names remain useful if line numbers move.
++
++## Verification ledger
++
++`verified` means the code pattern exists, **not** that a performance benefit is measured. `already addressed` does not establish when a fix first landed.
++
++### Planetary and mechanical generators
++
++| ID | Status | Actual source | Evidence / correction | Next action |
++| --- | --- | --- | --- | --- |
++| P1 | verified | `apps/web/src/components/workplane/PlanetaryControls.tsx:75`; `lib/planetary/model.ts::planetarySolutions/solvePlanetary` | Solver runs in render; explorer separately requests five solutions. It enumerates tooth combinations and sorts candidates, not 3D geometry. Motion subscription can cause these renders. | Count/time solver work before memoizing; distinguish locked and unlocked counts. |
++| P2 | incorrect | `apps/web/src/lib/planetary/analysis.ts:21,66` | Axial and motion checks mount bodies once per invocation, before probes/sample loops. Motion uses transformed copies and AABB rejection before exact intersections. These checks are explicitly requested from Controls, not ordinary animation. | Reject per-sample reconstruction fix. Profile exact intersections only if inspection is slow. |
++| P3 | verified | `apps/web/src/lib/planetary/attachments.ts::applyPlanetaryAttachments` | `mountObjectSolid(a.source,r)`, scale and rotation run inside the target loop. Target bodies are already lazily retained within the invocation; each Boolean is target-specific. Plain builds return immediately without attachments/pinch pads. | Measure all-planets artwork; consider one scoped canonical source and transformed copies per attachment. Preserve CSG order and disposal. |
++| C1 | verified | `apps/web/src/lib/planetary/camLibrary.ts::buildCamLibrary`; `camCartridge.ts:26–35` | Seven profile definitions, six face-cam assortment entries. Each calls full cartridge construction, including socket/deck mesh conversion and hardware; caller retains only puck. `kitPrimitive` itself only creates a descriptor. | Prefer puck-only construction over caching six unused decks; export-only scope. |
++| C2 | partially verified | `apps/web/src/lib/planetary/camCartridge.ts::camDisplacement/camCartridge` | Pucks differ by profile; groove has 720 sampled points plus offsets/extrusion. Eccentricity and phase matter; receiver holes also depend on phase. Six distinct pucks are required. | Reject identical-puck assumption; investigate repeated-build caching only after timing. |
++| C3 | partially verified | `apps/web/src/lib/planetary/crank.ts::addPlanetaryCrank` | Joins ring/beam/peg, decomposes, checks against other parts, extracts mesh. Collision traversal is one crank against remaining parts, not an established quadratic loop here. Separate `crankKit.ts` does pairwise assembly checks. | Attribute CSG/check/conversion costs separately; keep obstacle dependence. |
++| C4 | partially verified | `apps/web/src/lib/planetary/crankMount.ts:9,19,23,28`; `crankKit.ts` | Primitive and hex helpers create descriptors. Bore creates native threaded cutter; `kitBody` mounts parts, sequentially adds/cuts, deletes intermediates and supplied cutters. `kitMesh` decomposes and expands triangles. | Prioritize threads/CSG/conversion over caching tiny descriptors. Global live-handle caches conflict with current ownership. |
++
++Additional findings from following these callers:
++
++1. `planetary/geometry.ts:12–13` already keeps 24 MB profile and 64 MB part caches. Profile construction calls native `createGearGeometry`; every planet shares the profile before placement. Do not add a second gear cache. Part keys include parent ID, placement, color and profile key; warm repeats with changed parent IDs are a different experiment.
++2. `planetary/sideDrive.ts:139–148` builds story/transmission and, for artwork/display/clicker/upper-story recipes, remounts flattened assembly parts and checks all pairs with AABB rejection before exact overlap. This is a stronger lead for slow complex Updates than P2. It is conditional, not a cost paid by every simple spinner.
++3. `SideDriveControls.tsx:52,56–57` calls `sideDriveOffThread({...state,layout:'print'})` for print copy, cam-only and spare exports. `planetary/exports.ts::sideDriveCamProject/sideDriveSpareProject` filters afterward. Cam-only export therefore builds much more than it writes. Preserve applied-state, orientation, IDs and manufacturing validity if optimizing.
++4. `kitBody` repeatedly converts shape descriptors/mesh intermediates back into solids; `kitMesh` then expands mesh corners through `Array.from/flatMap`. This establishes conversion boundaries, not their dominance. Reusing a scoped solid through adjacent operations may help without a persistent cache, but requires ownership and output-equivalence checks.
++
++### Regeneration and terrain
++
++| ID | Status | Actual source | Evidence / correction | Next action |
++| --- | --- | --- | --- | --- |
++| G1 | partially verified | `workers/geometry.worker.ts:54–84`; `lib/geometryWorker.ts:762–795`; planetary/side-drive/axial Controls | Custom builders use existing worker bridge; planetary Update is explicit, abortable and guarded against stale scene state. Side-drive/axial also guard result application. Motion controls update `motionPreview`, whose step function changes transforms. Handler existence does not prove unwanted UI requests. | Measure real requests/response handling for a slow Update. Ordinary gear/fidget and all generic-tool callers remain unverified. |
++| G2 | unverified | `SplitPanel.tsx`, `MoldPanel.tsx` have preview UI; worker implements exact operations | No complete caller/preview dependency trace in this pass; no proof a plane-only preview would solve a real delay. | Defer generic tools behind gears. |
++| G3 | partially verified | `lib/cachedGeometryRelease.ts`; `planetary/geometry.ts`; `ShadowboxControls.tsx:54–59` | Release helper manages cached THREE graphics buffers, not a worker-result cache. Existing generator caches and Shadowbox result reuse already exist. Worker serializes tasks to protect kernel arena lifetimes. | Reuse these mechanisms; no parallel worker cache/pool justified. |
++| T1 | partially verified | `lib/terrain/cache.ts::gridKey/boundedCache`; `terrain/geometry.ts:27` | Elevations serialized once per stable Heightfield/elevations identity. Contour keys still stringify the resulting potentially large string per threshold; bounded cache accounts for key bytes. | Measure key construction on real DEMs. Reject collision-prone hash substitution and mutable-grid assumptions. |
++| T2 | verified | `lib/terrain/geometry.ts:29–47` | Quantized coordinate strings identify interpolated clipping endpoints and reverse edges. They are not merely integer grid vertex IDs. | Benchmark before replacing; numeric encoding must retain endpoint equality/topology. |
++| T3 | verified | `lib/terrain/geometry.ts:5–21` | Nested vertex/face arrays followed by `meshPositions` expansion exist. Walls, boundary ring and bottom fan are additional geometry. | Measure allocation before changing schema/precision. |
++| T4 | verified | `lib/terrain/exports.ts::manufacturingArchive`; `TerrainControls.tsx:178` | ZIP uses `zipSync`; export UI regenerates terrain before packaging. Large export may stall page during packing; no timing available. | First separate generation, text and compression time. Existing asynchronous ZIP patterns are candidates. |
++| T5 | not worth pursuing | `lib/terrain/frame.ts::buildTerrainFrame`; worker queue | No evidence frame parallelism is limiting. Splitting kernels adds ownership, memory and transfer costs. | No worker pool or blind union of manufacturing parts. |
++| T6 | partially verified | `lib/terrain/geometry.ts::containsPoint`; `terrain/model.ts::preparedGrid` | Containment scans rings/edges; smoothing was not traced end-to-end here. Actual feature count/cost unknown. | Defer until terrain workload is measured. |
++
++Visual-only paths already separated in inspected custom flows: planetary/side-drive/axial play, pause, reverse, RPM, explode, scrub/jog and part focus use transient motion state; planetary color uses `recolorPlanetary`; Display Frame has a separate `preview()`/`displayFramePreview` path; Shadowbox excludes view/explode/visibility from its geometry key and reuses an available result. A saved Shadowbox selection has an early exit. Shadowbox without an in-memory result may still need on-demand construction; its body colors remain in the geometry key. Display Frame rebuild still runs synchronously on the page after its 250 ms debounce (`DisplayFrameControls.tsx:27–43`), a concrete lower-priority responsiveness lead.
++
++These are static traces, not browser request-count measurements. General scene transform/material handling, non-planetary fidgets and every source-link update were not exhaustively traced.
++
++### Frames, UI, context and startup
++
++| ID | Status | Actual source | Evidence / correction | Next action |
++| --- | --- | --- | --- | --- |
++| F1 | already addressed | `lib/displayFrame/geometry.ts:8,25` | Display Frame imports and calls terrain rail-kit builder. | Keep existing sharing; do not extract a competing frame engine. |
++| F2 | already addressed | `displayFrame/geometry.ts:29,53`; `shadowbox/geometry.ts:5–6,202–224`; `planetary/crankMount.ts:3` | Easel and printable fastener implementations are shared; even crank hardware consumes frame fasteners. | Reuse where datums match; no performance gain from re-exporting. |
++| F3 | verified | `lib/pictureFrame/frameSettings.ts`; `frameGeometry.ts`; `pictureFrameShape.ts` | Actual upstream Picture Frame has four outlines, nine moulding profiles, five edge patterns, overlap/mat/glazing/backer sizing. It is a closed swept mesh with settings-keyed natural-build cache. | Adapt profile arithmetic selectively; do not infer arbitrary-outline support. |
++| F4 | incorrect | `lib/cadBoxFrame.ts:4–11`; `boxFrameEnds.ts:20` | Box Frame is a box cut along three axes, with CAD and mesh implementations. Display/Shadowbox imports inspected do not use it as their frame assembly builder. | Discard equivalence to picture/display/shadowbox frames. |
++| F5 | incorrect | `lib/cadBoxFrame.ts:23–24`; frame/shadowbox settings | `2*max(...)+2` is cutter reach, explicitly extending past box faces. It is not acrylic fit clearance. | Reject universal tolerance rule. |
++| F6 | partially verified | Frame capability map below | Multiple different recipes and kernels, with existing sharing. No proof a universal builder improves speed. | Prefer optional adapters, preserving shape identity and recipes. |
++| F7 | partially verified | `ShadowboxControls.tsx:42,54–59,160`; `pictureFrameShape.ts::naturalBuild` | Some caching already exists; Shadowbox source-outline projection mounts geometry on source change. No measured hotspot for proposed broad caches. | Measure a specific interaction, not all named helpers. |
++| F8 | not worth pursuing | `displayFrame/exports.ts`; `shadowbox/exports.ts`; `planetary/exports.ts` | Different manufacturing semantics remain; no demonstrated need for universal kernel/resource/export framework. | Keep native helpers; targeted export reuse only. |
++| U1 | partially verified | `components/workplane/MovableToolPanel.tsx`; `LidPanel.tsx:250`; `lib/lazyPanel.tsx` | Shared movable panel already used. Lazy fallback is not a full tool panel. Report’s sketch panel paths resolve under `components/`, not `components/workplane/`. No rendered UI comparison performed. | No new generic Panel. |
++| U2 | already addressed | `TerrainFields.tsx`; `numberField.ts`; `measurementUnits.ts`; custom Controls | Existing shared numeric fields and parsing are used. This does not prove every UI interaction is consistent. | Address a specific observed UX failure only. |
++| U3 | unverified | Panel lifecycle callbacks | No complete Escape/focus/rollback trace; callback names alone establish no defect. | Reject blanket rename. |
++| X1 | partially verified | Three `layerling-mcp-skill/SKILL.md` copies in `docs/skills`, `.agents/skills`, `.claude/skills` | SHA-1 content hashes match. Actual client loading, canonical generator and automatic discovery are not established. | Do not infer triple prompt cost or replace with symlinks/includes. |
++| X2 | partially verified | `AGENTS.md`; development map; UI guide; sync guide | Sizes: 1,708 / 18,674 / 10,093 / 14,952 bytes respectively. AGENTS explicitly makes UI-guide loading conditional. Bytes are not model token/load measurements. | Keep task-specific reads; no context linter. |
++| X3 | unverified | `UPSTREAM_SYNC.md` | Recovery instructions have distinct purposes. No obsolete Gemini claim established by targeted search. | Preserve operational documentation. |
++| X4 | unverified | Consolidated assessment’s CLI error observations | No comparable default/minimal request capture here. Cannot attribute 134,101/59,967-token failures to one source. | Defer CLI investigation; bounded direct local API already works. |
++| X5 | partially verified | Sync handoff; `.upstream-sync/summary.json`; existing reports | Completed validation counts and reuse are documented; summary is done. Workflow internals not re-audited here. | Retain receipts; no synchronization rerun or new infrastructure. |
++| S1 | incorrect | `lib/stepExport.ts:1`; `brepKernel.ts:38–45`; `workers/geometry.worker.ts:160–163` | Type-only import does not load WASM. Kernel loader and worker STEP exporter use dynamic imports. Static transitive JS exists, but report proves no initial 10 MB fetch. | Reject claimed startup reduction. |
++| S2 | not worth pursuing | `lib/textChunks.ts`; `objExport.ts:322` | Byte buffers are instance fields allocated during construction/export, not just module import; chunking deliberately avoids giant strings. | No lazy-loading change absent bundle evidence. |
++| S3 | already addressed | `LayerlingEditor.tsx:32,303,425+`; `lazyPanel.tsx` | Lazy panels and separate 3MF media-type import are present. Numerous upstream load boundaries already exist. | Avoid duplicating completed laziness work. |
++| S4 | not worth pursuing | Current asynchronous export boundaries; `planetary/exports.ts` | Dynamic import can fit async boundaries; report’s async “sync façade” changes return contract. No measured additional win. | No speculative API rewrite. |
++| S5 | unverified | Existing performance notes/build configuration | No current startup waterfall/chunk analysis or usable-interaction baseline collected. | Separate bounded startup task only if user observes startup trouble. |
++
++## Frame capability and ownership map
++
++| Family / entry point | Outline and decoration | Contents / hardware / segmentation | Geometry, preview and export | Provenance and smallest reuse |
++| --- | --- | --- | --- | --- |
++| Picture Frame, `pictureFrame` / `pictureFrameShape.ts` | Rect, rounded, arch, oval; moulding cross-sections and patterned edge | Mat/glazing/backer dimensions form rabbet; no modular rail connectors or separate hardware established by inspected builder | Pure indexed closed mesh, cached natural triangles; `editorMeshCore` preview and native mesh exports. Exact STEP capability not established | Upstream `cc23e28a2`, reviewed `9ca6a3a6c`, both in upgrade delta. Reuse cross-section/edge functions as optional decoration after interface compatibility checks |
++| Display Frame, generated bundle + `displayFrame` / `displayFrame/geometry.ts` | Rectangular artwork/board envelope; terrain rail kit | Content mounting, retention tabs/printed screws, acrylic, backing, easel; inherits rail segmentation/connectors | Manifold; assembly/loose-hardware transforms via `displayFramePreview`; dedicated ZIP/3MF export | Custom; already shares rail kit, fasteners and easel. Keep hardware datums |
++| Terrain Frame, generated frame parts / `terrain/frame.ts` | Rectangular terrain envelope, rail/corner settings | Rails, hidden connectors, corner assemblies, acrylic cut outline; geometry kept as manufacturing parts | Manifold; called by terrain and Display Frame; manufacturing output via terrain/display exporters | Custom; reusable rail engine already in use. No need to replace with Box Frame |
++| SVG Shadowbox, generated bundle + `shadowbox` / `shadowbox/geometry.ts` | Preset or validated closed SVG profile; offset walls, bezel styles/textures, inserts | Deep contents, acrylic/front/rear fit, mount objects, printable screws, shared easel; no rail segmentation established | Manifold/CrossSection and shared offsets/texture helpers; worker result + assembly/exploded/print preview; dedicated ZIP/3MF | Custom; already consumes easel/fasteners. Native Picture Frame sweep assumes convex outlines and cannot replace arbitrary concave profiles unchanged |
++| Box Frame, native box settings / `cadBoxFrame.ts`, `boxFrameEnds.ts` | Three-axis openings/radii/ends in a box | Primitive, not a glazing/backing/connector assembly | OCCT exact solid and mesh path; native preview/exports | Native primitive; not a substitute for the four assembly families above |
++
++Physical-test notes remain authoritative for approved clips, corners, fit, coarse threads and stand stop. This static audit does not newly certify them, nor prove each feature belongs to every family. Do not merge acrylic clearance, overlap, thread clearance and tool reach into one tolerance.
++
++## Bounded upstream reuse check
++
++- **Native shaft bores:** upstream `2947b8040` and current `gearGeometry.ts::gearShaftBore` provide round/D/double-D shaft outlines and clearance, with mesh/exact-solid parity. Custom planetary calls the native gear engine but does not pass shaft-bore fields; side-drive builds its own keyed mechanical interfaces. A future motor-shaft option could reuse native bore math, with compatibility tests. This is a feature/maintenance opportunity, not demonstrated faster gear generation.
++- **Picture Frame:** new upstream profiles/edge functions are real reuse candidates; adapters must respect convex-outline assumptions, rabbet semantics and existing custom connectors. Prefer decorative reuse to replacing assembly builders.
++- **Memory/export improvements:** upstream delta includes numeric welding/direct imported-mesh exports (`65a07b558`, `9d3eaa503`) and keeping overlapping bodies (`4cc3ad06e`). Custom planetary exports already call `exportMeshesTo3mfAsync`. Inspect direct-number export applicability before custom conversion code; keep separate moving/manufacturing bodies and registered groups. No new speed claim from inherited changes.
++- **Loading:** `3aa755174` adds native lazy panels/format boundaries; current editor uses `THREE_MF_MEDIA_TYPE` separately. Completed integration already handled 3MF loading and motif alternation according to the handoff; motif behavior was not retested in this audit.
++- **Worker ownership:** current worker queues requests explicitly to avoid another task’s OCCT arena checkpoint/release invalidating live work. Existing transfer/prepared-display mechanisms are preferable to a new worker framework; their detailed provenance was not re-established here.
++- **OCCT installed API:** `dist/index.d.ts:641` declares `castRays(shape, readonly Ray[], tolerance?) -> (RayHit|null)[]`, one face intersector setup for the batch, first crossing per ray. `:258` declares `offsetFaces(solid, faces, distance(s), tolerance, options?) -> ShapeHandle`, with tangent chains moving together and optional `others` distance. These signatures are verified locally; exact release-of-introduction was not independently established. No direct application caller of these kernel methods was found in the targeted lib search. The local helper named `offsetFaces` in `cadProfileSolid.ts` is unrelated. Neither API speeds mesh-based gear creation or Manifold volume intersections automatically. No migration recommended for these hot paths.
++
++## Prioritized roadmap — five bounded tasks
++
++| Priority / task | Evidence and expected benefit | Scope, effort / risk | Baseline and success criterion | Checks / dependencies |
++| --- | --- | --- | --- | --- |
++| 1. Attribute slow gear/mechanical Updates | Existing caches vs repeated mount/CSG/check/conversion boundaries; identify dominant cost rather than guessing | Small isolated timing pass; low risk; no live scene fixture or persistent platform | Simple balanced/beefy spinner, same spinner with all-planets artwork, representative Cranky upper story. Separate cold, warm same-ID, changed dimension, motion-only, explicit checks and export. Several repeats; report medians/range, phase counts, wall time and page blocking | Existing builders/test fixtures; current runtime and fixed settings. Measure worker and page costs separately. Motion must send no manufacturing job. No full suite |
++| 2. Reuse attachment source within a build, if material | P3 repeats identical source mounting/scale/rotation per target; likely helps decorated gears, not plain ones | Small local lifetime change; medium ownership risk; no global handle map | Same all-planets artwork input; fewer source mounts with unchanged targets/Booleans and lower warm/cold time | Existing planetary attachment/expansion and motion checks; dimensions, connectedness, collisions, exports, independent instances, undo/source edits. Depends on task 1 |
++| 3. Trim mechanical conversions/check overhead where measured | Side-drive assembly remounts flattened outputs and checks pairs; threaded bores and `kitMesh` boundaries repeat | Medium, target one dominant phase; medium/high correctness risk. Start with scoped intermediates or precomputed per-body AABBs; retain exact narrow phase | Same upper-story assembly; lower measured phase time, no collision exemptions or manufacturing behavior lost | Relevant side-drive, cam, crank, transmission, cage and print-orientation tests; current geometry/overlap/part counts. Depends on task 1; no blanket cache or removed safety checks |
++| 4. Generate only requested cam/export parts | Six full cartridges for six pucks; cam/spare exports build whole assembly before filtering | Small/medium for puck-only helper; larger for spare dependencies; medium fit risk | Assortment and single applied cam export: same six/one parts, dimensions, indexed phase/holes, grounded output and materially less work | Choreography, cam-cartridge persistence/export tests; assembly comparison; preserve applied recipe and kernel disposal. This improves export latency, not general Update |
++| 5. Address next measured secondary workflow | Display Frame still builds synchronously; terrain keys/ZIP have concrete costs; upstream frame decoration is a separate maintenance opportunity | First choose one observed delay; small measurement, then scoped change. Defer frame unification/UI cleanup | For frame, record page blocking and result time; for terrain, key/contour/ZIP phase timing. Proceed only for useful user-visible improvement | Existing worker bridge, display preview/position/exports or terrain topology/laser checks. Preserve tested interfaces; no universal frame model |
++
++Reject: invented percentage/time gains; React hooks in analysis utilities; ID-only live-solid caches; worker pools without concurrent workload evidence; universal kernel/resource/delegation frameworks; rewriting validated geometry merely to use a new API; broad startup/UI/doc cleanup in this performance task.
++
++## Did the intern earn its keep?
++
++| Original report | Appraisal after verification |
++| --- | --- |
++| Planetary original | Mixed: P3 supplied a concrete useful lead; P1 located repeated solver work. P2’s strongest alleged defect is false, creating verification work. Existing gear caches and motion architecture were important omissions |
++| Frame original | Useful navigation to actual shared terrain/easel/fastener helpers; mainly maintenance context, not a verified speed opportunity. Overlap claims still needed tracing |
++| 01 Frame batch | Mostly verification work: wrong equivalence between Box Frame and assembly families; cutter reach confused with fit. No reason to follow its universal builder/tolerance plan |
++| 02 Cam/crank | Best mechanical leads: cam assortment really discards full deck work; conversion/CSG boundaries exist. Needed corrections on descriptor cost, puck identity, loop complexity and lifetimes |
++| 03 Regeneration | Generic worker leads, limited savings for this task. It missed the custom UI caller paths needed to distinguish actual Updates from transient motion |
++| 04 Terrain | Useful concrete algorithm/allocation pointers. Existing WeakMap/LRU behavior weakens blanket serialization claim; interpolated endpoints invalidate naive grid indexing. Performance unmeasured |
++| 05 UI | Mostly generic ideas; existing shared controls/panels already cover much of the suggestion. No rendered evidence to justify a new abstraction |
++| 06 Context | Little actionable source value beyond identical skill copies. Invented savings and unsupported loading assumptions create cleanup/verification work |
++| 07 Startup | Mostly verification work: type imports, lazy kernel loading and export-time allocation were misread. Existing upstream lazy boundaries make import-count reasoning especially weak |
++
++Best three verified contributions: attachment source reconstruction per target; cam assortment constructing discarded deck/hardware; terrain contour string-key/interpolated-edge allocation lead. Cam/crank also usefully pointed at expensive conversion boundaries, without proving their cost.
++
++Worst three errors: body reconstruction supposedly inside motion samples; cutter reach treated as acrylic clearance; type-only OCCT import treated as a measured initial WASM download. Numerical speedups, million-hour savings and schedules are rejected wholesale.
++
++**Verdict: keep the intern as a narrowly scoped source scout, not an autonomous optimizer.** It saved navigation on a few concrete paths, but did not eliminate following callers, checking caches/ownership, or establishing relevance to slow user interactions. Several broad reports added verification work. Overall net time savings cannot be established; the strongest justified claim is selective navigation value.
++
++The supplied batch facts remain 24m 34s, 69,758 input and 28,703 output tokens for seven reports, plus two untimed original runs. They were not independently timed here and are not equivalent to premium usage saved. No controlled Codex-only comparison, complete review-time counter or comparable token accounting is available. This review also required substantial source output; the handoff was useful but not a substitute for repository investigation.
++
++Next local assignment should contain an exact revision and actual caller/callee excerpts, at most three leads, supplied snippets as evidence, explicit unknowns and one falsifiable measurement question per lead; under 600 words. Ask it to find repeated work or enumerate cache dependencies, not invent timings, write unsafe caches or audit the entire project. No delegation infrastructure is needed.
++
++## Limitations and stop point
++
++No fresh runtime timings or measured speedups. No browser request counts, startup bundle/network evidence, full generic-tool/fidget audit, complete frame mechanical certification, CLI prompt capture, or full synchronization-tool review. Original reports were not independently reread; appraisal is of their substantive leads as consolidated in the supplied assessment. These gaps are marked rather than converted into new work.
++
++The upgrade is complete according to HEAD and summary; it was not repeated. Existing validation demonstrates checkpoint coverage, not new performance results. The next bounded assignment is roadmap task 1, followed by one measured fix. No implementation authorization is implied by this report.
+diff --git a/docs/performance/planetary-generation-20261208.json b/docs/performance/planetary-generation-20261208.json
+new file mode 100644
+index 000000000..ffdeb82bc
+--- /dev/null
++++ b/docs/performance/planetary-generation-20261208.json
+@@ -0,0 +1,976 @@
++{
++  "baselineRevision": "59dbbf98843f7bf159fc1b4f9188086db7e6264d",
++  "date": "2026-12-08",
++  "environment": {
++    "node": "v26.13.1",
++    "platform": "darwin arm64",
++    "cpu": "Apple M5",
++    "logicalCPUs": 10,
++    "memoryGiB": 32,
++    "vitest": "5.1.0",
++    "occt": "5.26.0",
++    "brepjs": "20.31.0",
++    "workerCount": 1
++  },
++  "contention": "Both included runs started after the user reported Ollama stopped. No concurrent tests/builds/inference started by this agent. Existing servers left untouched. Earlier potentially contended runs excluded.",
++  "phaseMethod": "Exclusive nested phase times; lazy kernel work is charged to the query that forces evaluation. Remaining uninstrumented JS is included only in total ms.",
++  "comparisonMethod": "Legacy mountObjectSolid and kitMesh copied from checkpoint versus optimized implementations, switched with Vitest spies, same process/kernel/inputs, alternating order across three repetitions. Whole-builder clocks only; geometry hashes outside timer.",
++  "paired": [
++    {
++      "workload": "spinner",
++      "repeat": 0,
++      "mode": "legacy",
++      "ms": 0.09625000000050932,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "spinner",
++      "repeat": 0,
++      "mode": "optimized",
++      "ms": 0.15612500000042928,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 0,
++      "mode": "legacy",
++      "ms": 593.8612080000003,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 0,
++      "mode": "optimized",
++      "ms": 412.08891700000004,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 0,
++      "mode": "legacy",
++      "ms": 517.8884580000004,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 0,
++      "mode": "optimized",
++      "ms": 310.3274999999994,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "forest",
++      "repeat": 0,
++      "mode": "legacy",
++      "ms": 7414.08475,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest",
++      "repeat": 0,
++      "mode": "optimized",
++      "ms": 8139.133832999998,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 0,
++      "mode": "legacy",
++      "ms": 10564.649125,
++      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 0,
++      "mode": "optimized",
++      "ms": 8165.646500000003,
++      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
++    },
++    {
++      "workload": "spinner",
++      "repeat": 1,
++      "mode": "optimized",
++      "ms": 288.1698749999996,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "spinner",
++      "repeat": 1,
++      "mode": "legacy",
++      "ms": 0.18304199999693083,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 1,
++      "mode": "optimized",
++      "ms": 804.7507079999996,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 1,
++      "mode": "legacy",
++      "ms": 779.5147079999952,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 1,
++      "mode": "optimized",
++      "ms": 706.177334,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 1,
++      "mode": "legacy",
++      "ms": 622.630416,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "forest",
++      "repeat": 1,
++      "mode": "optimized",
++      "ms": 6408.764708000002,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest",
++      "repeat": 1,
++      "mode": "legacy",
++      "ms": 6407.947832999998,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 1,
++      "mode": "optimized",
++      "ms": 5427.024750000004,
++      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 1,
++      "mode": "legacy",
++      "ms": 6305.5,
++      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
++    },
++    {
++      "workload": "spinner",
++      "repeat": 2,
++      "mode": "legacy",
++      "ms": 156.28337499999907,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "spinner",
++      "repeat": 2,
++      "mode": "optimized",
++      "ms": 0.14137499999196734,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 2,
++      "mode": "legacy",
++      "ms": 609.5391660000023,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "artwork",
++      "repeat": 2,
++      "mode": "optimized",
++      "ms": 426.30108299999847,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 2,
++      "mode": "legacy",
++      "ms": 538.5359590000007,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "cranky",
++      "repeat": 2,
++      "mode": "optimized",
++      "ms": 323.2773339999985,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
++    },
++    {
++      "workload": "forest",
++      "repeat": 2,
++      "mode": "legacy",
++      "ms": 6595.627082999999,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest",
++      "repeat": 2,
++      "mode": "optimized",
++      "ms": 5345.423708999995,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 2,
++      "mode": "legacy",
++      "ms": 6338.265790999998,
++      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
++    },
++    {
++      "workload": "forest-update",
++      "repeat": 2,
++      "mode": "optimized",
++      "ms": 5378.480834000002,
++      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
++    }
++  ],
++  "optimizedPhaseSamples": [
++    {
++      "name": "spinner-cold-0",
++      "ms": 176.80508400000008,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.4653329999999869,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 65.85533400000008,
++          "n": 3
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.14708300000006602,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "spinner-warm-1",
++      "ms": 0.3622089999998934,
++      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.25920799999994415,
++          "n": 1
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0012080000001333246,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "spinner-update",
++      "ms": 174.69445799999994,
++      "hash": "96dabacca359ccf04ec339b0b7e1e8066252ed5b4ebf6cfcef3719ab6957fdf8",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.27095799999983683,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 63.14587599999959,
++          "n": 3
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0015409999998610147,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "beefy-cold-0",
++      "ms": 168.567542,
++      "hash": "effb4e973aeae26079987ca6a1785986a1ccf5a70168ff16cce5963b3ed5bc9a",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.22845900000015718,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 47.902914999999894,
++          "n": 3
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0009999999999763531,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "beefy-warm-1",
++      "ms": 0.16249999999990905,
++      "hash": "effb4e973aeae26079987ca6a1785986a1ccf5a70168ff16cce5963b3ed5bc9a",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.0856669999998303,
++          "n": 1
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0009170000000722212,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "beefy-update",
++      "ms": 171.05874999999992,
++      "hash": "33f826b9fbe3f118686aaf168cb488007a530e3fa0c6cd209ddab315689c97a8",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.04787499999997635,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 49.46216799999979,
++          "n": 3
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.003833999999869775,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "artwork-cold-0",
++      "ms": 561.3917500000002,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.31254100000001017,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 29.027166999999963,
++          "n": 3
++        },
++        "weldMesh": {
++          "ms": 149.9918730000004,
++          "n": 14
++        },
++        "constructSolid": {
++          "ms": 97.61628999999948,
++          "n": 14
++        },
++        "mountObjectSolid": {
++          "ms": 10.636669999999867,
++          "n": 14
++        },
++        "add": {
++          "ms": 0.12270799999987503,
++          "n": 6
++        },
++        "decompose": {
++          "ms": 36.43870899999956,
++          "n": 6
++        },
++        "boundingBox": {
++          "ms": 0.31233699999938835,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.0590409999995245,
++          "n": 16
++        },
++        "volume": {
++          "ms": 98.82387699999936,
++          "n": 16
++        },
++        "getMesh": {
++          "ms": 1.3807919999999285,
++          "n": 6
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 67.46153700000286,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "artwork-warm-1",
++      "ms": 417.4053329999997,
++      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.24333400000023175,
++          "n": 1
++        },
++        "weldMesh": {
++          "ms": 134.96229099999937,
++          "n": 14
++        },
++        "constructSolid": {
++          "ms": 89.35933299999897,
++          "n": 14
++        },
++        "mountObjectSolid": {
++          "ms": 2.86058500000172,
++          "n": 14
++        },
++        "add": {
++          "ms": 0.018124999999599822,
++          "n": 6
++        },
++        "decompose": {
++          "ms": 29.1454990000002,
++          "n": 6
++        },
++        "boundingBox": {
++          "ms": 0.1190849999989041,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.04179000000021915,
++          "n": 16
++        },
++        "volume": {
++          "ms": 93.58425000000034,
++          "n": 16
++        },
++        "getMesh": {
++          "ms": 0.8920850000004066,
++          "n": 6
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 66.08104100000037,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "artwork-update",
++      "ms": 533.502583,
++      "hash": "cd1ff9df9f2a8b21467191697e6baa7a917b410b20dac9728645c165a4c157db",
++      "phases": {
++        "solvePlanetary": {
++          "ms": 0.06095800000002782,
++          "n": 1
++        },
++        "createGearGeometry": {
++          "ms": 33.62533400000075,
++          "n": 3
++        },
++        "weldMesh": {
++          "ms": 134.63804299999902,
++          "n": 14
++        },
++        "constructSolid": {
++          "ms": 91.60270799999944,
++          "n": 14
++        },
++        "mountObjectSolid": {
++          "ms": 2.9108320000018466,
++          "n": 14
++        },
++        "add": {
++          "ms": 0.02254199999879347,
++          "n": 6
++        },
++        "decompose": {
++          "ms": 28.851623999999447,
++          "n": 6
++        },
++        "boundingBox": {
++          "ms": 6.05929199999764,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.07262700000092082,
++          "n": 16
++        },
++        "volume": {
++          "ms": 92.41770699999961,
++          "n": 16
++        },
++        "getMesh": {
++          "ms": 0.8722920000000158,
++          "n": 6
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 70.36079100000325,
++          "n": 1
++        }
++      }
++    },
++    {
++      "name": "cranky-cold-0",
++      "ms": 457.12020900000016,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293",
++      "phases": {
++        "planetarySolutions": {
++          "ms": 0.7171659999999065,
++          "n": 3
++        },
++        "solvePlanetary": {
++          "ms": 0.03279100000099788,
++          "n": 3
++        },
++        "createGearGeometry": {
++          "ms": 44.59024999999929,
++          "n": 5
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0022910000002411834,
++          "n": 1
++        },
++        "meshForShape": {
++          "ms": 20.575083999999606,
++          "n": 47
++        },
++        "weldMesh": {
++          "ms": 101.16904600000044,
++          "n": 52
++        },
++        "constructSolid": {
++          "ms": 59.83791000000156,
++          "n": 52
++        },
++        "mountObjectSolid": {
++          "ms": 10.827711999998428,
++          "n": 52
++        },
++        "subtract": {
++          "ms": 0.06262300000071264,
++          "n": 23
++        },
++        "kitBody": {
++          "ms": 0.14537800000061907,
++          "n": 12
++        },
++        "decompose": {
++          "ms": 114.72075100000029,
++          "n": 11
++        },
++        "getMesh": {
++          "ms": 1.2229990000000726,
++          "n": 11
++        },
++        "kitMesh": {
++          "ms": 12.371998999999505,
++          "n": 11
++        },
++        "add": {
++          "ms": 0.0667499999995016,
++          "n": 18
++        },
++        "kitBore": {
++          "ms": 0.9119149999996807,
++          "n": 4
++        }
++      }
++    },
++    {
++      "name": "cranky-warm-1",
++      "ms": 314.5617080000002,
++      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293",
++      "phases": {
++        "planetarySolutions": {
++          "ms": 0.17479200000070705,
++          "n": 3
++        },
++        "solvePlanetary": {
++          "ms": 0.01120800000080635,
++          "n": 3
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 0.0007089999999152496,
++          "n": 1
++        },
++        "meshForShape": {
++          "ms": 12.699415999994926,
++          "n": 47
++        },
++        "weldMesh": {
++          "ms": 100.67112399999769,
++          "n": 52
++        },
++        "constructSolid": {
++          "ms": 59.65170699999726,
++          "n": 52
++        },
++        "mountObjectSolid": {
++          "ms": 7.24962700001015,
++          "n": 52
++        },
++        "subtract": {
++          "ms": 0.03495600000223931,
++          "n": 23
++        },
++        "kitBody": {
++          "ms": 0.07779300000311196,
++          "n": 12
++        },
++        "decompose": {
++          "ms": 108.68995799999993,
++          "n": 11
++        },
++        "getMesh": {
++          "ms": 1.1564599999974234,
++          "n": 11
++        },
++        "kitMesh": {
++          "ms": 14.344459000004463,
++          "n": 11
++        },
++        "createGearGeometry": {
++          "ms": 5.07854099999895,
++          "n": 2
++        },
++        "add": {
++          "ms": 0.033711999998558895,
++          "n": 18
++        },
++        "kitBore": {
++          "ms": 0.1382499999999709,
++          "n": 4
++        }
++      }
++    },
++    {
++      "name": "forest-cold",
++      "ms": 5568.682167000001,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5",
++      "phases": {
++        "meshForShape": {
++          "ms": 140.46062400000028,
++          "n": 347
++        },
++        "weldMesh": {
++          "ms": 1334.53245600001,
++          "n": 446
++        },
++        "constructSolid": {
++          "ms": 877.8623299999963,
++          "n": 446
++        },
++        "mountObjectSolid": {
++          "ms": 157.6110960000069,
++          "n": 446
++        },
++        "add": {
++          "ms": 0.21170799999799783,
++          "n": 123
++        },
++        "kitBody": {
++          "ms": 0.5591219999978421,
++          "n": 68
++        },
++        "decompose": {
++          "ms": 736.4706259999957,
++          "n": 71
++        },
++        "getMesh": {
++          "ms": 7.869918999999754,
++          "n": 68
++        },
++        "kitMesh": {
++          "ms": 83.43770600000425,
++          "n": 59
++        },
++        "planetarySolutions": {
++          "ms": 1.0181669999992664,
++          "n": 6
++        },
++        "solvePlanetary": {
++          "ms": 1.0712509999993927,
++          "n": 17
++        },
++        "createGearGeometry": {
++          "ms": 49.048125000000255,
++          "n": 5
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 37.908792999998695,
++          "n": 11
++        },
++        "subtract": {
++          "ms": 0.2352509999918766,
++          "n": 169
++        },
++        "kitBore": {
++          "ms": 1.937170999997761,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.44007199999941804,
++          "n": 272
++        },
++        "volume": {
++          "ms": 1008.8827469999878,
++          "n": 272
++        },
++        "boundingBox": {
++          "ms": 6.4580289999175875,
++          "n": 6006
++        }
++      }
++    },
++    {
++      "name": "forest-warm-0",
++      "ms": 5374.907417,
++      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5",
++      "phases": {
++        "planetarySolutions": {
++          "ms": 0.7274590000015451,
++          "n": 5
++        },
++        "solvePlanetary": {
++          "ms": 0.8491690000009839,
++          "n": 16
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 39.22470899999462,
++          "n": 11
++        },
++        "meshForShape": {
++          "ms": 114.83741900001587,
++          "n": 339
++        },
++        "weldMesh": {
++          "ms": 1339.0927520000278,
++          "n": 443
++        },
++        "constructSolid": {
++          "ms": 893.1938010000085,
++          "n": 443
++        },
++        "mountObjectSolid": {
++          "ms": 172.85370399993553,
++          "n": 443
++        },
++        "subtract": {
++          "ms": 0.22537599999304803,
++          "n": 169
++        },
++        "kitBody": {
++          "ms": 0.5043359999999666,
++          "n": 67
++        },
++        "decompose": {
++          "ms": 760.1176669999968,
++          "n": 70
++        },
++        "getMesh": {
++          "ms": 7.906625000014174,
++          "n": 67
++        },
++        "kitMesh": {
++          "ms": 72.65475099998002,
++          "n": 58
++        },
++        "createGearGeometry": {
++          "ms": 4.135917999999947,
++          "n": 2
++        },
++        "add": {
++          "ms": 0.20520600001145795,
++          "n": 121
++        },
++        "kitBore": {
++          "ms": 1.6217510000151378,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.6353700000181561,
++          "n": 272
++        },
++        "volume": {
++          "ms": 991.9683319999913,
++          "n": 272
++        },
++        "boundingBox": {
++          "ms": 5.3416129999022814,
++          "n": 6006
++        }
++      }
++    },
++    {
++      "name": "forest-update",
++      "ms": 5384.497707999999,
++      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055",
++      "phases": {
++        "planetarySolutions": {
++          "ms": 2.5165410000026895,
++          "n": 5
++        },
++        "solvePlanetary": {
++          "ms": 0.8025000000034197,
++          "n": 16
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 41.749710000007326,
++          "n": 11
++        },
++        "meshForShape": {
++          "ms": 97.03183100001843,
++          "n": 339
++        },
++        "weldMesh": {
++          "ms": 1357.0761250000269,
++          "n": 443
++        },
++        "constructSolid": {
++          "ms": 885.2406829999727,
++          "n": 443
++        },
++        "mountObjectSolid": {
++          "ms": 174.84207599992442,
++          "n": 443
++        },
++        "subtract": {
++          "ms": 0.17017100003249652,
++          "n": 169
++        },
++        "kitBody": {
++          "ms": 0.3923709999908169,
++          "n": 67
++        },
++        "decompose": {
++          "ms": 719.894122000007,
++          "n": 70
++        },
++        "getMesh": {
++          "ms": 7.377664999985427,
++          "n": 67
++        },
++        "kitMesh": {
++          "ms": 63.34208199999375,
++          "n": 58
++        },
++        "createGearGeometry": {
++          "ms": 4.48370800000157,
++          "n": 2
++        },
++        "add": {
++          "ms": 0.19841399999131681,
++          "n": 121
++        },
++        "kitBore": {
++          "ms": 1.1466599999967002,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.5127909999537223,
++          "n": 272
++        },
++        "volume": {
++          "ms": 1039.3397050000203,
++          "n": 272
++        },
++        "boundingBox": {
++          "ms": 5.349055000147928,
++          "n": 6006
++        }
++      }
++    },
++    {
++      "name": "spinner-export",
++      "ms": 755.4960830000018
++    },
++    {
++      "name": "forest-print-generation",
++      "ms": 4725.282167000001,
++      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2",
++      "phases": {
++        "planetarySolutions": {
++          "ms": 2.425543999994261,
++          "n": 17
++        },
++        "solvePlanetary": {
++          "ms": 0.861918999999034,
++          "n": 28
++        },
++        "applyPlanetaryAttachments": {
++          "ms": 33.63916999999856,
++          "n": 11
++        },
++        "meshForShape": {
++          "ms": 121.88496399998985,
++          "n": 339
++        },
++        "weldMesh": {
++          "ms": 1335.9651620000259,
++          "n": 443
++        },
++        "constructSolid": {
++          "ms": 866.4315229999702,
++          "n": 443
++        },
++        "mountObjectSolid": {
++          "ms": 182.02185199995074,
++          "n": 443
++        },
++        "subtract": {
++          "ms": 0.18691299998681643,
++          "n": 169
++        },
++        "kitBody": {
++          "ms": 0.40137100004722015,
++          "n": 67
++        },
++        "decompose": {
++          "ms": 724.9189129999831,
++          "n": 70
++        },
++        "getMesh": {
++          "ms": 7.432955999996921,
++          "n": 67
++        },
++        "kitMesh": {
++          "ms": 71.00879600001645,
++          "n": 58
++        },
++        "createGearGeometry": {
++          "ms": 5.353124999997817,
++          "n": 2
++        },
++        "add": {
++          "ms": 0.15821499999947264,
++          "n": 121
++        },
++        "kitBore": {
++          "ms": 1.2550780000165105,
++          "n": 54
++        },
++        "collision": {
++          "ms": 0.5995849999708298,
++          "n": 272
++        },
++        "volume": {
++          "ms": 1018.5556990000296,
++          "n": 272
++        },
++        "boundingBox": {
++          "ms": 5.585806000101002,
++          "n": 6006
++        }
++      }
++    },
++    {
++      "name": "forest-export-existing",
++      "ms": 2092.293207999999
++    }
++  ],
++  "validation": {
++    "regressions": {
++      "files": 7,
++      "tests": 123,
++      "passed": true,
++      "durationSeconds": 210.4
++    },
++    "typecheck": "passed",
++    "pairedGeometryHashes": {
++      "pairs": 15,
++      "differences": 0
++    },
++    "cleanDiagnosticGeometryHashes": {
++      "builds": 15,
++      "differences": 0
++    },
++    "fullSuiteRun": false,
++    "browserOrPhysicalPrintValidation": false
++  }
++}
+diff --git a/docs/planetary-performance-2026-12-08.md b/docs/planetary-performance-2026-12-08.md
+new file mode 100644
+index 000000000..6e81900c9
+--- /dev/null
++++ b/docs/planetary-performance-2026-12-08.md
+@@ -0,0 +1,68 @@
++# Planetary and Cranky generation measurement
++
++December 8, 2026. Baseline `59dbbf98843f`; Layerling 1.195.0, OCCT 5.26.0, brepjs 20.31.0. Apple M5, 32 GiB RAM, macOS arm64, Node v26.13.1, Vitest 5.1.0, one test worker.
++
++## Result and chosen change
++
++Changed-geometry upper-story forest Updates improved from **6.338 s to 5.427 s median**, about **0.911 s / 14.4%**. Each of three paired Updates improved (approximately 23%, 14%, 15%). Basic Cranky's median improved from **0.539 s to 0.323 s**. Unchanged forest regeneration was noisy; no reliable speedup is claimed for that case. These are isolated builder times, not measured browser click-to-display latency.
++
++The largest costs are converting triangle soups back into native solids, welding them and evaluating exact CSG/clearance queries. The first low-risk optimization removes temporary arrays around these operations; it does not change geometry rules or skip checks:
++
++- `shadowbox/mountObject.ts::mountObjectSolid` uses upstream `importedMeshWorldPositions` for supported imported meshes, including generated mechanical parts. It feeds identical Float32 coordinates and mirrored winding to Manifold, avoiding nested vertex/face arrays and repeated flattening. The upstream reader predates this sync (`d6b822f8d`), so this is reuse of an existing capability rather than a newly introduced API. Deformations and unsupported/malformed soup sizes retain `meshForShape`; the fallback fills typed buffers directly.
++- `planetary/crankMount.ts::kitMesh` expands indexed kernel triangles into one preallocated output array rather than allocating a sliced typed array, small array and flattened intermediate per corner.
++
++No solid cache, new dependency, worker system or persistent geometry metadata. Native merge, solid validation, connectedness, all Booleans, collision thresholds, manufacturing tolerances, IDs, placement and motion rules remain in place. This targets ordinary Update and generation, not export-only behavior.
++
++## Paired measurements after Ollama stopped
++
++Three repetitions per workload, alternating legacy/optimized order in the same process, same kernel and inputs. Legacy functions are exact checkpoint implementations; temporary Vitest spies substitute them at the existing call sites. No nested phase instrumentation during this comparison. Values are median with observed min–max, not confidence intervals.
++
++| Workload | Checkpoint | Optimized | Median reduction |
++| --- | --- | --- | --- |
++| All-planets artwork spinner | 0.610 s (0.594–0.780) | 0.426 s (0.412–0.805) | 30.1% |
++| Basic Cranky | 0.539 s (0.518–0.623) | 0.323 s (0.310–0.706) | 40.0% |
++| Upper-story forest, unchanged | 6.596 s (6.408–7.414) | 6.409 s (5.345–8.139) | 2.8% |
++| Upper-story forest, changed crank reach | 6.338 s (6.306–10.565) | 5.427 s (5.378–8.166) | 14.4% |
++
++Small sample size and considerable timing variation limit generalization. One repetition had slower optimized artwork/basic builds; the largest unchanging forest pair was slower too. The changed-reach forest case improved in all three pairs, making it the clearest ordinary-Update result. Shared profile caches can be evicted by other large builds; the interleaved comparison's plain-spinner rows are not a fair independent warm-cache comparison and are not used for speedup claims.
++
++## Phase attribution and cold/warm separation
++
++A separate clean pass uses existing builders and narrowly instrumented functions/kernel methods. Exclusive nested timings avoid charging mesh preparation to both mounting and its caller. These are diagnostic single samples; do not subtract them from unrelated runs or treat query timings as pure arithmetic. Manifold can defer CSG evaluation until `decompose`, `volume` or another result query.
++
++| Optimized workload / phase | Observed duration / count | Interpretation |
++| --- | --- | --- |
++| Plain default spinner | cold 177 ms; same-ID immediate warm repeat below 1 ms; changed height 175 ms | Native gear generation plus profile/placement arrays dominate cold work; existing profile/part caches already solve identical repeats |
++| Beefy spinner (height 15, rim 5, gap .2) | cold 169 ms; immediate warm below 1 ms; changed height 171 ms | No new pure-spinner optimization claimed |
++| All-planets artwork spinner | cold 561 ms; warm 417 ms; changed height 534 ms | Warm sample: weld 135 ms, solid construction 89 ms, overlap volume/evaluation 94 ms, connectedness 29 ms. Source-sharing for the small artwork is not the dominant opportunity |
++| Basic Cranky | cold 457 ms; warm 315 ms | Warm: 52 mounts; welding 101 ms, solid construction 60 ms, connectedness/CSG evaluation 109 ms; output conversion's exclusive remainder about 14 ms |
++| Upper-story forest | cold fixture 5.569 s; warm recipe rebuild 5.375 s; changed reach 5.384 s | Cold fixture also creates source artwork; warm/Update isolate `buildSideDrive` |
++| Forest warm reconstruction | 443 mounts; weld 1.339 s; solid construction .893 s | Largest combined phase; remains the next substantial optimization target |
++| Forest warm exact overlap evaluation | 272 `volume` calls, .992 s | Exact collision work is real; intersection dispatch itself is lazy/cheap. Retain narrow-phase checks |
++| Forest warm connectedness/CSG evaluation | 70 decompositions, .760 s | Includes forcing pending kernel work; not evidence that validation can simply be removed |
++| Forest warm output conversion | 58 `kitMesh` calls, .073 s exclusive remainder | Preallocation removes a verified allocation-heavy conversion path |
++| Forest warm AABB queries | 6,006 calls, approximately 5 ms | Caching bounding boxes alone will not fix a multi-second build |
++| Solving | under a few ms in these build samples | Not the ordinary generation bottleneck in these configurations |
++
++The initial phase investigations overlapped an unspecified period of user-run Ollama inference. Their numeric results are excluded from this report's timing evidence. Both recorded final measurement runs started after the user reported inference stopped. No other tests, build or local inference were started alongside those runs. Existing application servers were left untouched; background system/GC variability remains possible.
++
++## Export measured separately
++
++Clean optimized single samples: existing spinner 3MF export about **.755 s** (including its cached negligible rebuild and first-export overhead); print-layout forest generation **4.725 s**; packaging/exporting that already generated forest **2.092 s**. These are not before/after export comparisons. Cam-only/spare export still rebuilds excess assembly as described in the roadmap; that separate optimization was not pursued first.
++
++## Equivalence and validation
++
++- All 15 paired workload comparisons produced identical SHA-256 hashes for generated geometry trees: meshes, dimensions, transforms, colors, component roles and mechanical axes. The three changed-reach settings are included; all 15 clean diagnostic build outputs, including print/cold/warm cases, also match their earlier baseline geometry hashes. Hashing ran outside build timers.
++- New `mechanicalMeshConversion.test.ts` compares the old kernel construction with the new path: exact `triVerts` and `vertProperties`, bounds, volumes, unchanged source data, moved/rotated/nonuniformly resized bodies, odd/even mirrors, twist/taper fallbacks, preserved edge sizing, primitive/group fallback, output expansion and independent solid lifetimes.
++- **123 tests passed across seven focused files**: `mechanicalMeshConversion`, `planetarySideDrive`, `planetaryCamCartridge`, `planetaryExpansion`, `planetaryCrankKit`, `displayFrameMounts`, `shadowboxUpgrades`. Command: `npm test -- tests/unit/<each-name>.test.ts --maxWorkers=1`; elapsed 210.40 s. `npm run typecheck` passed. Whitespace and report-link checks passed.
++- No full suite/build, physical print or browser interaction test. No live design or server changed. Exact geometry equality supports unchanged fit; it is not a new physical-print certification.
++
++## Reproduction and next boundary
++
++Temporary measurement tests used the existing unit Vitest configuration (`npm test -- <measurement-file> --maxWorkers=1`), existing default/forest fixtures and existing builders. They were removed after measurement; no permanent benchmark framework was introduced. The baseline comparison can be reproduced by substituting the two functions from `59dbbf98843f` at their module exports, timing `buildPlanetary`/`buildSideDrive` with the same recipes, and alternating order. Warm the relevant profile cache immediately before a dedicated warm-only spinner comparison; do not infer it from interleaved large assemblies.
++
++Fixture details: `defaultPlanetary`; beefy `{height:15,rim:5,normalGap:.2}`; solid-center all-planets union of centered 3 mm cube via `makePlanetaryAttachment`; `defaultSideDrive`; `buildForestCarousel(runtime,true)` and its applied recipe; Update changes reach by .5, 1 and 1.5 mm. Phase spinner Updates add .2 mm height; phase forest Update adds 1 mm reach. “Cold” means first use of that configuration in the diagnostic process, not a blank browser or cold WASM; earlier workloads may already populate shared caches. Runtime/font initialization is outside timed builds. Recorded comparisons use unchanged assembly layout; print generation is a separate phase sample.
++
++Raw final measurements and geometry hashes: [planetary-generation-20261208.json](performance/planetary-generation-20261208.json). The earlier assessment remains [the verification roadmap](layerling-verified-optimization-roadmap.md).
++
++Stop here after focused checks. A later higher-risk optimization could retain scoped native intermediates through adjacent mechanical operations to avoid repeated reconstruction. That needs explicit lifetime/coordinate-equivalence design; no persistent live-handle cache or weakened collision checks are justified by this pass. Browser worker-transfer/viewport costs and end-to-end interaction latency remain unmeasured.
+diff --git a/tests/unit/mechanicalMeshConversion.test.ts b/tests/unit/mechanicalMeshConversion.test.ts
+new file mode 100644
+index 000000000..a551b6077
+--- /dev/null
++++ b/tests/unit/mechanicalMeshConversion.test.ts
+@@ -0,0 +1,39 @@
++// @vitest-environment jsdom
++import {beforeAll,expect,it} from 'vitest';
++import manifoldModule,{type ManifoldToplevel} from 'manifold-3d';
++import {meshForShape} from '@/lib/editorMeshCore';
++import {mountObjectSolid} from '@/lib/shadowbox/mountObject';
++import {positionsShape} from '@/lib/terrain/manufacturing';
++import {kitMesh,kitPrimitive} from '@/lib/planetary/crankMount';
++import type {WorkplaneShape} from '@/types/layerling';
++let r:ManifoldToplevel;
++beforeAll(async()=>{r=await manifoldModule();r.setup();});
++function referenceMount(source:WorkplaneShape){
++ const mesh=meshForShape(source),input=new r.Mesh({numProp:3,vertProperties:new Float32Array(mesh.vertices.flat()),triVerts:new Uint32Array(mesh.faces.flat())});input.merge();return new r.Manifold(input);
++}
++const variants:Partial<WorkplaneShape>[]=[{},
++ {x:-37.25,z:12.5,elevation:4.75,rotation:33,rotationX:12.5,rotationZ:-71,width:17,depth:4.2,height:6.9},
++ {mirrorX:true,rotation:20},{mirrorX:true,mirrorY:true},{mirrorX:true,mirrorY:true,mirrorZ:true},
++ {extrudeTwist:30},{taperTopWidth:6,taperTopDepth:5},
++ {width:17,depth:12,height:6,edgeResizeMode:'preserve',edgeTreatments:[{kind:'fillet',amount:.5,edgeCount:1}]}];
++it.each(variants)('preserves the old kernel mesh for a transformed generated part: %j',patch=>{
++ const raw=r.Manifold.cube([10,3,7]),base=kitMesh(raw,'part','Part');raw.delete();
++ const source={...base,...patch},unchanged=JSON.stringify(source),old=referenceMount(source),next=mountObjectSolid(source,r);
++ try{
++  expect(next.status()).toBe('NoError');const a=old.getMesh(),b=next.getMesh();
++  expect(b.triVerts).toEqual(a.triVerts);expect(b.vertProperties).toEqual(a.vertProperties);
++  expect(next.boundingBox()).toEqual(old.boundingBox());expect(next.volume()).toBe(old.volume());
++  expect(JSON.stringify(source)).toBe(unchanged);
++ }finally{old.delete();next.delete();}
++});
++it('keeps native primitive and grouped fallback geometry unchanged',()=>{
++ const box=kitPrimitive('box',10,7,3,2,4,1),group={...box,groupOperation:'bundle' as const,groupedShapes:[box],groupedBaseWidth:10,groupedBaseDepth:7,groupedBaseHeight:4};
++ for(const shape of [box,group]){const a=referenceMount(shape),b=mountObjectSolid(shape,r);try{expect(b.getMesh().vertProperties).toEqual(a.getMesh().vertProperties);expect(b.getMesh().triVerts).toEqual(a.getMesh().triVerts);}finally{a.delete();b.delete();}}
++});
++it('expands kernel triangles identically and retains independent solid lifetimes',()=>{
++ const body=r.Manifold.cube([10,3,7]),mesh=body.getMesh(),positions=Array.from(mesh.triVerts).flatMap(i=>Array.from(mesh.vertProperties.slice(i*mesh.numProp,i*mesh.numProp+3)));
++ try{
++  const shape=kitMesh(body,'part','Part','#123456');expect(shape).toEqual(positionsShape(positions,'part','Part','#123456'));
++  const first=mountObjectSolid(shape,r),second=mountObjectSolid(shape,r);first.delete();try{expect(second.status()).toBe('NoError');expect(second.volume()).toBe(body.volume());}finally{second.delete();}
++ }finally{body.delete();}
++});
