@@ -2238,3 +2238,15 @@ mechanism labels remain English-only, and source/geometry edits still follow
 the existing explicit Update workflow. No new automatic recovery for already
 ungrouped or metadata-free geometry. Broader live-project interaction and
 mobile checks remain beyond these isolated rendering checks.
+
+## December 8 — measured mechanical mesh conversion
+
+[Measurement and validation](planetary-performance-2026-12-08.md): ordinary
+changed-reach forest Updates improved from 6.338 s to 5.427 s median in three
+paired isolated builds after Ollama stopped. `mountObjectSolid` reuses native
+world-space imported-mesh reading with exact mirrored winding and a full fallback;
+`kitMesh` expands triangles into a preallocated array. No geometry, fit or motion
+rules changed. All compared geometry hashes match; 123 focused tests and typecheck
+passed. Same-state forest timing was noisy; these are builder timings, not browser
+latency. Native welding/reconstruction and exact CSG/clearance queries remain the
+largest costs. No persistent solid cache or worker framework was added.

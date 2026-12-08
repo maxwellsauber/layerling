@@ -1,0 +1,976 @@
+{
+  "baselineRevision": "59dbbf98843f7bf159fc1b4f9188086db7e6264d",
+  "date": "2026-12-08",
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin arm64",
+    "cpu": "Apple M5",
+    "logicalCPUs": 10,
+    "memoryGiB": 32,
+    "vitest": "5.1.0",
+    "occt": "5.26.0",
+    "brepjs": "20.31.0",
+    "workerCount": 1
+  },
+  "contention": "Both included runs started after the user reported Ollama stopped. No concurrent tests/builds/inference started by this agent. Existing servers left untouched. Earlier potentially contended runs excluded.",
+  "phaseMethod": "Exclusive nested phase times; lazy kernel work is charged to the query that forces evaluation. Remaining uninstrumented JS is included only in total ms.",
+  "comparisonMethod": "Legacy mountObjectSolid and kitMesh copied from checkpoint versus optimized implementations, switched with Vitest spies, same process/kernel/inputs, alternating order across three repetitions. Whole-builder clocks only; geometry hashes outside timer.",
+  "paired": [
+    {
+      "workload": "spinner",
+      "repeat": 0,
+      "mode": "legacy",
+      "ms": 0.09625000000050932,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 0,
+      "mode": "optimized",
+      "ms": 0.15612500000042928,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 0,
+      "mode": "legacy",
+      "ms": 593.8612080000003,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 0,
+      "mode": "optimized",
+      "ms": 412.08891700000004,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 0,
+      "mode": "legacy",
+      "ms": 517.8884580000004,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 0,
+      "mode": "optimized",
+      "ms": 310.3274999999994,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "forest",
+      "repeat": 0,
+      "mode": "legacy",
+      "ms": 7414.08475,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 0,
+      "mode": "optimized",
+      "ms": 8139.133832999998,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "legacy",
+      "ms": 10564.649125,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 0,
+      "mode": "optimized",
+      "ms": 8165.646500000003,
+      "hash": "e133cad90d83c14409539d1ac682af1f7bf12172c4116d54948b97bd6962d921"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 1,
+      "mode": "optimized",
+      "ms": 288.1698749999996,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 1,
+      "mode": "legacy",
+      "ms": 0.18304199999693083,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 1,
+      "mode": "optimized",
+      "ms": 804.7507079999996,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 1,
+      "mode": "legacy",
+      "ms": 779.5147079999952,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 1,
+      "mode": "optimized",
+      "ms": 706.177334,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 1,
+      "mode": "legacy",
+      "ms": 622.630416,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "forest",
+      "repeat": 1,
+      "mode": "optimized",
+      "ms": 6408.764708000002,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 1,
+      "mode": "legacy",
+      "ms": 6407.947832999998,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "optimized",
+      "ms": 5427.024750000004,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 1,
+      "mode": "legacy",
+      "ms": 6305.5,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 2,
+      "mode": "legacy",
+      "ms": 156.28337499999907,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "spinner",
+      "repeat": 2,
+      "mode": "optimized",
+      "ms": 0.14137499999196734,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 2,
+      "mode": "legacy",
+      "ms": 609.5391660000023,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "artwork",
+      "repeat": 2,
+      "mode": "optimized",
+      "ms": 426.30108299999847,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 2,
+      "mode": "legacy",
+      "ms": 538.5359590000007,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "cranky",
+      "repeat": 2,
+      "mode": "optimized",
+      "ms": 323.2773339999985,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293"
+    },
+    {
+      "workload": "forest",
+      "repeat": 2,
+      "mode": "legacy",
+      "ms": 6595.627082999999,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest",
+      "repeat": 2,
+      "mode": "optimized",
+      "ms": 5345.423708999995,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "legacy",
+      "ms": 6338.265790999998,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    },
+    {
+      "workload": "forest-update",
+      "repeat": 2,
+      "mode": "optimized",
+      "ms": 5378.480834000002,
+      "hash": "a538165f56fc72bac7fe76f405be6c50d41cb282b89905980600d1293c4ddc28"
+    }
+  ],
+  "optimizedPhaseSamples": [
+    {
+      "name": "spinner-cold-0",
+      "ms": 176.80508400000008,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.4653329999999869,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 65.85533400000008,
+          "n": 3
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.14708300000006602,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "spinner-warm-1",
+      "ms": 0.3622089999998934,
+      "hash": "a7680c45618de5d0468d17a19ac0e41eb878a9dad66fd2f4849bc91f83f0d265",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.25920799999994415,
+          "n": 1
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0012080000001333246,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "spinner-update",
+      "ms": 174.69445799999994,
+      "hash": "96dabacca359ccf04ec339b0b7e1e8066252ed5b4ebf6cfcef3719ab6957fdf8",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.27095799999983683,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 63.14587599999959,
+          "n": 3
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0015409999998610147,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "beefy-cold-0",
+      "ms": 168.567542,
+      "hash": "effb4e973aeae26079987ca6a1785986a1ccf5a70168ff16cce5963b3ed5bc9a",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.22845900000015718,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 47.902914999999894,
+          "n": 3
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0009999999999763531,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "beefy-warm-1",
+      "ms": 0.16249999999990905,
+      "hash": "effb4e973aeae26079987ca6a1785986a1ccf5a70168ff16cce5963b3ed5bc9a",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.0856669999998303,
+          "n": 1
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0009170000000722212,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "beefy-update",
+      "ms": 171.05874999999992,
+      "hash": "33f826b9fbe3f118686aaf168cb488007a530e3fa0c6cd209ddab315689c97a8",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.04787499999997635,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 49.46216799999979,
+          "n": 3
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.003833999999869775,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "artwork-cold-0",
+      "ms": 561.3917500000002,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.31254100000001017,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 29.027166999999963,
+          "n": 3
+        },
+        "weldMesh": {
+          "ms": 149.9918730000004,
+          "n": 14
+        },
+        "constructSolid": {
+          "ms": 97.61628999999948,
+          "n": 14
+        },
+        "mountObjectSolid": {
+          "ms": 10.636669999999867,
+          "n": 14
+        },
+        "add": {
+          "ms": 0.12270799999987503,
+          "n": 6
+        },
+        "decompose": {
+          "ms": 36.43870899999956,
+          "n": 6
+        },
+        "boundingBox": {
+          "ms": 0.31233699999938835,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.0590409999995245,
+          "n": 16
+        },
+        "volume": {
+          "ms": 98.82387699999936,
+          "n": 16
+        },
+        "getMesh": {
+          "ms": 1.3807919999999285,
+          "n": 6
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 67.46153700000286,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "artwork-warm-1",
+      "ms": 417.4053329999997,
+      "hash": "a1eaeb5a8252be07b4b9ff7d46ef976b602aac6e79b905a67833b93d4c2e6100",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.24333400000023175,
+          "n": 1
+        },
+        "weldMesh": {
+          "ms": 134.96229099999937,
+          "n": 14
+        },
+        "constructSolid": {
+          "ms": 89.35933299999897,
+          "n": 14
+        },
+        "mountObjectSolid": {
+          "ms": 2.86058500000172,
+          "n": 14
+        },
+        "add": {
+          "ms": 0.018124999999599822,
+          "n": 6
+        },
+        "decompose": {
+          "ms": 29.1454990000002,
+          "n": 6
+        },
+        "boundingBox": {
+          "ms": 0.1190849999989041,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.04179000000021915,
+          "n": 16
+        },
+        "volume": {
+          "ms": 93.58425000000034,
+          "n": 16
+        },
+        "getMesh": {
+          "ms": 0.8920850000004066,
+          "n": 6
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 66.08104100000037,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "artwork-update",
+      "ms": 533.502583,
+      "hash": "cd1ff9df9f2a8b21467191697e6baa7a917b410b20dac9728645c165a4c157db",
+      "phases": {
+        "solvePlanetary": {
+          "ms": 0.06095800000002782,
+          "n": 1
+        },
+        "createGearGeometry": {
+          "ms": 33.62533400000075,
+          "n": 3
+        },
+        "weldMesh": {
+          "ms": 134.63804299999902,
+          "n": 14
+        },
+        "constructSolid": {
+          "ms": 91.60270799999944,
+          "n": 14
+        },
+        "mountObjectSolid": {
+          "ms": 2.9108320000018466,
+          "n": 14
+        },
+        "add": {
+          "ms": 0.02254199999879347,
+          "n": 6
+        },
+        "decompose": {
+          "ms": 28.851623999999447,
+          "n": 6
+        },
+        "boundingBox": {
+          "ms": 6.05929199999764,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.07262700000092082,
+          "n": 16
+        },
+        "volume": {
+          "ms": 92.41770699999961,
+          "n": 16
+        },
+        "getMesh": {
+          "ms": 0.8722920000000158,
+          "n": 6
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 70.36079100000325,
+          "n": 1
+        }
+      }
+    },
+    {
+      "name": "cranky-cold-0",
+      "ms": 457.12020900000016,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293",
+      "phases": {
+        "planetarySolutions": {
+          "ms": 0.7171659999999065,
+          "n": 3
+        },
+        "solvePlanetary": {
+          "ms": 0.03279100000099788,
+          "n": 3
+        },
+        "createGearGeometry": {
+          "ms": 44.59024999999929,
+          "n": 5
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0022910000002411834,
+          "n": 1
+        },
+        "meshForShape": {
+          "ms": 20.575083999999606,
+          "n": 47
+        },
+        "weldMesh": {
+          "ms": 101.16904600000044,
+          "n": 52
+        },
+        "constructSolid": {
+          "ms": 59.83791000000156,
+          "n": 52
+        },
+        "mountObjectSolid": {
+          "ms": 10.827711999998428,
+          "n": 52
+        },
+        "subtract": {
+          "ms": 0.06262300000071264,
+          "n": 23
+        },
+        "kitBody": {
+          "ms": 0.14537800000061907,
+          "n": 12
+        },
+        "decompose": {
+          "ms": 114.72075100000029,
+          "n": 11
+        },
+        "getMesh": {
+          "ms": 1.2229990000000726,
+          "n": 11
+        },
+        "kitMesh": {
+          "ms": 12.371998999999505,
+          "n": 11
+        },
+        "add": {
+          "ms": 0.0667499999995016,
+          "n": 18
+        },
+        "kitBore": {
+          "ms": 0.9119149999996807,
+          "n": 4
+        }
+      }
+    },
+    {
+      "name": "cranky-warm-1",
+      "ms": 314.5617080000002,
+      "hash": "91908d8ce5c374b67a00e3c1054fa3d6b283634ec485abe2d418e10b4224e293",
+      "phases": {
+        "planetarySolutions": {
+          "ms": 0.17479200000070705,
+          "n": 3
+        },
+        "solvePlanetary": {
+          "ms": 0.01120800000080635,
+          "n": 3
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 0.0007089999999152496,
+          "n": 1
+        },
+        "meshForShape": {
+          "ms": 12.699415999994926,
+          "n": 47
+        },
+        "weldMesh": {
+          "ms": 100.67112399999769,
+          "n": 52
+        },
+        "constructSolid": {
+          "ms": 59.65170699999726,
+          "n": 52
+        },
+        "mountObjectSolid": {
+          "ms": 7.24962700001015,
+          "n": 52
+        },
+        "subtract": {
+          "ms": 0.03495600000223931,
+          "n": 23
+        },
+        "kitBody": {
+          "ms": 0.07779300000311196,
+          "n": 12
+        },
+        "decompose": {
+          "ms": 108.68995799999993,
+          "n": 11
+        },
+        "getMesh": {
+          "ms": 1.1564599999974234,
+          "n": 11
+        },
+        "kitMesh": {
+          "ms": 14.344459000004463,
+          "n": 11
+        },
+        "createGearGeometry": {
+          "ms": 5.07854099999895,
+          "n": 2
+        },
+        "add": {
+          "ms": 0.033711999998558895,
+          "n": 18
+        },
+        "kitBore": {
+          "ms": 0.1382499999999709,
+          "n": 4
+        }
+      }
+    },
+    {
+      "name": "forest-cold",
+      "ms": 5568.682167000001,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5",
+      "phases": {
+        "meshForShape": {
+          "ms": 140.46062400000028,
+          "n": 347
+        },
+        "weldMesh": {
+          "ms": 1334.53245600001,
+          "n": 446
+        },
+        "constructSolid": {
+          "ms": 877.8623299999963,
+          "n": 446
+        },
+        "mountObjectSolid": {
+          "ms": 157.6110960000069,
+          "n": 446
+        },
+        "add": {
+          "ms": 0.21170799999799783,
+          "n": 123
+        },
+        "kitBody": {
+          "ms": 0.5591219999978421,
+          "n": 68
+        },
+        "decompose": {
+          "ms": 736.4706259999957,
+          "n": 71
+        },
+        "getMesh": {
+          "ms": 7.869918999999754,
+          "n": 68
+        },
+        "kitMesh": {
+          "ms": 83.43770600000425,
+          "n": 59
+        },
+        "planetarySolutions": {
+          "ms": 1.0181669999992664,
+          "n": 6
+        },
+        "solvePlanetary": {
+          "ms": 1.0712509999993927,
+          "n": 17
+        },
+        "createGearGeometry": {
+          "ms": 49.048125000000255,
+          "n": 5
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 37.908792999998695,
+          "n": 11
+        },
+        "subtract": {
+          "ms": 0.2352509999918766,
+          "n": 169
+        },
+        "kitBore": {
+          "ms": 1.937170999997761,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.44007199999941804,
+          "n": 272
+        },
+        "volume": {
+          "ms": 1008.8827469999878,
+          "n": 272
+        },
+        "boundingBox": {
+          "ms": 6.4580289999175875,
+          "n": 6006
+        }
+      }
+    },
+    {
+      "name": "forest-warm-0",
+      "ms": 5374.907417,
+      "hash": "7989ee04b048d8d34c5e1c2becce53666d5c1594c709da29ff671b1a7ded55f5",
+      "phases": {
+        "planetarySolutions": {
+          "ms": 0.7274590000015451,
+          "n": 5
+        },
+        "solvePlanetary": {
+          "ms": 0.8491690000009839,
+          "n": 16
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 39.22470899999462,
+          "n": 11
+        },
+        "meshForShape": {
+          "ms": 114.83741900001587,
+          "n": 339
+        },
+        "weldMesh": {
+          "ms": 1339.0927520000278,
+          "n": 443
+        },
+        "constructSolid": {
+          "ms": 893.1938010000085,
+          "n": 443
+        },
+        "mountObjectSolid": {
+          "ms": 172.85370399993553,
+          "n": 443
+        },
+        "subtract": {
+          "ms": 0.22537599999304803,
+          "n": 169
+        },
+        "kitBody": {
+          "ms": 0.5043359999999666,
+          "n": 67
+        },
+        "decompose": {
+          "ms": 760.1176669999968,
+          "n": 70
+        },
+        "getMesh": {
+          "ms": 7.906625000014174,
+          "n": 67
+        },
+        "kitMesh": {
+          "ms": 72.65475099998002,
+          "n": 58
+        },
+        "createGearGeometry": {
+          "ms": 4.135917999999947,
+          "n": 2
+        },
+        "add": {
+          "ms": 0.20520600001145795,
+          "n": 121
+        },
+        "kitBore": {
+          "ms": 1.6217510000151378,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.6353700000181561,
+          "n": 272
+        },
+        "volume": {
+          "ms": 991.9683319999913,
+          "n": 272
+        },
+        "boundingBox": {
+          "ms": 5.3416129999022814,
+          "n": 6006
+        }
+      }
+    },
+    {
+      "name": "forest-update",
+      "ms": 5384.497707999999,
+      "hash": "35cb3a61c643116bfbc931708670cae954da20a33dcbe59230ea3b909c152055",
+      "phases": {
+        "planetarySolutions": {
+          "ms": 2.5165410000026895,
+          "n": 5
+        },
+        "solvePlanetary": {
+          "ms": 0.8025000000034197,
+          "n": 16
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 41.749710000007326,
+          "n": 11
+        },
+        "meshForShape": {
+          "ms": 97.03183100001843,
+          "n": 339
+        },
+        "weldMesh": {
+          "ms": 1357.0761250000269,
+          "n": 443
+        },
+        "constructSolid": {
+          "ms": 885.2406829999727,
+          "n": 443
+        },
+        "mountObjectSolid": {
+          "ms": 174.84207599992442,
+          "n": 443
+        },
+        "subtract": {
+          "ms": 0.17017100003249652,
+          "n": 169
+        },
+        "kitBody": {
+          "ms": 0.3923709999908169,
+          "n": 67
+        },
+        "decompose": {
+          "ms": 719.894122000007,
+          "n": 70
+        },
+        "getMesh": {
+          "ms": 7.377664999985427,
+          "n": 67
+        },
+        "kitMesh": {
+          "ms": 63.34208199999375,
+          "n": 58
+        },
+        "createGearGeometry": {
+          "ms": 4.48370800000157,
+          "n": 2
+        },
+        "add": {
+          "ms": 0.19841399999131681,
+          "n": 121
+        },
+        "kitBore": {
+          "ms": 1.1466599999967002,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.5127909999537223,
+          "n": 272
+        },
+        "volume": {
+          "ms": 1039.3397050000203,
+          "n": 272
+        },
+        "boundingBox": {
+          "ms": 5.349055000147928,
+          "n": 6006
+        }
+      }
+    },
+    {
+      "name": "spinner-export",
+      "ms": 755.4960830000018
+    },
+    {
+      "name": "forest-print-generation",
+      "ms": 4725.282167000001,
+      "hash": "195e8119388511cce59d06b9cc9b51b11e755516520bba7a8eacddec7b1df2a2",
+      "phases": {
+        "planetarySolutions": {
+          "ms": 2.425543999994261,
+          "n": 17
+        },
+        "solvePlanetary": {
+          "ms": 0.861918999999034,
+          "n": 28
+        },
+        "applyPlanetaryAttachments": {
+          "ms": 33.63916999999856,
+          "n": 11
+        },
+        "meshForShape": {
+          "ms": 121.88496399998985,
+          "n": 339
+        },
+        "weldMesh": {
+          "ms": 1335.9651620000259,
+          "n": 443
+        },
+        "constructSolid": {
+          "ms": 866.4315229999702,
+          "n": 443
+        },
+        "mountObjectSolid": {
+          "ms": 182.02185199995074,
+          "n": 443
+        },
+        "subtract": {
+          "ms": 0.18691299998681643,
+          "n": 169
+        },
+        "kitBody": {
+          "ms": 0.40137100004722015,
+          "n": 67
+        },
+        "decompose": {
+          "ms": 724.9189129999831,
+          "n": 70
+        },
+        "getMesh": {
+          "ms": 7.432955999996921,
+          "n": 67
+        },
+        "kitMesh": {
+          "ms": 71.00879600001645,
+          "n": 58
+        },
+        "createGearGeometry": {
+          "ms": 5.353124999997817,
+          "n": 2
+        },
+        "add": {
+          "ms": 0.15821499999947264,
+          "n": 121
+        },
+        "kitBore": {
+          "ms": 1.2550780000165105,
+          "n": 54
+        },
+        "collision": {
+          "ms": 0.5995849999708298,
+          "n": 272
+        },
+        "volume": {
+          "ms": 1018.5556990000296,
+          "n": 272
+        },
+        "boundingBox": {
+          "ms": 5.585806000101002,
+          "n": 6006
+        }
+      }
+    },
+    {
+      "name": "forest-export-existing",
+      "ms": 2092.293207999999
+    }
+  ],
+  "validation": {
+    "regressions": {
+      "files": 7,
+      "tests": 123,
+      "passed": true,
+      "durationSeconds": 210.4
+    },
+    "typecheck": "passed",
+    "pairedGeometryHashes": {
+      "pairs": 15,
+      "differences": 0
+    },
+    "cleanDiagnosticGeometryHashes": {
+      "builds": 15,
+      "differences": 0
+    },
+    "fullSuiteRun": false,
+    "browserOrPhysicalPrintValidation": false
+  }
+}

@@ -22,7 +22,8 @@ export function kitBore(r:ManifoldToplevel,diameter:number,length:number,mouth:n
 }
 export function kitMesh(body:Manifold,id:string,name:string,color='#777777'){
  const pieces=body.decompose();try{if(body.status()!=='NoError'||pieces.length!==1)throw Error(`${name}: expected one connected printable solid.`);}finally{pieces.forEach(p=>p.delete());}
- const mesh=body.getMesh(),positions=Array.from(mesh.triVerts).flatMap(i=>Array.from(mesh.vertProperties.slice(i*mesh.numProp,i*mesh.numProp+3)));
+ const mesh=body.getMesh(),positions=new Array<number>(mesh.triVerts.length*3);
+ for(let i=0;i<mesh.triVerts.length;i++){const at=mesh.triVerts[i]*mesh.numProp;positions[i*3]=mesh.vertProperties[at];positions[i*3+1]=mesh.vertProperties[at+1];positions[i*3+2]=mesh.vertProperties[at+2];}
  return positionsShape(positions,id,name,color);
 }
 export function kitBody(r:ManifoldToplevel,parts:WorkplaneShape[],cuts:Manifold[]=[]):Manifold{
